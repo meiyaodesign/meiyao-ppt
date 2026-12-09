@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="notes" content="路线图页：三个阶段，每阶段一个目标 + 三条动作，适合规划与汇报。">
+<link rel="stylesheet" href="style.css">
+<style>
+  .title{position:absolute;left:96px;top:132px;font-size:48px;line-height:1.24;width:1200px}
+  .lead{position:absolute;left:100px;top:266px;font-size:16px;line-height:1.8;width:920px;color:var(--body)}
+  .rail{position:absolute;left:120px;top:330px;width:1320px;height:2px;background:var(--line)}
+  .ph{position:absolute;top:360px;width:416px;height:390px;padding:26px 28px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .ph .tag{display:inline-block;padding:5px 10px;border-radius:6px;background:rgba(30,98,255,.08);color:var(--accent);font-family:'DDIN';font-size:11px;letter-spacing:.16em}
+  .ph .pt{font-family:'APHT Heavy';font-size:26px;color:var(--ink);margin-top:14px}
+  .ph .pd{font-size:14px;line-height:1.65;color:var(--body);margin-top:8px}
+  .ph ul{margin:16px 0 0;padding:0;list-style:none}
+  .ph li{position:relative;padding-left:18px;font-size:14px;line-height:1.55;color:var(--body);margin-bottom:8px}
+  .ph li:before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:1px;background:var(--accent)}
+  .wm{left:70px;top:106px;font-size:150px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div><div class="glow a"></div><div class="glow b"></div>
+  <div class="topbar"></div>
+  <div class="brand"><span class="mark">G</span><b>公司名</b><span>业务线 / 场景</span></div>
+  <div class="meta">ROADMAP&nbsp;&nbsp;/&nbsp;&nbsp;PHASES</div>
+  <div class="pg">07<i>/ 12</i></div>
+  <div class="wm" style="font-size:150px">PHASES</div>
+
+  <div class="kick" style="position:absolute;left:100px;top:100px">ROADMAP&nbsp;&nbsp;/&nbsp;&nbsp;三阶段</div>
+  <div class="h1 title">三个阶段，<br>每一步都有交付物。</div>
+  <div class="lead">阶段目标、关键动作、验收结果各写清楚；下一阶段依赖上一阶段的产出。<br>不要用“持续优化”这种没有验收标准的词。</div>
+
+  <div class="rail"></div>
+  <div class="ph" style="left:96px">
+    <span class="tag">PHASE 01 · 2024</span>
+    <div class="pt">试点验证</div>
+    <div class="pd">选两条线路，跑通采集、告警、工单闭环。</div>
+    <ul><li>完成设备接入与数据口径</li><li>告警准确率达到 90%</li><li>形成一份试点复盘</li></ul>
+  </div>
+  <div class="ph" style="left:552px">
+    <span class="tag">PHASE 02 · 2025</span>
+    <div class="pt">区域复制</div>
+    <div class="pd">把试点流程复制到六个区域，统一运维与培训。</div>
+    <ul><li>接入设备超过 5,000</li><li>平均响应时间下降 30%</li><li>形成标准作业手册</li></ul>
+  </div>
+  <div class="ph" style="left:1008px">
+    <span class="tag">PHASE 03 · 2026</span>
+    <div class="pt">规模化运营</div>
+    <div class="pd">接入过万设备，建立指标体系和持续优化机制。</div>
+    <ul><li>在线率稳定在 98% 以上</li><li>预测性维护覆盖主设备</li><li>对外输出运营报告</li></ul>
+  </div>
+
+  <div class="foot"><span>FOOTER LABEL</span><span>路线 / PHASES</span><span>2026 / VISUAL PROPOSAL</span></div>
+</div>
+</body>
+</html>

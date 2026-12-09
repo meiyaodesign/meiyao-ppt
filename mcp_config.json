@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "meiyao-ppt-studio": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/mcp-app/server.mjs"]
+    }
+  }
+}

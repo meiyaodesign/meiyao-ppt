@@ -1,0 +1,11 @@
+{
+  "name": "meiyao-ppt",
+  "displayName": "没药 PPT 工作台",
+  "version": "0.4.0",
+  "description": "用文档、素材、主题或既有 PPT 制作和美化可编辑中英文演示文稿，包含 meiyao-ppt 核心技能、内置模板库与 ppt-generate / ppt-beautify 双入口。",
+  "suggestedPrompts": [
+    "帮我美化这份 PPT，保留原文与数据并优化版式",
+    "把这份文档整理成一份汇报 PPT，先让我选择模板或视觉风格",
+    "帮我制作一份产品发布演示文稿，先规划逐页大纲与视觉方向"
+  ]
+}

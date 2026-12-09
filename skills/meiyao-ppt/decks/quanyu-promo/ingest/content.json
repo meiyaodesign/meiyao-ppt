@@ -1,0 +1,1426 @@
+{
+  "schema": "content-model/1",
+  "source": {
+    "file": "全域感知2.0_功能宣传版.docx",
+    "title": "",
+    "author": "zw",
+    "created": "2026-10-20T23:24:00Z",
+    "subject": "",
+    "headers": []
+  },
+  "stats": {
+    "blocks": 113,
+    "chars": 4380,
+    "headings": 15,
+    "tables": 1,
+    "images": 25,
+    "charts": 0,
+    "footnotes": 0,
+    "comments": 0,
+    "salvaged_headings": 0,
+    "reading_min": 11
+  },
+  "outline": [
+    {
+      "text": "全域感知2.0驾驶舱页面介绍",
+      "level": 1,
+      "block": "b001",
+      "num": "",
+      "children": []
+    },
+    {
+      "text": "多维筛选",
+      "level": 1,
+      "block": "b018",
+      "num": "1.",
+      "children": []
+    },
+    {
+      "text": "以图搜视频",
+      "level": 1,
+      "block": "b024",
+      "num": "2.",
+      "children": []
+    },
+    {
+      "text": "以点搜摄像头一键聚焦",
+      "level": 1,
+      "block": "b031",
+      "num": "3.",
+      "children": []
+    },
+    {
+      "text": "两期影像对比",
+      "level": 1,
+      "block": "b036",
+      "num": "4.",
+      "children": []
+    },
+    {
+      "text": "多期影像历史播放",
+      "level": 1,
+      "block": "b041",
+      "num": "5.",
+      "children": []
+    },
+    {
+      "text": "高位、无人机的地块巡检",
+      "level": 1,
+      "block": "b047",
+      "num": "6.",
+      "children": []
+    },
+    {
+      "text": "指定路径视频巡检接力",
+      "level": 1,
+      "block": "b055",
+      "num": "7.",
+      "children": []
+    },
+    {
+      "text": "云台校准工具",
+      "level": 1,
+      "block": "b061",
+      "num": "8.",
+      "children": []
+    },
+    {
+      "text": "一网统飞（全省一张图、覆盖和接入情况）",
+      "level": 1,
+      "block": "b073",
+      "num": "9.",
+      "children": []
+    },
+    {
+      "text": "统计分析",
+      "level": 1,
+      "block": "b086",
+      "num": "10.",
+      "children": []
+    },
+    {
+      "text": "算法仓",
+      "level": 1,
+      "block": "b093",
+      "num": "11.",
+      "children": []
+    },
+    {
+      "text": "平台对接（算法事件统计）",
+      "level": 1,
+      "block": "b098",
+      "num": "12.",
+      "children": []
+    },
+    {
+      "text": "平台对接（环保）",
+      "level": 1,
+      "block": "b103",
+      "num": "13.",
+      "children": []
+    },
+    {
+      "text": "平台对接（林业）",
+      "level": 1,
+      "block": "b109",
+      "num": "14.",
+      "children": []
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b001",
+      "text": "全域感知2.0驾驶舱页面介绍",
+      "style": "2",
+      "style_name": "heading 1",
+      "chars": 14,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": ""
+    },
+    {
+      "id": "b002",
+      "text": "目录",
+      "style": null,
+      "style_name": "",
+      "chars": 2,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b003",
+      "text": "多维筛选 2",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 7,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b004",
+      "text": "以图搜视频 3",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 8,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b005",
+      "text": "以点搜摄像头一键聚焦 5",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 13,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b006",
+      "text": "两期影像对比 6",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 9,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b007",
+      "text": "多期影像历史播放 7",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 11,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b008",
+      "text": "高位、无人机的地块巡检 8",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 14,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b009",
+      "text": "指定路径视频巡检接力 10",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 14,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b010",
+      "text": "云台校准工具 11",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 10,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b011",
+      "text": "一网统飞（全省一张图、覆盖和接入情况） 12",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 23,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b012",
+      "text": "统计分析 14",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 9,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b013",
+      "text": "算法仓 15",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 8,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b014",
+      "text": "平台对接（算法事件统计） 16",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 17,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b015",
+      "text": "平台对接（环保） 17",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 13,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b016",
+      "text": "平台对接（林业） 18",
+      "style": "3",
+      "style_name": "toc 1",
+      "chars": 13,
+      "bold": false,
+      "type": "para",
+      "level": null
+    },
+    {
+      "id": "b017",
+      "text": "全域感知2.0 驾驶舱，把视频、无人机、影像、算法与告警装进同一张图：向上承载行业应用，向下打通海量设备，用一次点击完成「看现场—找目标—调资源—办事件」的全过程。以下按功能模块逐一展开，配以真实界面截图，说明每项能力解决什么问题、带来什么改变。",
+      "style": null,
+      "style_name": "",
+      "chars": 122,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b018",
+      "text": "多维筛选",
+      "style": null,
+      "style_name": "",
+      "chars": 4,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "1."
+    },
+    {
+      "id": "b019",
+      "text": "看得全，才管得住：七个维度，把目标资源筛到眼前。",
+      "style": null,
+      "style_name": "",
+      "chars": 24,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b020",
+      "text": "左侧「快速筛选」按组织、资源、场景、算法、状态、质量、厂家七个维度逐级下钻，在线与离线、视野良好、镜头污渍、视野被遮挡等运行状态一屏可选；下方「资源概况」实时汇总摄像头、无人机、传感器、机器狗的在线量与在线率，全域资源清单一目了然。地图按图例同步统计各类资源及在线数量，新告警到达时即时弹窗提示，值班人员在同一个屏幕内即可完成「看清—判断—调取」。",
+      "style": null,
+      "style_name": "",
+      "chars": 174,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img001.png",
+      "sha1": "71b842a049abd356035ca832af3f76ec7baa31bc",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b021"
+    },
+    {
+      "id": "b022",
+      "text": "支持按设备名称、重点点位、地址、编号、经纬度、IP 与坐标直接检索，输入即联想、命中即定位：目标点位在图上一键居中并弹出设备档案——设备编码、经纬度、厂商、类型、安装地址、领域标签与在线状态逐项呈现；实况画面同步打开，支持 3D 放大、截图、录制与全屏，并可直接一键上墙。找一台设备，从翻目录变成一次输入、一眼确认。",
+      "style": null,
+      "style_name": "",
+      "chars": 155,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b023",
+      "text": "适用场景｜日常值守 · 应急处置 · 资源盘点与在线率考核",
+      "style": null,
+      "style_name": "",
+      "chars": 25,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b024",
+      "text": "以图搜视频",
+      "style": null,
+      "style_name": "",
+      "chars": 5,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "2."
+    },
+    {
+      "id": "b025",
+      "text": "在图上画一个圈，圈里的视频自动排队上墙。",
+      "style": null,
+      "style_name": "",
+      "chars": 20,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b026",
+      "text": "点击「周边搜索」，圆形、矩形、多边形、多段线、框选点五种圈选方式随需取用，绘制完成即自动检索范围内的摄像机并按清单列出，勾选后「一键上墙」批量调阅实况，也可「一键聚焦」联动云台转向圈选区域；同时联动「周边资源分析」，实时汇总范围内高位、低位、无人机、传感器、机器狗与预警事件数量。以「区域」要画面，而不是逐个找画面——圈出关注范围，可调看的资源与需要关注的态势同时到位。",
+      "style": null,
+      "style_name": "",
+      "chars": 185,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img002.png",
+      "sha1": "48813284cf53025767ffbb47ec015688a7ce32ba",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b027"
+    },
+    {
+      "type": "image",
+      "path": "media/img003.png",
+      "sha1": "626f16ae336a078bfc7d03fc1c75b1838cdde2b1",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b028"
+    },
+    {
+      "type": "image",
+      "path": "media/img004.png",
+      "sha1": "ebe92b68b8e394073ae735586a1c0fa844431207",
+      "size": [
+        553,
+        266
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "notes": [],
+      "id": "b029"
+    },
+    {
+      "id": "b030",
+      "text": "适用场景｜突发事件圈层管控 · 大型活动安保 · 应急演练与预案推演",
+      "style": null,
+      "style_name": "",
+      "chars": 30,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b031",
+      "text": "以点搜摄像头一键聚焦",
+      "style": null,
+      "style_name": "",
+      "chars": 10,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "3."
+    },
+    {
+      "id": "b032",
+      "text": "点哪儿，附近的云台就一起「看过来」。",
+      "style": null,
+      "style_name": "",
+      "chars": 18,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b033",
+      "text": "选择「一键看向」后，只需在地图上点选目标点，系统即刻检索周边可用云台并给出方位与距离，勾选后可「一键上墙」调阅实况，或「一键聚焦」让范围内多台球机同步转向、对准目标点，多角度同屏呈现同一现场。火情、人员、车辆等突发目标，无需人工逐台操作，数十秒内即可完成从发现到合围的视觉布控。",
+      "style": null,
+      "style_name": "",
+      "chars": 139,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img005.png",
+      "sha1": "690e71cda1e9e37d3b34720b14217bfdddd300b3",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "notes": [],
+      "id": "b034"
+    },
+    {
+      "id": "b035",
+      "text": "适用场景｜火点定位 · 事发现场快速合围 · 移动目标追踪",
+      "style": null,
+      "style_name": "",
+      "chars": 25,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b036",
+      "text": "两期影像对比",
+      "style": null,
+      "style_name": "",
+      "chars": 6,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "4."
+    },
+    {
+      "id": "b037",
+      "text": "同一块地，两个时点，拖动拉杆即见变化。",
+      "style": null,
+      "style_name": "",
+      "chars": 19,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b038",
+      "text": "在「影像对比」面板中按影像文件夹成组勾选两期影像，确认后即可在地图上启动卷帘对比：拖动中间拉杆，新旧影像随拉杆实时切换，边界两侧的细微差异一览无余；叠加地块图斑后，变化位置与变化范围直接标注在图上。判读不再依赖经验与肉眼反复比对，让「变化」自己说话。",
+      "style": null,
+      "style_name": "",
+      "chars": 125,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img006.png",
+      "sha1": "1a5f7ad7f8f5601f88a14f8d659f4764d614ae81",
+      "size": [
+        482,
+        253
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b039"
+    },
+    {
+      "id": "b040",
+      "text": "适用场景｜耕地保护 · 违建查处 · 生态修复与工程进度核查",
+      "style": null,
+      "style_name": "",
+      "chars": 26,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b041",
+      "text": "多期影像历史播放",
+      "style": null,
+      "style_name": "",
+      "chars": 8,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "5."
+    },
+    {
+      "id": "b042",
+      "text": "把时间轴握在手里，一块地的历史逐帧回放。",
+      "style": null,
+      "style_name": "",
+      "chars": 20,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b043",
+      "text": "选中影像组后可进入多期历史播放，时间轴支持 1x／2x／3x／5x 多档变速与自由拖动，多期影像按时间顺序连续放映，地块图斑随进度动态呈现，直观还原地块的「生长轨迹」；一次操作即可横向比较多个时点，为趋势研判、责任倒查与台账核验留下完整的影像证据链。",
+      "style": null,
+      "style_name": "",
+      "chars": 123,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img007.png",
+      "sha1": "59103ab13d71979c694a9fe377811a39766f0f80",
+      "size": [
+        485,
+        254
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b044"
+    },
+    {
+      "type": "image",
+      "path": "media/img008.png",
+      "sha1": "23e2a5f26b20edcb192b3877610ee551ca02a223",
+      "size": [
+        489,
+        256
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b045"
+    },
+    {
+      "id": "b046",
+      "text": "适用场景｜违法用地倒查 · 趋势研判 · 举证与归档",
+      "style": null,
+      "style_name": "",
+      "chars": 22,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b047",
+      "text": "高位、无人机的地块巡检",
+      "style": null,
+      "style_name": "",
+      "chars": 11,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "6."
+    },
+    {
+      "id": "b048",
+      "text": "选地块、选设备，剩下的交给系统自动轮巡。",
+      "style": null,
+      "style_name": "",
+      "chars": 20,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b049",
+      "text": "「地块巡检」三步成行：先选设备类型（高位摄像头或无人机），再多选目标地块（显示面积与要素数量，支持一次勾选多个），确认设备与地块后点击「开始巡检」，系统按地块自动编排轮巡序列、连续播放画面，随时可「结束巡检」收队。高空瞭望的持续覆盖与无人机的机动补盲相互补位，大范围地块巡检由「人跑现场」变为「云上轮巡」。",
+      "style": null,
+      "style_name": "",
+      "chars": 153,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img009.png",
+      "sha1": "583ec620eaa14eec9f250ef5f6c2a3f311212463",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b050"
+    },
+    {
+      "type": "image",
+      "path": "media/img010.png",
+      "sha1": "2fabd5b80b790b3259760073c3b54f7c2a8fb1a1",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b051"
+    },
+    {
+      "type": "image",
+      "path": "media/img011.png",
+      "sha1": "2fd4ab388899a88e0bb7a09c7ad2c34346ca95d4",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b052"
+    },
+    {
+      "type": "image",
+      "path": "media/img012.png",
+      "sha1": "d8b159e42360c70c710684fa0da941d26c54532b",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b053"
+    },
+    {
+      "id": "b054",
+      "text": "适用场景｜耕地保护 · 工地与渣土监管 · 河道岸线巡查",
+      "style": null,
+      "style_name": "",
+      "chars": 24,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b055",
+      "text": "指定路径视频巡检接力",
+      "style": null,
+      "style_name": "",
+      "chars": 10,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "7."
+    },
+    {
+      "id": "b056",
+      "text": "一条线路串起多台设备，画面自动接力、全程无缝。",
+      "style": null,
+      "style_name": "",
+      "chars": 23,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b057",
+      "text": "在「视频巡检」中新建巡检路线，可下拉选择或直接在地图上点选摄像头加入序列，逐站设置预置位与停留时长，保存即生成路线；点击「开始巡检」后画面按路线自动接力播放，支持上一站、下一站手动切换与暂停、结束，地图同步高亮当前点位与整条巡检轨迹。一次配置、长期复用，固定线路的例行巡查实现「零操作」自动执行。",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 148,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img013.png",
+      "sha1": "b884d1d44e232f8a7cca66aa219f0fdc56df21f2",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b058"
+    },
+    {
+      "type": "image",
+      "path": "media/img014.png",
+      "sha1": "b1f91816aa5d6c1c64c20d898b72515f4a95b0e3",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "notes": [],
+      "id": "b059"
+    },
+    {
+      "id": "b060",
+      "text": "适用场景｜线路巡查 · 夜间值守 · 例行巡检替代人工",
+      "style": null,
+      "style_name": "",
+      "chars": 23,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b061",
+      "text": "云台校准工具",
+      "style": null,
+      "style_name": "",
+      "chars": 6,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "8."
+    },
+    {
+      "id": "b062",
+      "text": "让地图上的每一台云台，都指得准、看得对。",
+      "style": null,
+      "style_name": "",
+      "chars": 20,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b063",
+      "text": "点击顶部「云台校准」进入摄像头校准工具；左侧按未标注、已校准、已绘制、已标注四类状态筛选机位，右侧实时查看主／辅码流与当前 PTZ 参数，千级云台的标注进度一目了然。",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 81,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b064",
+      "text": "校准操作：",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 5,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b065",
+      "text": "核对地图与摄像头周边标志位置 ②在地图上右键定位 ③控制摄像头移动至准确位置 ④点击「校准」完成绑定",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 48,
+      "bold": false,
+      "type": "list",
+      "ordered": true,
+      "marker": "①",
+      "level": 0
+    },
+    {
+      "id": "b066",
+      "text": "预置位操作：",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 6,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b067",
+      "text": "移动摄像头至预定位置 ②放大或缩小画面取景 ③在右下角输入预置位名称 ④点击「创建」完成预置位创建",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 47,
+      "bold": false,
+      "type": "list",
+      "ordered": true,
+      "marker": "①",
+      "level": 0
+    },
+    {
+      "id": "b068",
+      "text": "绘制区域操作（可在预置位创建前按需执行）：",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 21,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b069",
+      "text": "点击预置位跳转到对应位置 ②点击「绘制目标区域」 ③鼠标左键单击开始绘制，双击闭合，右键回撤",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 45,
+      "bold": false,
+      "type": "list",
+      "ordered": true,
+      "marker": "①",
+      "level": 0
+    },
+    {
+      "id": "b070",
+      "text": "绘制完成后，系统自动在可视范围内展示区域编号与覆盖情况，右键「看这里」即可快速定位；左侧可随时查看标注与校准进展，左下角一键返回驾驶舱。校准是「一键看向」「一键聚焦」指哪打哪的底气——云台与地图严丝合缝，指挥调度才敢只凭一句话。",
+      "style": "4",
+      "style_name": "Normal (Web)",
+      "chars": 114,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img015.png",
+      "sha1": "e9fbaeb704d21325151834abb5ed3bd6838fc888",
+      "size": [
+        554,
+        291
+      ],
+      "alt": "IMG_256",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b071"
+    },
+    {
+      "id": "b072",
+      "text": "适用场景｜摄像头上线标定 · 预置位批量治理 · 聚焦精度保障",
+      "style": null,
+      "style_name": "",
+      "chars": 27,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b073",
+      "text": "一网统飞（全省一张图、覆盖和接入情况）",
+      "style": null,
+      "style_name": "",
+      "chars": 19,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "9."
+    },
+    {
+      "id": "b074",
+      "text": "全省机巢一张图：飞了多少、覆盖多广、哪家高效，一眼看清。",
+      "style": null,
+      "style_name": "",
+      "chars": 28,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b075",
+      "text": "左侧「接入与覆盖」呈现全省无人机机巢的全量接入态势：机巢在线与维护／离线数量一览，总架次、总里程、总覆盖面积、总航时四项运行总量指标一屏齐备，地市接入排行与在线率对比直接指向覆盖薄弱环节，全省无人机资源「有多少、在哪、能不能飞」一目了然。",
+      "style": null,
+      "style_name": "",
+      "chars": 119,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b076",
+      "text": "中下「飞行任务日历」以月历形式铺开每日计划任务，完成、执行中、失败与待执行状态以颜色区分，调度排期与任务饱和度一屏可读，按日下钻即可追到具体任务。",
+      "style": null,
+      "style_name": "",
+      "chars": 73,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b077",
+      "text": "右侧「运行效能」按日、月、总三种口径一键切换，任务成功率、平均效率、架次、任务与里程实时呈现，高效 TOP3 与低效／异常机场榜单直指运行质量，机场态势同步汇总在线、维护与告警数量，运行健康度尽在掌握。",
+      "style": null,
+      "style_name": "",
+      "chars": 99,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img016.png",
+      "sha1": "03abedc881da9511c8040a3e5e93ea7bca95991b",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b078"
+    },
+    {
+      "id": "b079",
+      "text": "点击左侧任一航线，地图立即复现机场航线与结果集：飞行轨迹、拍摄点位与成片数量同步展开——一次飞行覆盖了哪些地块、拍到了什么，看得见、数得清。",
+      "style": null,
+      "style_name": "",
+      "chars": 70,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img017.png",
+      "sha1": "acc1567add3e8d1ffb69f29c8986246c8ff70ab9",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b080"
+    },
+    {
+      "id": "b081",
+      "text": "点击结果集即进入影像判读：全幅预览、缩略图快速翻页，拍摄时间与坐标随图呈现；支持「标注」圈定疑似问题、「下发事件」直推处置流程、「影像拼接」生成区域全景、批量下载归档。飞行数据不止于存档，而是直接进入业务闭环。",
+      "style": null,
+      "style_name": "",
+      "chars": 105,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img018.png",
+      "sha1": "088d06115b78610eca8885bab1c84cb3e10e3cb2",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b082"
+    },
+    {
+      "id": "b083",
+      "text": "「机场态势」专门收口异常：起飞失败、低电量返航、任务超时等失败原因逐条列明，关联机场、时间与任务名称，飞行结果集中管理。运维人员不必翻日志，即可定位问题设备与故障环节，把「飞得成」变成可考核的指标。",
+      "style": null,
+      "style_name": "",
+      "chars": 99,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img019.png",
+      "sha1": "2c3babab18fc9a7581146b3a08760638258174c7",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b084"
+    },
+    {
+      "id": "b085",
+      "text": "适用场景｜机巢统筹调度 · 飞行效能考核 · 影像成果沉淀与共享",
+      "style": null,
+      "style_name": "",
+      "chars": 28,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b086",
+      "text": "统计分析",
+      "style": null,
+      "style_name": "",
+      "chars": 4,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "10."
+    },
+    {
+      "id": "b087",
+      "text": "把散落的告警与设备，汇成一张可决策的作战图。",
+      "style": null,
+      "style_name": "",
+      "chars": 22,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b088",
+      "text": "「告警统计」看态势：告警总量、平均置信度、待处理、已推送、已办结与完结率构成处置闭环全景；告警类型、告警区域、客户三类排行配合 24 小时分布曲线，精准定位高发类型、高发区域与高发时段——哪里问题多、谁在办、办到什么程度，一屏讲清。",
+      "style": null,
+      "style_name": "",
+      "chars": 114,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img020.png",
+      "sha1": "25ad330c2f3ae2de7bee606ae29954c6dab4d75d",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b089"
+    },
+    {
+      "id": "b090",
+      "text": "「设备统计」看家底：按摄像头、无人机、人工发现、机场、传感器、遥控器等八类资源一键切换，在线数量与在线率、授权算法与应用摄像机数实时核算；区域排行、算法授权排行与离线时长排行三张榜单，把运维短板直接摆到桌面上，让考核有据、整改有方。",
+      "style": null,
+      "style_name": "",
+      "chars": 116,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img021.png",
+      "sha1": "f3ddd706ccb533e91e732a1b54a86a57c1f09d90",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "notes": [],
+      "id": "b091"
+    },
+    {
+      "id": "b092",
+      "text": "适用场景｜周月例会汇报 · 处置效能考核 · 运维巡检督办",
+      "style": null,
+      "style_name": "",
+      "chars": 25,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b093",
+      "text": "算法仓",
+      "style": null,
+      "style_name": "",
+      "chars": 3,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "11."
+    },
+    {
+      "id": "b094",
+      "text": "一个仓管住所有算法，一屏看清每次识别。",
+      "style": null,
+      "style_name": "",
+      "chars": 19,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b095",
+      "text": "顶部七项指标实时盘点家底：算法总数、在线算法、今日调用、今日识别事件、覆盖场景、异常告警与本月总处理。算法清单以卡片化表格呈现名称、版本、类型、覆盖场景、运行状态、调用量、识别准确率与识别数，支持按场景、状态与时间区间筛选，点开「查看详情」即可查看单个算法的运行全貌；下方识别结果以图墙回流，抓拍画面、发生时间、点位与置信度一并呈现，每个告警都能一键回到现场。",
+      "style": null,
+      "style_name": "",
+      "chars": 180,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img022.png",
+      "sha1": "ddb5b416b732d889902f1e3850dbad9b08b65b8f",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "notes": [],
+      "id": "b096"
+    },
+    {
+      "id": "b097",
+      "text": "适用场景｜算法运营与调度 · 准确率调优 · 行业场景能力扩展",
+      "style": null,
+      "style_name": "",
+      "chars": 27,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b098",
+      "text": "平台对接（算法事件统计）",
+      "style": null,
+      "style_name": "",
+      "chars": 12,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "12."
+    },
+    {
+      "id": "b099",
+      "text": "一次接入，多行业复用；事件按行业自动归集。",
+      "style": null,
+      "style_name": "",
+      "chars": 21,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b100",
+      "text": "平台面向环保、国土、林业等行业输出统一的算法事件统计口径：按事件类型分行业汇总——环保侧覆盖人员垂钓、扬尘、裸露未覆盖、船只捕鱼、疑似烟火等，国土侧覆盖疑似土堆堆放、疑似施工车辆、疑似地面硬化，林业侧覆盖疑似烟火、松材线虫病、人员入侵、野生动物监测等，并给出各行业小计与总计。同一套算法能力，多个行业共用；跨行业事件可比、可溯、可考核。",
+      "style": null,
+      "style_name": "",
+      "chars": 168,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "台州行业告警统计（2026-07-11—2026-10-19）"
+        ],
+        [
+          "行业",
+          "事件类型",
+          "事件数"
+        ],
+        [
+          "环保",
+          "人员垂钓",
+          "1823"
+        ],
+        [
+          "",
+          "扬尘",
+          "689"
+        ],
+        [
+          "",
+          "裸露未覆盖",
+          "414"
+        ],
+        [
+          "",
+          "船只捕鱼",
+          "277"
+        ],
+        [
+          "",
+          "疑似烟火",
+          "263"
+        ],
+        [
+          "",
+          "人员捕鱼",
+          "244"
+        ],
+        [
+          "",
+          "固废堆放",
+          "39"
+        ],
+        [
+          "",
+          "船只垂钓",
+          "35"
+        ],
+        [
+          "",
+          "排污口识别",
+          "4"
+        ],
+        [
+          "",
+          "水域异常识别",
+          "1"
+        ],
+        [
+          "国土",
+          "疑似土堆堆放",
+          "4"
+        ],
+        [
+          "",
+          "疑似施工车辆",
+          "2"
+        ],
+        [
+          "",
+          "疑似地面硬化",
+          "1"
+        ],
+        [
+          "林业",
+          "疑似烟火",
+          "217"
+        ],
+        [
+          "",
+          "其他",
+          "4"
+        ],
+        [
+          "",
+          "松材线虫病",
+          "3"
+        ],
+        [
+          "",
+          "人员入侵",
+          "1"
+        ],
+        [
+          "",
+          "野生动物监测",
+          "1"
+        ],
+        [
+          "总计",
+          "4022"
+        ]
+      ],
+      "header": true,
+      "ncols": 3,
+      "nrows": 21,
+      "chars": 168,
+      "text": "台州行业告警统计（2026-07-11—2026-10-19）",
+      "id": "b101"
+    },
+    {
+      "id": "b102",
+      "text": "适用场景｜行业事件归集 · 跨部门通报 · 运行成效统计",
+      "style": null,
+      "style_name": "",
+      "chars": 24,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b103",
+      "text": "平台对接（环保）",
+      "style": null,
+      "style_name": "",
+      "chars": 8,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "13."
+    },
+    {
+      "id": "b104",
+      "text": "从发现到处置，环保事件在专业平台上闭环。",
+      "style": null,
+      "style_name": "",
+      "chars": 20,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b105",
+      "text": "驾驶舱底部的「全域行业应用」即行业入口：点击对应行业磁贴，直达已接入的专业平台，免二次登录、免切换账号。以台州市生态环境高空瞭望平台为例——左侧机位清单按状态分组、支持关键词定位，全市机位一图统览；中部地图叠加预警点位，可切换无人机航拍分屏与态势分析；右侧预警日历按日着色标注预警强度，预警状态与完成率排名直达责任单位，预警类型占比、今日与昨日次数对比、时段趋势曲线，把「哪里烧、谁在管、办得怎么样」讲得清清楚楚。",
+      "style": null,
+      "style_name": "",
+      "chars": 207,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img023.png",
+      "sha1": "6bc0169ed87a7e5d941302d605eb83f0718854b0",
+      "size": [
+        552,
+        289
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b106"
+    },
+    {
+      "type": "image",
+      "path": "media/img024.png",
+      "sha1": "920157fea5a4f2e3a7e510a8a89c49cc4f8d3682",
+      "size": [
+        554,
+        320
+      ],
+      "alt": "",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b107"
+    },
+    {
+      "id": "b108",
+      "text": "适用场景｜秸秆禁烧 · 扬尘与固废管控 · 水域与岸线监测",
+      "style": null,
+      "style_name": "",
+      "chars": 25,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "id": "b109",
+      "text": "平台对接（林业）",
+      "style": null,
+      "style_name": "",
+      "chars": 8,
+      "bold": false,
+      "type": "heading",
+      "level": 1,
+      "confidence": 1.0,
+      "num": "14."
+    },
+    {
+      "id": "b110",
+      "text": "火情、人员、野生动物、病虫害、车辆——五条战线，一个平台。",
+      "style": null,
+      "style_name": "",
+      "chars": 29,
+      "bold": true,
+      "type": "para"
+    },
+    {
+      "id": "b111",
+      "text": "以天台县林业全域监测平台为例，森林防火、人员监测、野生动物监测、病害防治、车辆监测五大专题并行：左侧火情处置情况按疑似烟火、核实处理、火情发生数逐级收敛，人员识别、野生动物识别、疫木发现、处置完成率与当月处置周期同步呈现；中部地图叠加专题图层与全域感知入口，一图掌控县域林区；右侧车辆监测统计一般车辆与施工车辆告警数，事件预警按时间倒序排列、未处置状态醒目提示，处置责任到人、进度可查。林业守护从「巡山靠腿」升级为「看图说话」。",
+      "style": null,
+      "style_name": "",
+      "chars": 214,
+      "bold": false,
+      "type": "para"
+    },
+    {
+      "type": "image",
+      "path": "media/img025.jpeg",
+      "sha1": "41a46a038646dd64588369aa6f499db18807a81b",
+      "size": [
+        552,
+        317
+      ],
+      "alt": "ef3d5e1884beedf8292b02fab1c66a3c",
+      "text": "[图片]",
+      "chars": 0,
+      "id": "b112"
+    },
+    {
+      "id": "b113",
+      "text": "适用场景｜森林防火 · 松材线虫病防控 · 野生动物保护",
+      "style": null,
+      "style_name": "",
+      "chars": 24,
+      "bold": false,
+      "type": "para"
+    }
+  ]
+}

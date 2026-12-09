@@ -1,0 +1,12 @@
+/* D2 石墨钢灰 — append after starters/dark/style.css */
+:root{
+  --ink:#EDF1F7; --body:#A9B7C9; --muted:#6C7C91;
+  --accent:#FFB27A; --accent-2:#FF8A3D;
+  --bg0:#1A1F27; --bg1:#12171E; --bg2:#10141A;
+  --card:rgba(24,30,39,.72); --line:rgba(200,210,225,.14);
+  --wm:rgba(255,178,122,.05); --grid:rgba(255,178,122,.035);
+  --shadow:0 22px 50px rgba(0,0,0,.5);
+  --rule:linear-gradient(90deg,var(--accent),rgba(255,178,122,0));
+}
+.glow.a{background:rgba(255,178,122,.10)}
+.glow.b{background:rgba(120,140,160,.10)}

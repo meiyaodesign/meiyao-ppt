@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="notes" content="故意做错的页面，只给 lint 自测用。">
+<style>
+html,body{margin:0}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:#F2F7FF;
+  font-family:'APHT Reg',sans-serif;color:#2E4467}
+h1{position:absolute;left:96px;top:120px;margin:0;font-size:48px;color:#0B2A5B}
+/* 1. 越界：整块跑到画布外 */
+.out{position:absolute;left:1480px;top:820px;width:420px;font-size:20px;color:#0B2A5B}
+/* 2. 压字：两块文字叠在一起 */
+.a{position:absolute;left:200px;top:400px;font-size:22px;color:#0B2A5B}
+.b{position:absolute;left:220px;top:412px;font-size:22px;color:#0B2A5B}
+/* 3. 孤字：宽度刚好把最后一个字挤到下一行 */
+.orphan{position:absolute;left:96px;top:560px;width:326px;font-size:16px;line-height:1.7}
+</style></head>
+<body><div class="stage">
+  <h1>故意做错的样例</h1>
+  <div class="out">这段文字已经跑出画布右边界，lint 必须报出来。</div>
+  <div class="a">第一块文字</div>
+  <div class="b">第二块文字压上来</div>
+  <div class="orphan">这一段用来测试孤字检测，最后会只剩一个字。</div>
+</div></body></html>

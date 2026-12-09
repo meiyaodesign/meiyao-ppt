@@ -1,0 +1,6 @@
+/* fixtures 用：最小可用的样式，只为触发常见的结构 */
+html,body{margin:0;background:#F2F7FF}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:#F2F7FF;
+  font-family:'APHT Reg',sans-serif;color:#2E4467}
+.foot{position:absolute;left:96px;right:96px;bottom:30px;display:flex;justify-content:space-between;
+  font-family:'DDIN';font-size:10px;letter-spacing:.24em;color:#5A718F}

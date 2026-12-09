@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="notes" content="升级版架构图样张 2：Claude 编辑风暖纸底 + 虚线逻辑分域 + 正交折线数据流与人工反馈闭环虚线，展示复杂拓扑的清晰表达。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #FAF7F2; font-family: 'MiSans', '阿里巴巴普惠体 3.0', sans-serif; color: #1C1917; }
+  .stage { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #FAF7F2; }
+
+  .kicker { position: absolute; left: 72px; top: 40px; color: #C2410C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 2.5px; }
+  .title { position: absolute; left: 72px; top: 68px; width: 1456px; color: #1C1917; font-size: 33px; font-weight: 700; }
+  .top-rule { position: absolute; left: 72px; top: 124px; width: 1456px; height: 1px; background: #DDD6CA; }
+
+  /* 3 Dashed Logical Domains */
+  .dom-l { position: absolute; left: 72px; top: 166px; width: 316px; height: 556px; background: #F5F0E8; border: 1.5px dashed #A8A29E; border-radius: 14px; }
+  .dom-c { position: absolute; left: 456px; top: 166px; width: 676px; height: 556px; background: #FFF7ED; border: 1.5px dashed #C2410C; border-radius: 14px; }
+  .dom-r { position: absolute; left: 1200px; top: 166px; width: 328px; height: 556px; background: #F5F0E8; border: 1.5px dashed #A8A29E; border-radius: 14px; }
+
+  /* Floating Domain Badges */
+  .dom-tag-l { position: absolute; left: 96px; top: 152px; width: 176px; height: 28px; background: #44403C; border-radius: 6px; color: #FAF7F2; font-size: 13px; font-weight: 700; text-align: center; line-height: 28px; }
+  .dom-tag-c { position: absolute; left: 480px; top: 152px; width: 224px; height: 28px; background: #C2410C; border-radius: 6px; color: #FFFFFF; font-size: 13px; font-weight: 700; text-align: center; line-height: 28px; }
+  .dom-tag-r { position: absolute; left: 1224px; top: 152px; width: 176px; height: 28px; background: #44403C; border-radius: 6px; color: #FAF7F2; font-size: 13px; font-weight: 700; text-align: center; line-height: 28px; }
+
+  /* Cards */
+  .box { position: absolute; background: #FFFFFF; border: 1px solid #D6CFC4; border-radius: 10px; padding: 14px 16px; }
+  .box-core { position: absolute; background: #FFFFFF; border: 1.5px solid #C2410C; border-radius: 10px; padding: 16px 18px; }
+  .box-ink { position: absolute; background: #1C1917; border: 1px solid #1C1917; border-radius: 10px; padding: 16px 18px; }
+
+  .b-k { font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 11.5px; font-weight: 700; color: #C2410C; letter-spacing: 1px; margin-bottom: 4px; }
+  .b-t { font-size: 16.5px; font-weight: 700; color: #1C1917; margin-bottom: 5px; }
+  .b-d { font-size: 13px; color: #57534E; line-height: 1.45; }
+
+  .b-k-w { font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 11.5px; font-weight: 700; color: #FDBA74; letter-spacing: 1px; margin-bottom: 4px; }
+  .b-t-w { font-size: 16.5px; font-weight: 700; color: #FAF7F2; margin-bottom: 5px; }
+  .b-d-w { font-size: 13px; color: #D6CFC4; line-height: 1.45; }
+
+  /* Bottom Legend Strip */
+  .leg-rule { position: absolute; left: 72px; top: 796px; width: 1456px; height: 1px; background: #DDD6CA; }
+  .leg-txt { position: absolute; left: 72px; top: 814px; color: #57534E; font-size: 13.5px; }
+  .foot-r { position: absolute; right: 72px; top: 814px; color: #78716C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="kicker">ARCHITECTURE SAMPLE 02 · EDITORIAL DOMAIN FLOW</div>
+  <div class="title">虚线分域 + 正交折线数据流：实线主链路与虚线反馈闭环一目了然</div>
+  <div class="top-rule"></div>
+
+  <!-- 3 Dashed Domains -->
+  <div class="dom-l"></div>
+  <div class="dom-c"></div>
+  <div class="dom-r"></div>
+  <div class="dom-tag-l">01 · 多源数据接入域</div>
+  <div class="dom-tag-c">02 · AI 智能决策中枢（核心域）</div>
+  <div class="dom-tag-r">03 · 业务消费与闭环域</div>
+
+  <!-- Left Domain Nodes -->
+  <div class="box" style="left:96px;top:214px;width:268px;height:132px;">
+    <div class="b-k">SOURCE A</div>
+    <div class="b-t">核心 ERP / 工单系统</div>
+    <div class="b-d">实时业务单据、审批流与历史异常工单记录，毫秒级 CDC 捕获</div>
+  </div>
+  <div class="box" style="left:96px;top:384px;width:268px;height:132px;">
+    <div class="b-k">SOURCE B</div>
+    <div class="b-t">IoT 设备与监测网关</div>
+    <div class="b-d">高频遥测时序指标、边缘告警事件与设备运行状态快照</div>
+  </div>
+  <div class="box" style="left:96px;top:554px;width:268px;height:132px;">
+    <div class="b-k">SOURCE C</div>
+    <div class="b-t">制度规范与历史案例库</div>
+    <div class="b-d">PDF 手册、SOP 操作规程与专家复盘文档，增量向量化入库</div>
+  </div>
+
+  <!-- Center Domain Nodes -->
+  <div class="box-ink" style="left:486px;top:378px;width:214px;height:144px;">
+    <div class="b-k-w">GATEWAY & ROUTER</div>
+    <div class="b-t-w">统一语义网关</div>
+    <div class="b-d-w">协议归一化、敏感字段脱敏、意图识别与分流调度</div>
+  </div>
+
+  <div class="box-core" style="left:814px;top:220px;width:288px;height:134px;">
+    <div class="b-k">ENGINE 01 · 推理生成</div>
+    <div class="b-t">大模型决策推理引擎</div>
+    <div class="b-d">结合混合 RAG 证据生成诊断结论、处置建议与引用溯源</div>
+  </div>
+  <div class="box-core" style="left:814px;top:384px;width:288px;height:134px;">
+    <div class="b-k">ENGINE 02 · 确定性校验</div>
+    <div class="b-t">规则与 Schema 强校验</div>
+    <div class="b-d">校验关键数值口径、阈值红线与合规约束，零幻觉放行</div>
+  </div>
+  <div class="box" style="left:814px;top:548px;width:288px;height:134px;">
+    <div class="b-k">MEMORY & STATE</div>
+    <div class="b-t">双模知识与状态存储</div>
+    <div class="b-d">向量知识库 + 关系型审计日志，记录每次推理与人工修正</div>
+  </div>
+
+  <!-- Right Domain Nodes -->
+  <div class="box" style="left:1224px;top:220px;width:280px;height:134px;">
+    <div class="b-k">CONSUME 01</div>
+    <div class="b-t">高管经营决策驾驶舱</div>
+    <div class="b-d">自然语言问数、异常归因拆解与一键导出汇报材料</div>
+  </div>
+  <div class="box" style="left:1224px;top:384px;width:280px;height:134px;">
+    <div class="b-k">CONSUME 02</div>
+    <div class="b-t">自动化工单处置流</div>
+    <div class="b-d">低风险工单自动闭环执行，高风险自动转派专家复核</div>
+  </div>
+  <div class="box" style="left:1224px;top:548px;width:280px;height:134px;">
+    <div class="b-k">CONSUME 03</div>
+    <div class="b-t">专家人工标注与反馈</div>
+    <div class="b-d">收集采纳/驳回结果，反哺路由策略与知识库持续迭代</div>
+  </div>
+
+  <div class="leg-rule"></div>
+  <div class="leg-txt">图例：实线箭头 = 实时主数据流　｜　橙色虚线底栏 = 人工反馈优化闭环（RLHF / 规则沉淀）　｜　虚线框 = 逻辑安全域边界</div>
+  <div class="foot-r">ARCH 02 / 02</div>
+</div>
+
+<script id="__native" type="application/json">
+{
+  "objects": [
+    {
+      "kind": "connector",
+      "from": [364, 280],
+      "to": [486, 424],
+      "style": "elbow",
+      "color": "57534E",
+      "width": 1.6,
+      "arrow": "end",
+      "label": "CDC 实时同步",
+      "label_pos": [425, 280],
+      "label_bg": "FAF7F2",
+      "label_border": "A8A29E",
+      "label_color": "44403C"
+    },
+    {
+      "kind": "connector",
+      "from": [364, 450],
+      "to": [486, 450],
+      "style": "straight",
+      "color": "57534E",
+      "width": 1.6,
+      "arrow": "end",
+      "label": "MQTT",
+      "label_bg": "FAF7F2",
+      "label_border": "A8A29E",
+      "label_color": "44403C"
+    },
+    {
+      "kind": "connector",
+      "from": [364, 620],
+      "to": [486, 476],
+      "style": "elbow",
+      "color": "57534E",
+      "width": 1.6,
+      "arrow": "end",
+      "label": "增量入库",
+      "label_pos": [425, 620],
+      "label_bg": "FAF7F2",
+      "label_border": "A8A29E",
+      "label_color": "44403C"
+    },
+    {
+      "kind": "connector",
+      "from": [700, 420],
+      "to": [814, 287],
+      "style": "elbow",
+      "color": "C2410C",
+      "width": 1.8,
+      "arrow": "end",
+      "label": "推理调度",
+      "label_pos": [757, 287],
+      "label_bg": "FFF7ED",
+      "label_border": "C2410C",
+      "label_color": "C2410C"
+    },
+    {
+      "kind": "connector",
+      "from": [700, 450],
+      "to": [814, 450],
+      "style": "straight",
+      "color": "C2410C",
+      "width": 1.8,
+      "arrow": "end",
+      "label": "Schema 校验",
+      "label_bg": "FFF7ED",
+      "label_border": "C2410C",
+      "label_color": "C2410C"
+    },
+    {
+      "kind": "connector",
+      "from": [700, 480],
+      "to": [814, 615],
+      "style": "elbow",
+      "color": "78716C",
+      "width": 1.5,
+      "dash": "dash",
+      "arrow": "both",
+      "label": "RAG 检索",
+      "label_pos": [757, 615],
+      "label_bg": "FFF7ED",
+      "label_border": "A8A29E",
+      "label_color": "57534E"
+    },
+    {
+      "kind": "connector",
+      "from": [1102, 287],
+      "to": [1224, 287],
+      "style": "straight",
+      "color": "C2410C",
+      "width": 1.8,
+      "arrow": "end",
+      "label": "SSE 流式",
+      "label_bg": "FAF7F2",
+      "label_border": "C2410C",
+      "label_color": "C2410C"
+    },
+    {
+      "kind": "connector",
+      "from": [1102, 450],
+      "to": [1224, 450],
+      "style": "straight",
+      "color": "C2410C",
+      "width": 1.8,
+      "arrow": "end",
+      "label": "审批触发",
+      "label_bg": "FAF7F2",
+      "label_border": "C2410C",
+      "label_color": "C2410C"
+    },
+    {
+      "kind": "connector",
+      "points": [[1364, 682], [1364, 756], [593, 756], [593, 522]],
+      "color": "C2410C",
+      "width": 1.6,
+      "dash": "dash",
+      "arrow": "end",
+      "label": "人工反馈闭环（采纳 / 纠偏沉淀至路由与知识库）",
+      "label_pos": [978, 756],
+      "label_bg": "FFF7ED",
+      "label_border": "C2410C",
+      "label_color": "C2410C",
+      "label_bold": true
+    }
+  ]
+}
+</script>
+</body>
+</html>

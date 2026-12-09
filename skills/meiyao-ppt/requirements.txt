@@ -1,0 +1,13 @@
+# core
+python-pptx>=0.6.23
+Pillow>=10.0
+lxml>=4.9
+fonttools>=4.50
+
+# PDF ingestion (pick either; pypdfium2 works on Windows/macOS/Linux)
+pypdfium2>=4.30
+
+# optional
+openpyxl>=3.1
+pdfplumber>=0.10
+pymupdf>=1.24

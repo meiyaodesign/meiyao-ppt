@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "kits": {
+    "tech-clean": {
+      "name": "科技清爽",
+      "icon": "line",
+      "3d": "isometric-soft",
+      "diagram": "flat-tech",
+      "decoration": "low",
+      "allow_3d": true
+    },
+    "editorial": {
+      "name": "编辑叙事",
+      "icon": "line-thin",
+      "3d": "none",
+      "diagram": "thin-line",
+      "decoration": "minimal",
+      "allow_3d": false
+    },
+    "data-dense": {
+      "name": "数据看板",
+      "icon": "solid",
+      "3d": "none",
+      "diagram": "flat-data",
+      "decoration": "none",
+      "allow_3d": false
+    },
+    "dark-cinema": {
+      "name": "深色电影",
+      "icon": "line",
+      "3d": "chrome-dark",
+      "diagram": "glow-line",
+      "decoration": "medium",
+      "allow_3d": true
+    }
+  }
+}

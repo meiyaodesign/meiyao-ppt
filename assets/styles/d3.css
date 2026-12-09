@@ -1,0 +1,12 @@
+/* D3 深空蓝 — append after starters/dark/style.css */
+:root{
+  --ink:#EAF2FF; --body:#AFC3E6; --muted:#6F84A6;
+  --accent:#6AA8FF; --accent-2:#9CC7FF;
+  --bg0:#0B1430; --bg1:#070D20; --bg2:#060B1A;
+  --card:rgba(12,24,48,.66); --line:rgba(120,170,255,.18);
+  --wm:rgba(106,168,255,.06); --grid:rgba(106,168,255,.045);
+  --shadow:0 22px 60px rgba(0,0,0,.5);
+  --rule:linear-gradient(90deg,var(--accent),rgba(106,168,255,0));
+}
+.glow.a{background:rgba(106,168,255,.12)}
+.glow.b{background:rgba(70,110,255,.10)}

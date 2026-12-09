@@ -1,0 +1,430 @@
+{
+  "elements": [
+    {
+      "id": "3d-isometric-cloud",
+      "src": "architecture/05-2-5d-cloud-smart-center.jpg",
+      "box": [
+        0.04,
+        0.1,
+        0.96,
+        0.82
+      ],
+      "kind": "illustration-3d",
+      "family": "isometric-platform",
+      "semantics": [
+        "cloud",
+        "platform",
+        "architecture",
+        "smart-center"
+      ],
+      "style": "isometric-soft",
+      "palette": "light-blue",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "抠图失败：仍含宣传标题、两张页面及文字，非独立云平台；拒绝作为元素。",
+      "cutout": true,
+      "cutout_thresh": 20,
+      "notes": "抠图失败：仍含宣传标题、两张页面及文字，非独立云平台；拒绝作为元素。",
+      "file": "_rejected/illustration-3d/3d-isometric-cloud.png",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/illustration-3d/3d-isometric-cloud.png",
+      "rel": "illustration-3d/3d-isometric-cloud.png",
+      "width": 442,
+      "height": 461,
+      "crop": [
+        0.03958333333333333,
+        0.1,
+        0.9604166666666667,
+        0.8203125
+      ],
+      "source": "architecture/05-2-5d-cloud-smart-center.jpg",
+      "isolated": false,
+      "cutout_alpha": 0.77,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E003",
+      "reviewed_at": "2026-11-03"
+    },
+    {
+      "id": "3d-network-sphere",
+      "src": "architecture/03-heterogeneous-graph-solution.jpg",
+      "box": [
+        0.0,
+        0.34,
+        1.0,
+        0.67
+      ],
+      "kind": "illustration-3d",
+      "family": "network-sphere",
+      "semantics": [
+        "ai",
+        "graph",
+        "network",
+        "knowledge"
+      ],
+      "style": "network-3d",
+      "palette": "blue-cyan",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "裁切偏离主体，得到多张方案缩略图与水印，只有很小地球；不是网络球，拒绝。",
+      "isolated": false,
+      "file": "_rejected/illustration-3d/3d-network-sphere.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/illustration-3d/3d-network-sphere.jpg",
+      "rel": "illustration-3d/3d-network-sphere.jpg",
+      "width": 480,
+      "height": 491,
+      "crop": [
+        0.0,
+        0.3402684563758389,
+        1.0,
+        0.6697986577181209
+      ],
+      "source": "architecture/03-heterogeneous-graph-solution.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E004",
+      "reviewed_at": "2026-11-03",
+      "notes": "裁切偏离主体，得到多张方案缩略图与水印，只有很小地球；不是网络球，拒绝。"
+    },
+    {
+      "id": "diagram-pyramid",
+      "src": "architecture/11-blue-tech-diagram-atlas.jpg",
+      "box": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "kind": "diagram",
+      "family": "pyramid",
+      "semantics": [
+        "hierarchy",
+        "levels",
+        "strategy",
+        "capability"
+      ],
+      "style": "flat-tech",
+      "palette": "blue-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "含金字塔、立方体和下一页残片，240像素宽；多页混裁，拒绝独立元素。",
+      "isolated": false,
+      "file": "_rejected/diagram/diagram-pyramid.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/diagram/diagram-pyramid.jpg",
+      "rel": "diagram/diagram-pyramid.jpg",
+      "width": 240,
+      "height": 340,
+      "crop": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "source": "architecture/11-blue-tech-diagram-atlas.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E007",
+      "reviewed_at": "2026-11-03",
+      "notes": "含金字塔、立方体和下一页残片，240像素宽；多页混裁，拒绝独立元素。"
+    },
+    {
+      "id": "diagram-hex",
+      "src": "architecture/11-blue-tech-diagram-atlas.jpg",
+      "box": [
+        0.5,
+        0.0,
+        1.0,
+        0.5
+      ],
+      "kind": "diagram",
+      "family": "hex-grid",
+      "semantics": [
+        "capability",
+        "module",
+        "technology",
+        "grid"
+      ],
+      "style": "flat-tech",
+      "palette": "blue-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "实际为中心圆与列车图示，完全没有六边形网格；错误分类及裁切，拒绝。",
+      "isolated": false,
+      "file": "_rejected/diagram/diagram-hex.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/diagram/diagram-hex.jpg",
+      "rel": "diagram/diagram-hex.jpg",
+      "width": 240,
+      "height": 340,
+      "crop": [
+        0.5,
+        0.0,
+        1.0,
+        0.5
+      ],
+      "source": "architecture/11-blue-tech-diagram-atlas.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E008",
+      "reviewed_at": "2026-11-03",
+      "notes": "实际为中心圆与列车图示，完全没有六边形网格；错误分类及裁切，拒绝。"
+    },
+    {
+      "id": "diagram-timeline",
+      "src": "architecture/11-blue-tech-diagram-atlas.jpg",
+      "box": [
+        0.0,
+        0.5,
+        0.5,
+        1.0
+      ],
+      "kind": "diagram",
+      "family": "timeline",
+      "semantics": [
+        "time",
+        "milestone",
+        "roadmap",
+        "history"
+      ],
+      "style": "flat-tech",
+      "palette": "blue-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "实际为三圆交集和协作管理环，不是时间线；裁切还含上一页残片，拒绝。",
+      "isolated": false,
+      "file": "_rejected/diagram/diagram-timeline.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/diagram/diagram-timeline.jpg",
+      "rel": "diagram/diagram-timeline.jpg",
+      "width": 240,
+      "height": 340,
+      "crop": [
+        0.0,
+        0.5,
+        0.5,
+        1.0
+      ],
+      "source": "architecture/11-blue-tech-diagram-atlas.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E009",
+      "reviewed_at": "2026-11-03",
+      "notes": "实际为三圆交集和协作管理环，不是时间线；裁切还含上一页残片，拒绝。"
+    },
+    {
+      "id": "3d-device",
+      "src": "tech-visual/09-blue-tech-device-atlas.jpg",
+      "box": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "kind": "illustration-3d",
+      "family": "device",
+      "semantics": [
+        "device",
+        "chip",
+        "hardware",
+        "iot"
+      ],
+      "style": "device-render",
+      "palette": "blue-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "实际裁到宣传标题及公司建筑局部，没有设备/芯片；分类与裁切均错，拒绝。",
+      "cutout": true,
+      "cutout_thresh": 18,
+      "notes": "实际裁到宣传标题及公司建筑局部，没有设备/芯片；分类与裁切均错，拒绝。",
+      "file": "_rejected/illustration-3d/3d-device.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/illustration-3d/3d-device.jpg",
+      "rel": "illustration-3d/3d-device.jpg",
+      "width": 240,
+      "height": 320,
+      "crop": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+      ],
+      "source": "tech-visual/09-blue-tech-device-atlas.jpg",
+      "isolated": false,
+      "cutout_alpha": 0.935,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E011",
+      "reviewed_at": "2026-11-03"
+    },
+    {
+      "id": "icon-card-grid",
+      "src": "report-templates/04-red-multi-card-grid.jpg",
+      "box": [
+        0.0,
+        0.0,
+        0.34,
+        0.34
+      ],
+      "kind": "icon",
+      "family": "card-icon-grid",
+      "semantics": [
+        "feature",
+        "capability",
+        "benefit",
+        "card"
+      ],
+      "style": "duotone",
+      "palette": "red-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "裁到PPT宣传大字和小型红色卡片，不是单个图标；拒绝。",
+      "isolated": false,
+      "notes": "裁到PPT宣传大字和小型红色卡片，不是单个图标；拒绝。",
+      "file": "_rejected/icon/icon-card-grid.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/icon/icon-card-grid.jpg",
+      "rel": "icon/icon-card-grid.jpg",
+      "width": 367,
+      "height": 490,
+      "crop": [
+        0.0,
+        0.0,
+        0.3398148148148148,
+        0.3402777777777778
+      ],
+      "source": "report-templates/04-red-multi-card-grid.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E014",
+      "reviewed_at": "2026-11-03"
+    },
+    {
+      "id": "icon-six-block",
+      "src": "report-templates/07-six-block-content-grid.jpg",
+      "box": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "kind": "icon",
+      "family": "six-block-icon-set",
+      "semantics": [
+        "module",
+        "feature",
+        "capability",
+        "grid"
+      ],
+      "style": "line-solid-mix",
+      "palette": "blue-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "整张十页逻辑缩略图集，并非六个独立图标；拒绝独立图标用途。",
+      "isolated": false,
+      "file": "_rejected/icon/icon-six-block.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/icon/icon-six-block.jpg",
+      "rel": "icon/icon-six-block.jpg",
+      "width": 480,
+      "height": 441,
+      "crop": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      "source": "report-templates/07-six-block-content-grid.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E015",
+      "reviewed_at": "2026-11-03",
+      "notes": "整张十页逻辑缩略图集，并非六个独立图标；拒绝独立图标用途。"
+    },
+    {
+      "id": "3d-cube-stack",
+      "src": "template-decks/01-blue-3d-work-summary/p10-cards.jpg",
+      "box": [
+        0.1,
+        0.06,
+        0.9,
+        0.94
+      ],
+      "kind": "illustration-3d",
+      "family": "cube-stack",
+      "semantics": [
+        "layer",
+        "platform",
+        "project",
+        "goal"
+      ],
+      "style": "isometric-soft",
+      "palette": "light-blue",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "中央三层立方体仍带左右文字、虚线和背景，抠图未清底；重新裁中央主体后可作白底元素。",
+      "cutout": true,
+      "cutout_thresh": 20,
+      "notes": "中央三层立方体仍带左右文字、虚线和背景，抠图未清底；重新裁中央主体后可作白底元素。",
+      "file": "_rejected/illustration-3d/3d-cube-stack.png",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/illustration-3d/3d-cube-stack.png",
+      "rel": "illustration-3d/3d-cube-stack.png",
+      "width": 1236,
+      "height": 764,
+      "crop": [
+        0.10025873221216042,
+        0.059907834101382486,
+        0.8997412677878396,
+        0.9400921658986175
+      ],
+      "source": "template-decks/01-blue-3d-work-summary/p10-cards.jpg",
+      "isolated": false,
+      "cutout_alpha": 0.25,
+      "status": "deprecated",
+      "visual_review": "complete",
+      "review_id": "E016",
+      "reviewed_at": "2026-11-03"
+    },
+    {
+      "id": "diagram-brand-tree",
+      "src": "architecture/02-brand-architecture-atlas.jpg",
+      "box": [
+        0.0,
+        0.0,
+        0.5,
+        0.2
+      ],
+      "kind": "diagram",
+      "family": "org-tree",
+      "semantics": [
+        "organization",
+        "brand",
+        "hierarchy",
+        "structure"
+      ],
+      "style": "flat-tech",
+      "palette": "blue-white",
+      "background": "light",
+      "usage": "禁止自动复用；见复核原因",
+      "avoid": "裁到封面与中心辐射图，不是组织树；240像素宽且带字，拒绝。",
+      "isolated": false,
+      "file": "_rejected/diagram/diagram-brand-tree.jpg",
+      "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/_rejected/diagram/diagram-brand-tree.jpg",
+      "rel": "diagram/diagram-brand-tree.jpg",
+      "width": 240,
+      "height": 270,
+      "crop": [
+        0.0,
+        0.0,
+        0.5,
+        0.1997041420118343
+      ],
+      "source": "architecture/02-brand-architecture-atlas.jpg",
+      "cutout_alpha": null,
+      "status": "rejected",
+      "visual_review": "complete",
+      "review_id": "E017",
+      "reviewed_at": "2026-11-03",
+      "notes": "裁到封面与中心辐射图，不是组织树；240像素宽且带字，拒绝。"
+    }
+  ]
+}

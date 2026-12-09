@@ -1,0 +1,8 @@
+/* L1 亮蓝玻璃 — baseline tokens already live in starters/light/style.css.
+   Append this preset after the starter to keep the style explicit. */
+:root{
+  --ink:#0B2A5B; --body:#3D5273; --muted:#5A718F;
+  --accent:#1E62FF; --accent-2:#4FA6FF;
+  --bg0:#FFFFFF; --bg1:#E7F1FE; --bg2:#CFE4FB;
+  --card:rgba(255,255,255,.88); --line:rgba(11,42,91,.10);
+}

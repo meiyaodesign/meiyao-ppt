@@ -1,0 +1,672 @@
+{
+  "schema": 1,
+  "updated": "2026-11-02",
+  "note": "版式注册表：颜色/主题不参与选择；family/relation/content_fit 决定构图。",
+  "families": {
+    "cover": "封面",
+    "navigation": "目录/章节",
+    "statement": "观点",
+    "evidence": "证据",
+    "feature": "图文",
+    "cards": "卡片",
+    "process": "流程",
+    "comparison": "对比",
+    "data": "数据",
+    "hierarchy": "架构",
+    "timeline": "时间线",
+    "closing": "收尾"
+  },
+  "patterns": [
+    {
+      "id": "cover-hero",
+      "family": "cover",
+      "name": "封面 · 主视觉压字",
+      "variants": [
+        "hero",
+        "split"
+      ],
+      "relations": [
+        "frame"
+      ],
+      "evidence": [
+        "photo",
+        "screenshot",
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 1,
+        "items_min": 0,
+        "items_max": 0,
+        "text_max": 120
+      },
+      "diversity_group": "cover",
+      "examples": [],
+      "borrow": "主视觉占 60% 以上；标题只留一个断言；品牌信息退到角落",
+      "avoid": "标题居中 + 三个图标 + 渐变底；把目录塞进封面"
+    },
+    {
+      "id": "navigation-agenda",
+      "family": "navigation",
+      "name": "目录 · 编号清单",
+      "variants": [
+        "numbered"
+      ],
+      "relations": [
+        "frame"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 0,
+        "items_min": 3,
+        "items_max": 6,
+        "text_max": 80
+      },
+      "diversity_group": "navigation",
+      "examples": [],
+      "borrow": "每行一个章节名 + 一句；编号和文字分开；行高足够投屏",
+      "avoid": "一页超过 6 条；每条长段落；用项目符号代替章节名"
+    },
+    {
+      "id": "navigation-section",
+      "family": "navigation",
+      "name": "章节页 · 大编号",
+      "variants": [
+        "number"
+      ],
+      "relations": [
+        "frame"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 0,
+        "items_min": 0,
+        "items_max": 1,
+        "text_max": 80
+      },
+      "diversity_group": "navigation",
+      "examples": [],
+      "borrow": "章节号可以出血；标题和导语左对齐；留一个视觉锚点",
+      "avoid": "章节页放三条要点；用整页照片但没有标题"
+    },
+    {
+      "id": "statement-big-number",
+      "family": "statement",
+      "name": "观点 · 大数字/引语",
+      "variants": [
+        "number",
+        "quote"
+      ],
+      "relations": [
+        "support",
+        "composition"
+      ],
+      "evidence": [
+        "none",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 1,
+        "items_min": 0,
+        "items_max": 2,
+        "text_max": 180
+      },
+      "diversity_group": "statement",
+      "examples": [],
+      "borrow": "一个数字或一句断言做视觉锚点；解释不超过两行",
+      "avoid": "一页放三个大数字；引语和结论重复"
+    },
+    {
+      "id": "evidence-annotated",
+      "family": "evidence",
+      "name": "证据 · 截图+标注",
+      "variants": [
+        "left",
+        "right"
+      ],
+      "relations": [
+        "evidence",
+        "support"
+      ],
+      "evidence": [
+        "screenshot",
+        "diagram"
+      ],
+      "content_fit": {
+        "images_min": 1,
+        "images_max": 1,
+        "items_min": 1,
+        "items_max": 4,
+        "text_max": 220
+      },
+      "diversity_group": "evidence",
+      "examples": [],
+      "borrow": "截图占 55–60%；标注只指真实 UI 区域；右侧结论不超过 4 条",
+      "avoid": "截图糊；标注没有对应功能；文字压在图的主体上"
+    },
+    {
+      "id": "evidence-grid",
+      "family": "evidence",
+      "name": "证据 · 多图网格",
+      "variants": [
+        "2-up",
+        "2x2"
+      ],
+      "relations": [
+        "evidence",
+        "composition"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 2,
+        "images_max": 4,
+        "items_min": 0,
+        "items_max": 4,
+        "text_max": 180
+      },
+      "diversity_group": "evidence",
+      "examples": [],
+      "borrow": "2 图并排或 2×2；每图一个短标签；裁切比例统一",
+      "avoid": "每图都加边框；图片抢标题；裁切比例混乱"
+    },
+    {
+      "id": "evidence-before-after",
+      "family": "evidence",
+      "name": "证据 · 前后对比",
+      "variants": [
+        "split"
+      ],
+      "relations": [
+        "evidence",
+        "comparison"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 2,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 2,
+        "text_max": 120
+      },
+      "diversity_group": "evidence",
+      "examples": [],
+      "borrow": "左右同尺寸；用 BEFORE/AFTER 或时间点标注；差异点用强调色",
+      "avoid": "两边裁切不一致；没有时间/状态标签"
+    },
+    {
+      "id": "feature-split",
+      "family": "feature",
+      "name": "图文 · 左右分栏",
+      "variants": [
+        "left",
+        "right"
+      ],
+      "relations": [
+        "support",
+        "composition",
+        "evidence"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo",
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 1,
+        "images_max": 1,
+        "items_min": 1,
+        "items_max": 4,
+        "text_max": 220
+      },
+      "diversity_group": "feature",
+      "examples": [],
+      "borrow": "图占 45–55%；文字栏宽度稳定；图注说明来源而不是重复标题",
+      "avoid": "图被拉伸变形；文字压在图的主体上"
+    },
+    {
+      "id": "feature-top",
+      "family": "feature",
+      "name": "图文 · 双图上文下",
+      "variants": [
+        "top"
+      ],
+      "relations": [
+        "support",
+        "evidence"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 2,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 2,
+        "text_max": 160
+      },
+      "diversity_group": "feature",
+      "examples": [],
+      "borrow": "双图同高；底部只放一条结论或场景标签",
+      "avoid": "两张图不同比例；底部塞 4 条要点"
+    },
+    {
+      "id": "feature-full",
+      "family": "feature",
+      "name": "图文 · 大图压阵",
+      "variants": [
+        "full"
+      ],
+      "relations": [
+        "support",
+        "composition"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 1,
+        "images_max": 1,
+        "items_min": 0,
+        "items_max": 3,
+        "text_max": 180
+      },
+      "diversity_group": "feature",
+      "examples": [],
+      "borrow": "大图占右侧 60%；左侧只留标题 + 2–3 条",
+      "avoid": "图片满页但没有文字锚点；三条以上要点挤在左侧"
+    },
+    {
+      "id": "cards-grid",
+      "family": "cards",
+      "name": "卡片 · 能力/模块网格",
+      "variants": [
+        "2x2",
+        "2x3",
+        "3x2"
+      ],
+      "relations": [
+        "cards",
+        "support"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 0,
+        "items_min": 3,
+        "items_max": 6,
+        "text_max": 220
+      },
+      "diversity_group": "cards",
+      "examples": [],
+      "borrow": "卡片只承载同级信息；每卡一个名词 + 一句解释；用留白分组",
+      "avoid": "6 张卡每张都放图标；卡片高度参差不齐"
+    },
+    {
+      "id": "process-horizontal",
+      "family": "process",
+      "name": "流程 · 横向步骤",
+      "variants": [
+        "horizontal"
+      ],
+      "relations": [
+        "process"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 0,
+        "items_min": 3,
+        "items_max": 5,
+        "text_max": 260
+      },
+      "diversity_group": "process",
+      "examples": [],
+      "borrow": "3–5 步；每步一个动词 + 一句产出；箭头方向一致",
+      "avoid": "步骤超过 5 个；每步一段解释；箭头来回拐"
+    },
+    {
+      "id": "process-vertical",
+      "family": "process",
+      "name": "流程 · 纵向步骤",
+      "variants": [
+        "vertical"
+      ],
+      "relations": [
+        "process"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 0,
+        "items_min": 3,
+        "items_max": 5,
+        "text_max": 300
+      },
+      "diversity_group": "process",
+      "examples": [],
+      "borrow": "纵向时间线/步骤；左侧编号，右侧动作 + 产出",
+      "avoid": "每步超过两行；没有阶段分隔"
+    },
+    {
+      "id": "process-evidence",
+      "family": "process",
+      "name": "流程 · 双图+步骤",
+      "variants": [
+        "two-up"
+      ],
+      "relations": [
+        "process",
+        "evidence"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 2,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 4,
+        "text_max": 180
+      },
+      "diversity_group": "process",
+      "examples": [],
+      "borrow": "上方两张证据图，下方 3–4 步；图与步骤一一对应",
+      "avoid": "图和步骤没有对应；步骤超过 4 个"
+    },
+    {
+      "id": "comparison-split",
+      "family": "comparison",
+      "name": "对比 · 左右分栏",
+      "variants": [
+        "split"
+      ],
+      "relations": [
+        "comparison"
+      ],
+      "evidence": [
+        "none",
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 2,
+        "items_min": 4,
+        "items_max": 8,
+        "text_max": 260
+      },
+      "diversity_group": "comparison",
+      "examples": [],
+      "borrow": "两边条目一一对应；同一字号和行高；差异点用强调色",
+      "avoid": "两边条目数量不同；用两种完全不同的版式"
+    },
+    {
+      "id": "comparison-table",
+      "family": "comparison",
+      "name": "对比 · 表格",
+      "variants": [
+        "table"
+      ],
+      "relations": [
+        "comparison"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 0,
+        "items_min": 0,
+        "items_max": 0,
+        "text_max": 80,
+        "requires_table": true
+      },
+      "diversity_group": "comparison",
+      "examples": [],
+      "borrow": "同口径表格；列宽稳定；结论写在表下",
+      "avoid": "表格没有单位；列宽随内容跳动"
+    },
+    {
+      "id": "data-kpi",
+      "family": "data",
+      "name": "数据 · KPI 带",
+      "variants": [
+        "ring"
+      ],
+      "relations": [
+        "composition",
+        "comparison",
+        "data"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 1,
+        "items_min": 3,
+        "items_max": 4,
+        "text_max": 160
+      },
+      "diversity_group": "data",
+      "examples": [],
+      "borrow": "3–4 个等大指标；每个一个数字 + 一个口径；同页单位一致",
+      "avoid": "数字没有口径；圆环大小不一；一页超过 4 个"
+    },
+    {
+      "id": "data-chart",
+      "family": "data",
+      "name": "数据 · 图表+结论",
+      "variants": [
+        "chart"
+      ],
+      "relations": [
+        "composition",
+        "comparison",
+        "time",
+        "data"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 3,
+        "text_max": 160,
+        "requires_table": true
+      },
+      "diversity_group": "data",
+      "examples": [],
+      "borrow": "一页一个结论；柱/折/饼按关系选；直接标关键点",
+      "avoid": "一页三张图；3D 图表；图例和标题重复"
+    },
+    {
+      "id": "data-funnel",
+      "family": "data",
+      "name": "数据 · 漏斗",
+      "variants": [
+        "funnel"
+      ],
+      "relations": [
+        "composition",
+        "process",
+        "data"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 1,
+        "items_min": 3,
+        "items_max": 5,
+        "text_max": 200
+      },
+      "diversity_group": "data",
+      "examples": [],
+      "borrow": "漏斗层数与数值成比例；每层只放一个人数/比例；右侧放转化率",
+      "avoid": "漏斗当装饰；层数与数值不一致"
+    },
+    {
+      "id": "hierarchy-layered",
+      "family": "hierarchy",
+      "name": "架构 · 分层平台",
+      "variants": [
+        "layered",
+        "2-5d"
+      ],
+      "relations": [
+        "hierarchy"
+      ],
+      "evidence": [
+        "diagram",
+        "screenshot",
+        "photo",
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 5,
+        "text_max": 220
+      },
+      "diversity_group": "hierarchy",
+      "examples": [],
+      "borrow": "3–5 层；每层 3–6 个模块；层间用短箭头；模块文字只放名词",
+      "avoid": "模块超过 12 个；连线交叉；每层都放解释"
+    },
+    {
+      "id": "hierarchy-hub",
+      "family": "hierarchy",
+      "name": "架构 · 中心辐射",
+      "variants": [
+        "hub"
+      ],
+      "relations": [
+        "hierarchy",
+        "composition"
+      ],
+      "evidence": [
+        "diagram",
+        "screenshot",
+        "photo",
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 6,
+        "text_max": 160
+      },
+      "diversity_group": "hierarchy",
+      "examples": [],
+      "borrow": "中心一个词；外圈 4–6 个节点；连线只画主关系",
+      "avoid": "卫星超过 8 个；连线无方向；中心放长句"
+    },
+    {
+      "id": "timeline-horizontal",
+      "family": "timeline",
+      "name": "时间线 · 里程碑",
+      "variants": [
+        "milestones"
+      ],
+      "relations": [
+        "time",
+        "process"
+      ],
+      "evidence": [
+        "none"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 1,
+        "items_min": 3,
+        "items_max": 6,
+        "text_max": 220
+      },
+      "diversity_group": "timeline",
+      "examples": [],
+      "borrow": "4–6 个节点；节点只放事件名 + 时间；当前节点高亮一次",
+      "avoid": "节点文字挤压；没有时间刻度"
+    },
+    {
+      "id": "closing-cta",
+      "family": "closing",
+      "name": "收尾 · 行动落点",
+      "variants": [
+        "cta"
+      ],
+      "relations": [
+        "frame"
+      ],
+      "evidence": [
+        "none",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 0,
+        "images_max": 1,
+        "items_min": 0,
+        "items_max": 3,
+        "text_max": 160
+      },
+      "diversity_group": "closing",
+      "examples": [],
+      "borrow": "只留一个行动；结论和联系方式分开层级",
+      "avoid": "只写“谢谢”；结尾放三条总结；背景图压住联系方式"
+    },
+    {
+      "id": "data-screenshot",
+      "family": "data",
+      "name": "数据 · 截图+指标",
+      "variants": [
+        "single",
+        "two-up"
+      ],
+      "relations": [
+        "data"
+      ],
+      "evidence": [
+        "screenshot",
+        "photo"
+      ],
+      "content_fit": {
+        "images_min": 1,
+        "images_max": 2,
+        "items_min": 0,
+        "items_max": 2,
+        "text_max": 200
+      },
+      "diversity_group": "data",
+      "examples": [],
+      "borrow": "大截图做证据，右侧/下方只放 2 个关键指标；结论先行",
+      "avoid": "截图糊；指标没有口径；一页超过 2 个指标"
+    }
+  ]
+}

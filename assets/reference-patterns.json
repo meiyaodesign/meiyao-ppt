@@ -1,0 +1,1554 @@
+[
+  {
+    "id": "cover-hero",
+    "name": "封面 · 主视觉压字",
+    "layouts": [
+      "cover"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "满幅或半幅主视觉；标题压左下或中下；一条副标题；底部品牌条",
+    "borrow": "让主视觉占 60% 以上；标题只留一个断言；品牌信息退到角落",
+    "avoid": "标题居中 + 三个图标 + 渐变底；把目录塞进封面",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "发布",
+      "品牌",
+      "主视觉",
+      "封面",
+      "cover",
+      "hero",
+      "launch"
+    ]
+  },
+  {
+    "id": "cover-editorial",
+    "name": "封面 · 编辑部式",
+    "layouts": [
+      "cover"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "大标题压左；细线分隔；右侧窄栏放期号/日期/一句话；大量留白",
+    "borrow": "用字号和留白建立秩序；标题不超过两行；细线只做分隔",
+    "avoid": "每行都加小标签；标题每个词换一种颜色",
+    "density": "low",
+    "tone": "light",
+    "keywords": [
+      "报告",
+      "年度",
+      "白皮书",
+      "editorial",
+      "report",
+      "annual"
+    ]
+  },
+  {
+    "id": "agenda",
+    "name": "目录 · 编号清单",
+    "layouts": [
+      "agenda"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "左侧章节编号；右侧章节名 + 一句说明；底部当前进度",
+    "borrow": "章节数控制在 3–5；编号和标题同一基线；不要每个条目配图标",
+    "avoid": "目录做成卡片墙；章节名写成完整句子",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "目录",
+      "议程",
+      "agenda",
+      "contents"
+    ]
+  },
+  {
+    "id": "section",
+    "name": "章节页 · 大编号",
+    "layouts": [
+      "section"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "超大章节号做背景；章节标题 + 一句导语；一个强调色",
+    "borrow": "章节号可以出血；标题和导语保持左对齐；留一个视觉锚点",
+    "avoid": "章节页放三条要点；用整页照片但没有标题",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "章节",
+      "篇章",
+      "section",
+      "chapter"
+    ]
+  },
+  {
+    "id": "bullets-ledger",
+    "name": "要点 · 账簿式",
+    "layouts": [
+      "bullets",
+      "content"
+    ],
+    "relations": [
+      "support",
+      "composition"
+    ],
+    "structure": "标题 + 导语；编号行；每行一句结论 + 一句证据；行间细线",
+    "borrow": "每行只放一个结论；编号和文字分开；行高足够投屏",
+    "avoid": "一页超过 5 条；每条都是长段落；用项目符号代替结论",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "要点",
+      "结论",
+      "清单",
+      "bullets",
+      "list"
+    ]
+  },
+  {
+    "id": "cards-grid",
+    "name": "卡片 · 2×3 网格",
+    "layouts": [
+      "cards",
+      "feature"
+    ],
+    "relations": [
+      "hierarchy",
+      "support"
+    ],
+    "structure": "标题 + 导语；2×3 或 2×2 卡片；每卡一个名词 + 一句解释 + 可选编号",
+    "borrow": "卡片只承载同级信息；每卡字数接近；用留白而不是边框分组",
+    "avoid": "6 张卡每张都放图标；卡片高度靠内容撑得参差不齐",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "能力",
+      "模块",
+      "矩阵",
+      "cards",
+      "grid",
+      "features"
+    ]
+  },
+  {
+    "id": "steps-process",
+    "name": "步骤 · 横向流程",
+    "layouts": [
+      "steps"
+    ],
+    "relations": [
+      "process"
+    ],
+    "structure": "标题；3–5 个步骤横向排列；步骤号 + 动词短语 + 一句说明；箭头只出现在真实先后关系",
+    "borrow": "步骤数控制在 5 以内；用编号和间距表达顺序；最后一步落到结果",
+    "avoid": "没有先后关系也画箭头；步骤说明写成段落",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "流程",
+      "步骤",
+      "路径",
+      "process",
+      "steps",
+      "workflow"
+    ]
+  },
+  {
+    "id": "compare-split",
+    "name": "对比 · 左右分栏",
+    "layouts": [
+      "compare",
+      "table-2up"
+    ],
+    "relations": [
+      "comparison"
+    ],
+    "structure": "标题；左右两栏同口径；中间用 vs / 分隔线；每栏 3–5 条",
+    "borrow": "两边条目一一对应；用同一字号和行高；差异点用强调色标出",
+    "avoid": "两边条目数量不同；用两种完全不同的版式",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "对比",
+      "差异",
+      "前后",
+      "compare",
+      "versus",
+      "vs"
+    ]
+  },
+  {
+    "id": "table-matrix",
+    "name": "表格 · 指标矩阵",
+    "layouts": [
+      "table"
+    ],
+    "relations": [
+      "comparison",
+      "composition",
+      "time"
+    ],
+    "structure": "标题 + 表注；表头用强调色；行间斑马纹；数字右对齐；单位写进表头",
+    "borrow": "只保留决策需要的列；表头不换行；合计/重点行加粗",
+    "avoid": "一页超过 7 列；表头竖排；把长段文字塞进单元格",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "表格",
+      "指标",
+      "数据",
+      "table",
+      "metrics",
+      "kpi"
+    ]
+  },
+  {
+    "id": "chart-focus",
+    "name": "图表 · 单图结论",
+    "layouts": [
+      "chart"
+    ],
+    "relations": [
+      "composition",
+      "time",
+      "comparison"
+    ],
+    "structure": "标题直接写结论；一张主图；2–3 条注释；来源放页脚",
+    "borrow": "一张图只回答一个问题；去掉多余网格线；直接标注关键点",
+    "avoid": "一页放三张图；图例和标题重复；用 3D 饼图",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "图表",
+      "趋势",
+      "增长",
+      "chart",
+      "trend",
+      "data"
+    ]
+  },
+  {
+    "id": "image-text",
+    "name": "图文 · 左文右图",
+    "layouts": [
+      "image-text",
+      "feature"
+    ],
+    "relations": [
+      "support",
+      "composition"
+    ],
+    "structure": "标题 + 导语左栏；主视觉右栏；3–4 条支撑点；图注贴图",
+    "borrow": "图占 45–55%；文字栏宽度稳定；图注说明来源而不是重复标题",
+    "avoid": "图被拉伸变形；文字压在图的主体上",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "图文",
+      "场景",
+      "产品",
+      "image",
+      "photo",
+      "feature"
+    ]
+  },
+  {
+    "id": "image-full",
+    "name": "满图 · 照片压字",
+    "layouts": [
+      "image-full"
+    ],
+    "relations": [
+      "support",
+      "frame"
+    ],
+    "structure": "满幅照片；标题压暗部；一条短副标题；底部来源/品牌",
+    "borrow": "选有安静区的照片；加一层可控遮罩；标题不超过两行",
+    "avoid": "文字压在复杂纹理上；整页照片没有任何信息层级",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "满图",
+      "现场",
+      "照片",
+      "full",
+      "photo",
+      "background"
+    ]
+  },
+  {
+    "id": "images-wall",
+    "name": "多图 · 证据墙",
+    "layouts": [
+      "images"
+    ],
+    "relations": [
+      "support",
+      "composition"
+    ],
+    "structure": "标题；3–6 张同比例图；统一裁切；每图一句图注",
+    "borrow": "统一比例和间距；图注只写事实；用一张大图做主角",
+    "avoid": "每张图比例不同；图注写成段落",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "多图",
+      "案例",
+      "证据",
+      "gallery",
+      "images",
+      "wall"
+    ]
+  },
+  {
+    "id": "quote",
+    "name": "引语 · 大字留白",
+    "layouts": [
+      "quote"
+    ],
+    "relations": [
+      "support"
+    ],
+    "structure": "半页大字引语；引号做装饰；署名和身份分开",
+    "borrow": "引语不超过 60 字；留白要够；署名不要贴住正文",
+    "avoid": "引语和正文一样大；引号占满整页",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "引语",
+      "观点",
+      "quote",
+      "testimonial"
+    ]
+  },
+  {
+    "id": "closing",
+    "name": "收尾 · 行动落点",
+    "layouts": [
+      "closing"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "一句结论；一个行动；联系方式/二维码；底部品牌",
+    "borrow": "只留一个行动；结论和联系方式分开层级",
+    "avoid": "只写“谢谢”；收尾页又放三条总结",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "结尾",
+      "行动",
+      "联系",
+      "closing",
+      "thanks",
+      "contact"
+    ]
+  },
+  {
+    "id": "architecture",
+    "name": "架构 · 分层平台",
+    "layouts": [
+      "image-text",
+      "image-full",
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "底层/平台/应用分层；节点用矩形；连接线表达真实依赖；每层一个标签",
+    "borrow": "先画关系再画框；层与层之间留呼吸；节点文字只放名词",
+    "avoid": "用普通卡片列表冒充架构图；连线没有方向",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "架构",
+      "平台",
+      "分层",
+      "技术",
+      "architecture",
+      "platform",
+      "layer"
+    ]
+  },
+  {
+    "id": "timeline",
+    "name": "时间线 · 里程碑",
+    "layouts": [
+      "steps",
+      "image-text"
+    ],
+    "relations": [
+      "time",
+      "process"
+    ],
+    "structure": "一条主轴；3–6 个节点；节点上放年份/阶段；节点下放一句结果",
+    "borrow": "主轴只出现一次；节点间距按时间比例；不要把每个节点做成卡片",
+    "avoid": "时间线绕成曲线但没有阅读方向；节点文字超过两行",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "时间线",
+      "里程碑",
+      "历程",
+      "timeline",
+      "roadmap",
+      "milestone"
+    ]
+  },
+  {
+    "id": "matrix-quadrant",
+    "name": "矩阵 · 四象限",
+    "layouts": [
+      "cards",
+      "compare"
+    ],
+    "relations": [
+      "comparison",
+      "hierarchy"
+    ],
+    "structure": "两轴；四象限；每个象限一个短标签 + 一个例子；轴端写清含义",
+    "borrow": "轴必须有明确量纲；象限名短；例子只放一个",
+    "avoid": "四象限没有轴；把 8 个条目硬塞进四个格子",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "矩阵",
+      "象限",
+      "定位",
+      "matrix",
+      "quadrant",
+      "positioning"
+    ]
+  },
+  {
+    "id": "funnel",
+    "name": "漏斗 · 转化层级",
+    "layouts": [
+      "steps",
+      "table"
+    ],
+    "relations": [
+      "process",
+      "composition"
+    ],
+    "structure": "自上而下 3–5 层；每层写人数/比例/流失原因；最后落到转化",
+    "borrow": "层数不要超过 5；每层只放一个数字；流失原因放在右侧注释",
+    "avoid": "漏斗形状和数值不成比例；每层都放一段解释",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "漏斗",
+      "转化",
+      "流失",
+      "funnel",
+      "conversion"
+    ]
+  },
+  {
+    "id": "roadmap",
+    "name": "路线图 · 阶段推进",
+    "layouts": [
+      "steps",
+      "table"
+    ],
+    "relations": [
+      "time",
+      "process"
+    ],
+    "structure": "横向时间带；3–5 个阶段；每阶段写目标/交付/负责人；当前阶段高亮",
+    "borrow": "时间带贯穿全页；阶段用同一套字段；当前阶段只高亮一次",
+    "avoid": "路线图做成甘特图但没有关键路径；每个阶段字数差太多",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "路线图",
+      "规划",
+      "阶段",
+      "roadmap",
+      "plan",
+      "phase"
+    ]
+  },
+  {
+    "id": "company-profile-cover",
+    "name": "公司介绍封面 · 左题右景",
+    "layouts": [
+      "cover"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "左侧标题 + 一句定位 + 公司名；右侧城市/建筑主视觉；底部红色品牌带或英文大字",
+    "borrow": "主视觉占 45–60%；标题只留一个断言；公司名和年份退到角落；红色只做一条品牌带",
+    "avoid": "标题压在建筑细节上；封面同时放目录；用通用商务握手图",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "公司介绍",
+      "企业介绍",
+      "company profile",
+      "企业画册",
+      "封面"
+    ]
+  },
+  {
+    "id": "company-profile-contents",
+    "name": "公司介绍目录 · 四章",
+    "layouts": [
+      "agenda"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "2×2 或四列：01 企业概况 / 02 业务服务 / 03 案例 / 04 未来趋势；编号大、标题短",
+    "borrow": "四章足够；编号和标题同一基线；每章一句说明；不要每个条目配图标",
+    "avoid": "目录超过 6 项；章节名写成完整句子；目录做成卡片墙",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "目录",
+      "contents",
+      "企业概况",
+      "业务服务",
+      "未来趋势"
+    ]
+  },
+  {
+    "id": "company-section-number",
+    "name": "公司介绍章节 · 超大数字",
+    "layouts": [
+      "section"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "01/02/03/04 超大数字做背景；章节标题 + 一句导语；一条红色品牌带",
+    "borrow": "数字可以出血；章节标题左对齐；一页只出现一个数字",
+    "avoid": "章节页放三条要点；数字和标题一样大；每章换一种版式",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "章节",
+      "part",
+      "企业概况",
+      "业务介绍",
+      "案例介绍",
+      "未来趋势"
+    ]
+  },
+  {
+    "id": "company-stats-band",
+    "name": "公司数据 · 数字带",
+    "layouts": [
+      "cards",
+      "bullets",
+      "feature"
+    ],
+    "relations": [
+      "support",
+      "comparison"
+    ],
+    "structure": "3–4 个大数字横向排布；每个数字 + 单位 + 一句口径；底部细线或色带",
+    "borrow": "数字是主角；每个数字只配一句解释；口径写清（累计/年度/覆盖）",
+    "avoid": "6 个以上数字挤一页；数字和正文一样大；用没有来源的整数",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "关键数据",
+      "数字",
+      "规模",
+      "覆盖",
+      "累计",
+      "km",
+      "万",
+      "亿"
+    ]
+  },
+  {
+    "id": "company-history-timeline",
+    "name": "发展历程 · 横向时间轴",
+    "layouts": [
+      "steps",
+      "table"
+    ],
+    "relations": [
+      "time",
+      "process"
+    ],
+    "structure": "一条主轴；4–6 个年份节点；节点上放年份，下放一句事件；底部用照片/山形做基座",
+    "borrow": "主轴只出现一次；节点按时间顺序；每个节点一句结果；当前阶段可高亮",
+    "avoid": "时间线绕成曲线没有方向；节点文字超过两行；把每个节点做成卡片",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "发展历程",
+      "时间线",
+      "历程",
+      "history",
+      "timeline",
+      "里程碑"
+    ]
+  },
+  {
+    "id": "company-team-grid",
+    "name": "团队介绍 · 人像网格",
+    "layouts": [
+      "images",
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "support"
+    ],
+    "structure": "2×2 或 2×3 人像卡；姓名 + 职位 + 一句履历；人像裁切比例统一",
+    "borrow": "人像尺寸和背景统一；职位比姓名小一号；一页最多 6 人",
+    "avoid": "人像比例不一致；每张卡都写长履历；用网红/通用头像",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "团队介绍",
+      "管理团队",
+      "团队",
+      "team",
+      "创始人",
+      "高管"
+    ]
+  },
+  {
+    "id": "company-org-chart",
+    "name": "组织架构 · 树状节点",
+    "layouts": [
+      "cards",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy"
+    ],
+    "structure": "顶部中心节点；向下 3–5 个一级部门；节点用矩形，连线表达汇报关系",
+    "borrow": "先画关系再画框；同级节点大小一致；连线锚在节点边缘",
+    "avoid": "用普通卡片列表冒充架构图；连线没有方向；一页超过 3 层",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "组织架构",
+      "org chart",
+      "部门",
+      "中心",
+      "事业部"
+    ]
+  },
+  {
+    "id": "company-honor-wall",
+    "name": "企业荣誉 · 证书墙",
+    "layouts": [
+      "images",
+      "cards"
+    ],
+    "relations": [
+      "support"
+    ],
+    "structure": "证书/奖杯主视觉；3–8 张证书横排或错落；旁边 3 个数字（专利/奖项/客户）",
+    "borrow": "证书要正、可读；数字只留 2–3 个；奖杯只做一张主角",
+    "avoid": "奖杯铺满整页；证书变形/模糊；荣誉名称用无法核实的空话",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "企业荣誉",
+      "荣誉",
+      "证书",
+      "奖杯",
+      "honor",
+      "certificate",
+      "award"
+    ]
+  },
+  {
+    "id": "company-business-map",
+    "name": "业务介绍 · 中心辐射",
+    "layouts": [
+      "cards",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "中心业务/平台；四周 4–6 个业务模块；用连线或编号表达关系；每个模块一句说明",
+    "borrow": "先定中心，再放周边；模块同级大小一致；连线只画真实关系",
+    "avoid": "中心辐射里塞 10 个节点；模块之间没有关系也画箭头；用图标代替业务名",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "业务介绍",
+      "业务板块",
+      "产品矩阵",
+      "产品地图",
+      "business",
+      "platform"
+    ]
+  },
+  {
+    "id": "company-global-map",
+    "name": "全球网络 · 世界地图",
+    "layouts": [
+      "image-full",
+      "image-text"
+    ],
+    "relations": [
+      "composition",
+      "support"
+    ],
+    "structure": "世界地图做底；3–5 个区域高亮 + 数字；右侧或底部放区域列表",
+    "borrow": "地图只做底，不抢标题；区域标注不超过 5 个；数字和区域一一对应",
+    "avoid": "地图标注过密；用发光点代替真实区域；地图比例失真",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "全球",
+      "世界地图",
+      "海外",
+      "国际",
+      "global",
+      "world map",
+      "network"
+    ]
+  },
+  {
+    "id": "company-six-step",
+    "name": "能力/流程 · 六步竖条",
+    "layouts": [
+      "steps"
+    ],
+    "relations": [
+      "process"
+    ],
+    "structure": "6 个竖条并排；每步一个编号 + 标题 + 一句说明；当前步骤用强调色填充",
+    "borrow": "只高亮一步；六步字号一致；竖条高度一致；编号大、标题短",
+    "avoid": "六步全部高亮；每一步配不同图标；文字沿竖条旋转",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "六步",
+      "步骤",
+      "流程",
+      "培训",
+      "赋能",
+      "step",
+      "process"
+    ]
+  },
+  {
+    "id": "company-chart-page",
+    "name": "经营数据 · 图表页",
+    "layouts": [
+      "chart",
+      "table"
+    ],
+    "relations": [
+      "composition",
+      "comparison",
+      "time"
+    ],
+    "structure": "标题直接写结论；一张主图 + 2–3 个注释；保留来源和口径",
+    "borrow": "一页只回答一个问题；柱/折/饼按关系选；直接标关键点",
+    "avoid": "一页三张图；3D 图表；图例和标题重复；没有单位",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "柱状图",
+      "折线图",
+      "饼图",
+      "经营数据",
+      "增长",
+      "chart",
+      "kpi"
+    ]
+  },
+  {
+    "id": "company-thankyou",
+    "name": "公司介绍结尾 · 行动落点",
+    "layouts": [
+      "closing"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "THANK YOU / 一句愿景；联系方式/二维码；城市背景 + 品牌条",
+    "borrow": "只留一个行动；结尾不要重复目录；联系方式和品牌分开层级",
+    "avoid": "只写“谢谢”；结尾放三条总结；背景图压住联系方式",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "结尾",
+      "谢谢",
+      "thank you",
+      "联系",
+      "合作"
+    ]
+  },
+  {
+    "id": "green-energy-cover",
+    "name": "绿能封面 · 风场大图",
+    "layouts": [
+      "cover"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "大英文 Clean energy + 中文两行断言；风场/山谷主视觉压底；公司名胶囊",
+    "borrow": "薄荷白 + 森林绿；主视觉占 60%；标题只留一个承诺；叶子只做 2–3 片点缀",
+    "avoid": "绿色渐变糊成一片；英文大字压住中文；每页都放风车",
+    "density": "low",
+    "tone": "light",
+    "keywords": [
+      "绿色能源",
+      "清洁能源",
+      "新能源",
+      "风电",
+      "光伏",
+      "可持续",
+      "ESG",
+      "碳中和"
+    ]
+  },
+  {
+    "id": "green-energy-stats",
+    "name": "绿能数据 · 三数字 + 建筑",
+    "layouts": [
+      "cards",
+      "bullets"
+    ],
+    "relations": [
+      "support",
+      "comparison"
+    ],
+    "structure": "3 个数字（城市/成员/面积）横排；建筑悬浮云海做底；数字上、标签下",
+    "borrow": "数字用深绿；口径一行写清；建筑留安静区放数字",
+    "avoid": "6 个以上数字；绿色遮住建筑；数字和正文混排",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "企业介绍",
+      "关键数据",
+      "城市",
+      "成员",
+      "面积",
+      "1803",
+      "2000"
+    ]
+  },
+  {
+    "id": "green-energy-value-cards",
+    "name": "可持续价值 · 四卡",
+    "layouts": [
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "2×2 或四列：绿色环保运营 / 可持续产业链 / 健康工作环境 / 和谐社区",
+    "borrow": "四卡等宽；圆形图标；每条一句解释；绿色只做图标和标题",
+    "avoid": "四张卡都放长段文字；图标风格混杂；卡片高度不一",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "可持续发展",
+      "ESG",
+      "环保",
+      "社区",
+      "健康",
+      "责任"
+    ]
+  },
+  {
+    "id": "green-energy-timeline",
+    "name": "绿能历程 · 大数字 + 年份",
+    "layouts": [
+      "steps",
+      "table"
+    ],
+    "relations": [
+      "time"
+    ],
+    "structure": "左侧超大 16 年；右侧 2012–2015 年份列表；中间公路/车做竖向引导",
+    "borrow": "大数字只做一次；年份列表上下对齐；事件一句一个结果",
+    "avoid": "大数字没有解释；年份列表超过 8 条；背景图压字",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "企业历程",
+      "发展历程",
+      "16年",
+      "2012",
+      "2025",
+      "里程碑"
+    ]
+  },
+  {
+    "id": "green-energy-finance",
+    "name": "绿能财务 · KPI + 折线",
+    "layouts": [
+      "chart",
+      "table"
+    ],
+    "relations": [
+      "composition",
+      "comparison",
+      "time"
+    ],
+    "structure": "左侧深绿 KPI 卡；右侧折线图；底部 4 个估值/上市指标",
+    "borrow": "KPI 卡只放 2 个；折线标关键年；估值数字带单位",
+    "avoid": "一页 8 个指标；深绿卡上放灰字；图表没有口径",
+    "density": "high",
+    "tone": "light",
+    "keywords": [
+      "财务分析",
+      "营收",
+      "估值",
+      "IPO",
+      "折线图",
+      "柱状图",
+      "数据"
+    ]
+  },
+  {
+    "id": "green-energy-ai",
+    "name": "绿能 AI · 球体 + 轨道",
+    "layouts": [
+      "image-text",
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "中心 IEF 球；六个轨道标签；右侧大图 + 两个数字；底部合作伙伴数字",
+    "borrow": "球体只做一个焦点；轨道标签不超过 6 个；绿色深浅分三层",
+    "avoid": "轨道标签离球太远；球体没有业务含义；一页 8 个节点",
+    "density": "high",
+    "tone": "light",
+    "keywords": [
+      "AI",
+      "智能",
+      "工业",
+      "赋能",
+      "产业",
+      "IEF",
+      "芯片",
+      "机器人"
+    ]
+  },
+  {
+    "id": "green-energy-partner-orbit",
+    "name": "绿能合作 · logo 环",
+    "layouts": [
+      "images",
+      "cards"
+    ],
+    "relations": [
+      "composition",
+      "support"
+    ],
+    "structure": "中心 300+ 合作伙伴；外圈 logo 环；右侧两个数字（汽车/商业领域）",
+    "borrow": "logo 环只做一层；中心数字最大；合作伙伴数字带口径",
+    "avoid": "logo 过密；logo 变形；环里没有中心信息",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "合作客户",
+      "合作伙伴",
+      "logo",
+      "300+",
+      "生态"
+    ]
+  },
+  {
+    "id": "blue-tech-cover",
+    "name": "深蓝科技封面 · 地球/芯片",
+    "layouts": [
+      "cover"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "深蓝页头 + 白底正文；地球/芯片 3D 主视觉；标题左对齐；蓝色渐变数字",
+    "borrow": "深蓝只做页头和主视觉；正文留白；标题一个断言 + 英文副标",
+    "avoid": "整页深蓝；发光球没有信息；蓝色渐变过多",
+    "density": "low",
+    "tone": "light",
+    "keywords": [
+      "数字科技",
+      "企业介绍",
+      "AI",
+      "芯片",
+      "云计算",
+      "大数据",
+      "区块链"
+    ]
+  },
+  {
+    "id": "blue-tech-product-matrix",
+    "name": "科技产品矩阵 · 四卡",
+    "layouts": [
+      "cards"
+    ],
+    "relations": [
+      "composition",
+      "hierarchy"
+    ],
+    "structure": "四张产品卡横排；每卡渐变底 + 图标 + 产品名 + 三行能力 + 一个数字",
+    "borrow": "四卡同高；每卡只讲一个产品；数字放底部；渐变只做卡内",
+    "avoid": "四卡颜色各异；一页 5 个以上产品；每卡长段文字",
+    "density": "high",
+    "tone": "light",
+    "keywords": [
+      "产品矩阵",
+      "产品介绍",
+      "AI 引擎",
+      "智能办公",
+      "视觉方案",
+      "客服"
+    ]
+  },
+  {
+    "id": "blue-tech-global-map",
+    "name": "科技全球布局 · 地图 + 数字",
+    "layouts": [
+      "image-text",
+      "image-full"
+    ],
+    "relations": [
+      "composition",
+      "support"
+    ],
+    "structure": "世界地图做底；4 大洲/12 家/30 个/2.1 亿/23% 数字分布；蓝色标注",
+    "borrow": "地图只做底；数字不超过 5 个；每个数字带标签",
+    "avoid": "地图标注过密；数字没有单位；地图比例失真",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "全球布局",
+      "全球业务",
+      "海外",
+      "世界地图",
+      "30个",
+      "23%"
+    ]
+  },
+  {
+    "id": "blue-tech-hex-sphere",
+    "name": "科技球体 · 六边形",
+    "layouts": [
+      "image-full",
+      "image-text"
+    ],
+    "relations": [
+      "composition"
+    ],
+    "structure": "右侧六边形球体；左侧标题 + 3 条说明；球体内部放 2025/核心词",
+    "borrow": "球体只做一个；左侧文字不超过 3 条；蓝色渐变有明暗",
+    "avoid": "球体纯装饰；六边形密度过高；文字压在球体高光上",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "大数据",
+      "合规",
+      "区块链",
+      "2025",
+      "数字信任",
+      "球体"
+    ]
+  },
+  {
+    "id": "blue-tech-layer-architecture",
+    "name": "科技架构 · 分层",
+    "layouts": [
+      "cards",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "3–4 层横向架构；每层一个色阶；右侧 3 个大数字（150M/280M/360M）",
+    "borrow": "层与层用色阶区分；每层只写 3–5 个模块；数字放右侧",
+    "avoid": "一层超过 8 个模块；层之间没有关系；颜色过艳",
+    "density": "high",
+    "tone": "light",
+    "keywords": [
+      "架构",
+      "分层",
+      "平台",
+      "大数据",
+      "云计算",
+      "区块链"
+    ]
+  },
+  {
+    "id": "blue-tech-evolution",
+    "name": "科技迭代 · 纵向时间线",
+    "layouts": [
+      "steps",
+      "image-text"
+    ],
+    "relations": [
+      "time",
+      "process"
+    ],
+    "structure": "左侧 1990/2000/2024 纵向车型/产品图；右侧速度/编组/能力数据",
+    "borrow": "每代一张图 + 2–3 个数据；纵向对齐；当前代高亮",
+    "avoid": "图片比例不一致；数据没有单位；时间线没有方向",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "迭代",
+      "研发",
+      "1990",
+      "2000",
+      "2024",
+      "列车",
+      "升级"
+    ]
+  },
+  {
+    "id": "arch-agent-platform",
+    "name": "架构 · 智能体平台三段式",
+    "layouts": [
+      "architecture",
+      "image-text",
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "左侧输入/数据源 → 中央大模型/智能体平台 → 右侧业务场景；底部算力/数据/安全三层底座",
+    "borrow": "先画三段主关系，再补每段 3–5 个模块；连线只画关键依赖；右侧场景列与左侧输入列对齐",
+    "avoid": "模块超过 12 个；连线交叉成网；把能力清单当架构",
+    "density": "high",
+    "tone": "light",
+    "keywords": [
+      "智能体",
+      "大模型",
+      "平台架构",
+      "agent",
+      "platform",
+      "architecture",
+      "llm",
+      "分层"
+    ]
+  },
+  {
+    "id": "arch-2-5d-stack",
+    "name": "架构 · 2.5D 等距平台",
+    "layouts": [
+      "architecture",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "等距 2.5D 平台底座 + 上方 3–4 层平面模块；每层一个标签",
+    "borrow": "只给底座做 2.5D，业务层保持平面；层与层之间用短箭头；每层 3–5 个模块",
+    "avoid": "全部 3D 化；层叠超过 4 层；装饰阴影压过文字",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "2.5d",
+      "等距",
+      "云平台",
+      "智能中心",
+      "isometric",
+      "platform",
+      "cloud"
+    ]
+  },
+  {
+    "id": "arch-hub-spoke",
+    "name": "架构 · 中心辐射",
+    "layouts": [
+      "architecture",
+      "cards",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "中心一个主题节点；外圈 4–6 个卫星节点；连线表达关系方向",
+    "borrow": "中心词不超过 6 字；卫星节点等距；连线只画主关系",
+    "avoid": "卫星超过 8 个；连线无方向；中心放长句",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "中心辐射",
+      "hub",
+      "spoke",
+      "orbit",
+      "环形",
+      "生态"
+    ]
+  },
+  {
+    "id": "arch-network-graph",
+    "name": "架构 · 网络/图谱",
+    "layouts": [
+      "architecture",
+      "image-full",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "节点 + 连线网络；可按分层/社群着色；3D 球体只做视觉锚点",
+    "borrow": "节点大小表达权重；连线粗细表达强度；图例只保留 2–3 类",
+    "avoid": "节点文字太小；连线无方向；球体没有信息",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "图谱",
+      "知识图谱",
+      "异构图",
+      "network",
+      "graph",
+      "topology",
+      "node"
+    ]
+  },
+  {
+    "id": "arch-capability-atlas",
+    "name": "架构 · 能力地图/图集",
+    "layouts": [
+      "architecture",
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "support"
+    ],
+    "structure": "按域分组的能力地图：2×2 或 3×3 网格；每组一个能力名 + 2–4 个子项",
+    "borrow": "先分域再列能力；同层能力等权；用编号而非图标区分",
+    "avoid": "一页 10+ 能力；每项都放图标；没有层级",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "能力地图",
+      "能力",
+      "capability",
+      "map",
+      "atlas",
+      "模块"
+    ]
+  },
+  {
+    "id": "arch-swimlane",
+    "name": "架构 · 泳道流程",
+    "layouts": [
+      "architecture",
+      "steps",
+      "table"
+    ],
+    "relations": [
+      "process",
+      "hierarchy"
+    ],
+    "structure": "按角色/阶段分泳道；横向时间或流程；每个节点写动作 + 产出",
+    "borrow": "泳道不超过 4 条；节点用动词；阶段用列分隔",
+    "avoid": "泳道里塞段落；节点跨泳道无标记；没有产出物",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "泳道",
+      "流程",
+      "swimlane",
+      "process",
+      "workflow",
+      "阶段"
+    ]
+  },
+  {
+    "id": "arch-funnel-dashboard",
+    "name": "架构 · 漏斗 + 数据",
+    "layouts": [
+      "architecture",
+      "funnel",
+      "chart",
+      "steps"
+    ],
+    "relations": [
+      "process",
+      "comparison"
+    ],
+    "structure": "左侧 3–5 层漏斗；右侧转化率/流失原因；底部阶段口径表",
+    "borrow": "漏斗层数与数值成比例；每层只放一个人数/比例；右侧放 1–2 个结论",
+    "avoid": "漏斗当装饰；层数与数值不一致；每层一段解释",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "漏斗",
+      "转化",
+      "funnel",
+      "conversion",
+      "dashboard",
+      "流失"
+    ]
+  },
+  {
+    "id": "arch-org-tree",
+    "name": "架构 · 组织树",
+    "layouts": [
+      "architecture",
+      "cards",
+      "image-text"
+    ],
+    "relations": [
+      "hierarchy"
+    ],
+    "structure": "树状组织：1 个根节点 + 3–5 个一级 + 每支 2–3 个二级；同级对齐",
+    "borrow": "层级不超过 3；用线连接真实汇报关系；节点只写部门/角色",
+    "avoid": "树状图塞满人名；层级超过 4；连线交叉",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "组织架构",
+      "org",
+      "organization",
+      "tree",
+      "汇报",
+      "部门"
+    ]
+  },
+  {
+    "id": "cover-3d-object",
+    "name": "封面 · 3D 物件",
+    "layouts": [
+      "cover"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "浅色或深色底 + 一个 3D 等距物件（平台/立方体/金属球）+ 大标题 + 一句副标题",
+    "borrow": "3D 物件只占一个视觉焦点；标题与物件分离；底部放品牌条",
+    "avoid": "3D 物件遮标题；一页多个物件；渐变过饱和",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "3d",
+      "封面",
+      "cover",
+      "等距",
+      "isometric",
+      "物件"
+    ]
+  },
+  {
+    "id": "section-giant-outline-number",
+    "name": "章节 · 超大描边数字",
+    "layouts": [
+      "section"
+    ],
+    "relations": [
+      "frame"
+    ],
+    "structure": "超大描边数字做背景（01/02/03）；章节标题压在数字上或旁边；一句导语",
+    "borrow": "数字出血；数字与标题对比明确；一章一色",
+    "avoid": "数字压住标题；章节页放三条要点；每章换字体",
+    "density": "low",
+    "tone": "any",
+    "keywords": [
+      "章节",
+      "section",
+      "大数字",
+      "编号",
+      "outline"
+    ]
+  },
+  {
+    "id": "photo-window-grid",
+    "name": "多图 · 照片窗格",
+    "layouts": [
+      "images",
+      "image-text"
+    ],
+    "relations": [
+      "support",
+      "composition"
+    ],
+    "structure": "3–6 个照片窗格，大小错落但网格对齐；文字放在留白区或照片边缘",
+    "borrow": "照片裁切统一比例；留一格纯文字；用细线分隔",
+    "avoid": "每张照片都加边框；照片抢标题；裁切比例混乱",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "照片",
+      "窗格",
+      "photo",
+      "window",
+      "grid",
+      "collage",
+      "图墙"
+    ]
+  },
+  {
+    "id": "dark-acid-tech",
+    "name": "深色 · 荧光绿科技",
+    "layouts": [
+      "cover",
+      "image-full",
+      "cards"
+    ],
+    "relations": [
+      "frame",
+      "support"
+    ],
+    "structure": "黑底 + 荧光绿强调 + 一个铬合金/透明 3D 物件；标题用荧光绿；数据用白色",
+    "borrow": "荧光绿只做标题/数字；3D 物件每页最多一个；黑底留出呼吸",
+    "avoid": "整页高饱和绿；每页大物件；荧光绿正文",
+    "density": "medium",
+    "tone": "dark",
+    "keywords": [
+      "黑底",
+      "荧光绿",
+      "酸性",
+      "acid",
+      "dark",
+      "3d",
+      "chrome"
+    ]
+  },
+  {
+    "id": "academic-ab-compare",
+    "name": "对比 · A/B 答辩",
+    "layouts": [
+      "compare",
+      "cards"
+    ],
+    "relations": [
+      "comparison"
+    ],
+    "structure": "左侧 A / 右侧 B 两个大圆或两块面板；中间一条对比轴；每侧 3 条论据",
+    "borrow": "A/B 等宽；中间只放一个对比维度；每侧论据数量一致",
+    "avoid": "A/B 不等宽；中间塞多个维度；论据写成段落",
+    "density": "medium",
+    "tone": "light",
+    "keywords": [
+      "a/b",
+      "对比",
+      "compare",
+      "答辩",
+      "defense",
+      "研究"
+    ]
+  },
+  {
+    "id": "kpi-ring-row",
+    "name": "数据 · KPI 圆环四连",
+    "layouts": [
+      "chart",
+      "cards"
+    ],
+    "relations": [
+      "composition",
+      "comparison"
+    ],
+    "structure": "3–4 个等大圆环并排；环内大数字；环下标签 + 一句口径",
+    "borrow": "圆环只放一个百分比；同一页圆环大小一致；口径写在环下",
+    "avoid": "圆环大小不一；环内放长句；百分比与环弧不一致",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "kpi",
+      "圆环",
+      "环形",
+      "ring",
+      "指标",
+      "dashboard"
+    ]
+  },
+  {
+    "id": "pyramid-levels",
+    "name": "层级 · 金字塔",
+    "layouts": [
+      "steps",
+      "cards"
+    ],
+    "relations": [
+      "hierarchy",
+      "composition"
+    ],
+    "structure": "3–4 层金字塔；从下到上收敛；每层一个标签 + 一句解释；右侧可放说明",
+    "borrow": "层数不超过 4；底层最宽；每层颜色同色阶",
+    "avoid": "5 层以上；每层一段话；金字塔与内容无关",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "金字塔",
+      "pyramid",
+      "层级",
+      "levels",
+      "分层"
+    ]
+  },
+  {
+    "id": "swot-diamond",
+    "name": "矩阵 · SWOT 菱形",
+    "layouts": [
+      "matrix",
+      "compare",
+      "cards"
+    ],
+    "relations": [
+      "comparison",
+      "hierarchy"
+    ],
+    "structure": "菱形四象限：S/W/O/T 各占一角；每角 1–2 条短句",
+    "borrow": "四个字母做视觉锚点；每角条目等长；中心放主题",
+    "avoid": "四角条目超过 3 条；没有中心主题；把 SWOT 写成四段",
+    "density": "medium",
+    "tone": "any",
+    "keywords": [
+      "swot",
+      "四象限",
+      "matrix",
+      "quadrant",
+      "优势",
+      "劣势"
+    ]
+  },
+  {
+    "id": "pitch-tile-grid",
+    "name": "路演 · 论点网格",
+    "layouts": [
+      "cards",
+      "images"
+    ],
+    "relations": [
+      "support",
+      "composition"
+    ],
+    "structure": "融资路演页网格：每页一个论点 + 一个数据 + 一个小图；多页保持同一网格",
+    "borrow": "一页一个论点；数据只用一个强调色；网格 2×2 或 3×2",
+    "avoid": "一页多个论点；每页换网格；文字过多",
+    "density": "high",
+    "tone": "any",
+    "keywords": [
+      "路演",
+      "融资",
+      "pitch",
+      "deck",
+      "funding",
+      "grid"
+    ]
+  }
+]

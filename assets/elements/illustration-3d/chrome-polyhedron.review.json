@@ -1,0 +1,32 @@
+{
+  "id": "chrome-polyhedron",
+  "kind": "illustration-3d",
+  "family": "polyhedron",
+  "style": "chrome",
+  "palette": "silver-neutral",
+  "background": "transparent",
+  "semantics": [
+    "几何",
+    "结构",
+    "polyhedron"
+  ],
+  "usage": "银线二十面体；抽象结构主视觉",
+  "avoid": "无真实节点含义，不当数据图谱",
+  "status": "approved",
+  "isolated": true,
+  "file": "illustration-3d/chrome-polyhedron.png",
+  "path": "~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt/assets/elements/illustration-3d/chrome-polyhedron.png",
+  "source": "~/Documents/PPT素材/04_模板源文件/花瓣素材_工作汇报酸性风绿色PPT套装_101140074/花瓣素材_工作汇报酸性风绿色PPT套装_101140074.pptx#ppt/media/image12.png",
+  "crop": [
+    0,
+    0,
+    1,
+    1
+  ],
+  "width": 1125,
+  "height": 1125,
+  "sha256": "9dd74fedfd706e71915f7e07a0d6bcc9d5f49bd9d06c020452ff1c9c61b5a0bc",
+  "visual_review": "complete",
+  "reviewed_at": "2026-11-03",
+  "notes": "从PPTX提取原生透明PNG，未重新抠图；已查看深底和浅底合成。白色高光和主体内部白区保持原样。来源授权沿用原模板，未额外核验。"
+}

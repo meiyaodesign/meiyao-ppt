@@ -1,0 +1,76 @@
+/* meiyao-ppt shared PPTX-safe starter stylesheet (1600x900, zero box-shadow/filter) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1600px; height: 900px; overflow: hidden;
+  font-family: 'MiSans', '阿里巴巴普惠体 3.0', sans-serif;
+}
+.stage { position: relative; width: 1600px; height: 900px; overflow: hidden; }
+.num { font-family: 'D-DIN-PRO', 'MiSans', sans-serif; }
+
+/* Theme presets */
+.theme-light { background: #F4F6FA; color: #0F172A; }
+.theme-dark  { background: #0B1324; color: #FFFFFF; }
+.theme-warm  { background: #FFFBF2; color: #1C1917; }
+/* Claude Editorial Minimal presets (warm ivory / warm obsidian + single terracotta accent) */
+.theme-editorial-light { background: #FAF7F2; color: #1C1917; }
+.theme-editorial-dark  { background: #141413; color: #F5F2EB; }
+
+/* Standard header / footer */
+.top-stripe { position: absolute; left: 0; top: 0; width: 1600px; height: 6px; background: #1558B0; }
+.header-kicker {
+  position: absolute; left: 72px; top: 44px;
+  font-family: 'D-DIN-PRO', 'MiSans', sans-serif;
+  font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #1558B0;
+}
+.theme-dark .header-kicker { color: #38BDF8; }
+.theme-warm .header-kicker { color: #B45309; }
+.theme-editorial-light .header-kicker { left: 88px; top: 54px; font-size: 14px; letter-spacing: 3px; color: #C2410C; }
+.theme-editorial-dark .header-kicker  { left: 88px; top: 54px; font-size: 14px; letter-spacing: 3px; color: #D97757; }
+
+.header-title { position: absolute; left: 72px; top: 72px; font-size: 36px; font-weight: 700; }
+.theme-editorial-light .header-title,
+.theme-editorial-dark .header-title { left: 88px; top: 86px; font-size: 38px; line-height: 1.25; }
+.header-sub { position: absolute; left: 72px; top: 124px; font-size: 18px; color: #334155; }
+.theme-dark .header-sub { color: #CBD5E1; }
+.theme-warm .header-sub { color: #57534E; }
+.theme-editorial-light .header-sub { left: 88px; color: #57534E; }
+.theme-editorial-dark .header-sub  { left: 88px; color: #A8A29E; }
+
+/* Editorial Minimal borderless rules & hero stat (always use explicit div rules, never CSS border-top on text blocks) */
+.editorial-rule       { height: 1px; background: #DDD6CA; }
+.editorial-rule-heavy { height: 2px; background: #1C1917; }
+.theme-editorial-dark .editorial-rule       { background: #2E2C29; }
+.theme-editorial-dark .editorial-rule-heavy { background: #D97757; }
+.editorial-hero-num { font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 92px; font-weight: 700; line-height: 1; color: #C2410C; }
+.theme-editorial-dark .editorial-hero-num { color: #D97757; }
+
+.top-pill {
+  position: absolute; right: 72px; top: 64px; width: 310px; text-align: center;
+  white-space: nowrap; padding: 11px 22px; background: #0F172A;
+  border-radius: 8px; color: #F59E0B;
+  font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 18px; font-weight: 700;
+}
+
+.footer-left { position: absolute; left: 72px; bottom: 26px; font-size: 14px; color: #475569; }
+.footer-right {
+  position: absolute; right: 72px; bottom: 26px;
+  font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 14px; font-weight: 700; color: #475569;
+}
+.theme-dark .footer-left, .theme-dark .footer-right { color: #94A3B8; }
+
+/* Reusable PPTX-native cards & grids */
+.card { background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 12px; padding: 26px 28px; }
+.theme-dark .card { background: #13223D; border-color: #26416E; }
+.theme-warm .card { background: #FFFFFF; border-color: #FDE68A; }
+
+.badge {
+  display: inline-block; padding: 5px 14px; border-radius: 6px;
+  background: #1558B0; color: #FFFFFF; font-size: 14px; font-weight: 700;
+}
+.badge-red  { background: #E11D48; color: #FFFFFF; }
+.badge-teal { background: #0B7A85; color: #FFFFFF; }
+.badge-gold { background: #B45309; color: #FFFFFF; }
+
+.grid-2 { position: absolute; left: 72px; top: 184px; width: 1456px; display: flex; gap: 28px; }
+.grid-3 { position: absolute; left: 72px; top: 184px; width: 1456px; display: flex; gap: 24px; }
+.grid-4 { position: absolute; left: 72px; top: 184px; width: 1456px; display: flex; gap: 22px; }

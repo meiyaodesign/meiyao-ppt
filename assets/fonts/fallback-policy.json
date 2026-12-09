@@ -1,0 +1,230 @@
+{
+  "policy": "缺失衬线字体用思源宋体，缺失非衬线字体用 MiSans；保留可识别字重、斜体及原有文字属性。",
+  "fallbacks": {
+    "Aharoni": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "Calibri": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "Calibri Light": {
+      "typeface": "MiSans Light",
+      "serif": false,
+      "italic": false
+    },
+    "Century Gothic": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "DIN-BoldItalic": {
+      "typeface": "MiSans Bold",
+      "serif": false,
+      "italic": true
+    },
+    "Eras Bold ITC": {
+      "typeface": "MiSans Bold",
+      "serif": false,
+      "italic": false
+    },
+    "FZHei-B01S": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "Garamond": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "GenYoMin TW TTF Regular": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "Genkaimincho": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "Huayuan Gothic Bold": {
+      "typeface": "MiSans Bold",
+      "serif": false,
+      "italic": false
+    },
+    "MS PGothic": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "Marthin Slant": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": true
+    },
+    "Microsoft YaHei UI": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "Segoe UI": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "Segoe UI Light": {
+      "typeface": "MiSans Light",
+      "serif": false,
+      "italic": false
+    },
+    "Vivaldi": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": true
+    },
+    "X-宋体": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "inpin heiti": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "仓耳羽辰体-谷力 W05": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "字魂37号-波纹乖乖体": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "宋体": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "微软雅黑": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "微软雅黑 Light": {
+      "typeface": "MiSans Light",
+      "serif": false,
+      "italic": false
+    },
+    "文悦古体仿宋 (非商业使用)": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "方正书宋_GBK": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "方正兰亭黑简体": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "方正正纤黑简体": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "方正飘体 简": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "方正黑体简体": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "汉仪中宋简": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "汉仪北魏写经W": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "汉仪尚巍手书W": {
+      "typeface": "思源宋体 CN",
+      "serif": true,
+      "italic": false
+    },
+    "汉仪旗黑-50S": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "汉仪旗黑-50简": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "汉仪润圆-65简": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "汉仪雅酷黑 65W": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "江城圆体 300W": {
+      "typeface": "MiSans Light",
+      "serif": false,
+      "italic": false
+    },
+    "江城圆体 400W": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "站酷快乐体2016修订版": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "等线": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "等线 Light": {
+      "typeface": "MiSans Light",
+      "serif": false,
+      "italic": false
+    },
+    "阿里巴巴普惠体": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    },
+    "阿里巴巴普惠体 Heavy": {
+      "typeface": "MiSans Heavy",
+      "serif": false,
+      "italic": false
+    },
+    "黑体": {
+      "typeface": "MiSans",
+      "serif": false,
+      "italic": false
+    }
+  }
+}

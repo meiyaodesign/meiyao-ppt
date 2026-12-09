@@ -1,0 +1,18 @@
+/* D4 红黑商务 — append after starters/dark/style.css
+   来源：红黑公司介绍/深色数据模板参考。黑做底，红只做一条品牌带、
+   章节编号、关键数字和当前步骤。 */
+:root{
+  --ink:#F5F5F5; --body:#C9C9C9; --muted:#8A8A8A;
+  --accent:#E2231A; --accent-2:#FF5A4E;
+  --bg0:#0B0B0D; --bg1:#141417; --bg2:#1B1B1F;
+  --card:rgba(22,22,26,.78); --line:rgba(255,255,255,.14);
+  --wm:rgba(226,35,26,.08); --grid:rgba(226,35,26,.04);
+  --shadow:0 20px 50px rgba(0,0,0,.55);
+  --rule:linear-gradient(90deg,var(--accent),rgba(226,35,26,0));
+}
+.glow.a{background:rgba(226,35,26,.15)}
+.glow.b{background:rgba(255,90,78,.09)}
+.card{border-radius:4px;border:1px solid var(--line)}
+.chip{background:rgba(255,255,255,.06);border-radius:3px}
+.mark{border-radius:3px;background:var(--accent)}
+.topbar:before{height:4px;background:var(--accent)}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="notes" content="回归样例 01：flex 行里的图标 + 裸文字、渐变词、右对齐页脚。">
+<style>
+@font-face{font-family:'APHT Black';src:url('../../../assets/fonts/AlibabaPuHuiTi-3-115-Black.otf')}
+@font-face{font-family:'APHT Heavy';src:url('../../../assets/fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
+@font-face{font-family:'APHT Reg';src:url('../../../assets/fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
+@font-face{font-family:'DDIN';src:url('../../../assets/fonts/D-DIN-PRO-900-Heavy.otf')}
+*{box-sizing:border-box}
+html,body{margin:0}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:#F2F7FF;
+  font-family:'APHT Reg',sans-serif;color:#2E4467}
+h1{position:absolute;left:96px;top:120px;margin:0;font-family:'APHT Black';font-size:56px;color:#0B2A5B}
+h1 em{font-style:normal;color:#1E62FF}
+.lead{position:absolute;left:100px;top:230px;width:760px;font-size:18px;line-height:1.8}
+.pill{position:absolute;left:96px;width:700px;display:flex;align-items:baseline;gap:16px;
+  padding:16px 22px;background:#fff;border:1px solid rgba(11,42,91,.12);border-radius:14px}
+.pill b{display:flex;align-items:baseline;gap:12px;font-family:'APHT Heavy';font-size:20px;color:#0B2A5B;white-space:nowrap}
+.pill b i{font-style:normal;font-family:'DDIN';font-size:12px;color:#1E62FF}
+.pill span{font-size:16px}
+.foot{position:absolute;left:96px;right:96px;bottom:30px;display:flex;justify-content:space-between;
+  font-family:'DDIN';font-size:10px;letter-spacing:.24em;color:#5A718F}
+.rt{position:absolute;right:96px;top:120px;text-align:right;font-size:14px;color:#5A718F}
+</style></head>
+<body><div class="stage">
+  <h1>主标题<em>重点词</em></h1>
+  <div class="lead">一行说明，检查折行与单行编号都不会丢字。</div>
+  <div class="rt">右对齐<br>第二行</div>
+  <div class="pill" style="top:380px"><b><i>01</i>统一感知</b><span>摄像机 / 无人机 / 机器狗统一接入</span></div>
+  <div class="pill" style="top:460px"><b><i>02</i>智能决策</b><span>事件聚合、研判与联动调度</span></div>
+  <div class="pill" style="top:540px"><b><i>03</i>开放赋能</b><span>OpenAPI 与 iframe 组件复用</span></div>
+  <div class="foot"><span>回归样例 · 01</span><span>FIXTURE / 01</span><span>2026</span></div>
+</div></body></html>

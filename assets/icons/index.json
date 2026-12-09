@@ -1,0 +1,1243 @@
+{
+  "count": 247,
+  "extensions": {
+    ".svg": 247
+  },
+  "icons": [
+    {
+      "name": "AccountBookOutlined",
+      "file": "AccountBookOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AimOutlined",
+      "file": "AimOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AlertOutlined",
+      "file": "AlertOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ApartmentOutlined",
+      "file": "ApartmentOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ApiOutlined",
+      "file": "ApiOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AppstoreAddOutlined",
+      "file": "AppstoreAddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AppstoreOutlined",
+      "file": "AppstoreOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AudioMutedOutlined",
+      "file": "AudioMutedOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AudioOutlined",
+      "file": "AudioOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "AuditOutlined",
+      "file": "AuditOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BankOutlined",
+      "file": "BankOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BarcodeOutlined",
+      "file": "BarcodeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BarsOutlined",
+      "file": "BarsOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BellOutlined",
+      "file": "BellOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BlockOutlined",
+      "file": "BlockOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BookOutlined",
+      "file": "BookOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BorderOutlined",
+      "file": "BorderOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BorderlessTableOutlined",
+      "file": "BorderlessTableOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BranchesOutlined",
+      "file": "BranchesOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BugOutlined",
+      "file": "BugOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BuildOutlined",
+      "file": "BuildOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "BulbOutlined",
+      "file": "BulbOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CalculatorOutlined",
+      "file": "CalculatorOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CalendarOutlined",
+      "file": "CalendarOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CameraOutlined",
+      "file": "CameraOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CarOutlined",
+      "file": "CarOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CarryOutOutlined",
+      "file": "CarryOutOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CiCircleOutlined",
+      "file": "CiCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CiOutlined",
+      "file": "CiOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ClearOutlined",
+      "file": "ClearOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ClockCircleOutlined",
+      "file": "ClockCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CloudDownloadOutlined",
+      "file": "CloudDownloadOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CloudOutlined",
+      "file": "CloudOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CloudServerOutlined",
+      "file": "CloudServerOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CloudSyncOutlined",
+      "file": "CloudSyncOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CloudUploadOutlined",
+      "file": "CloudUploadOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ClusterOutlined",
+      "file": "ClusterOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CodeOutlined",
+      "file": "CodeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CoffeeOutlined",
+      "file": "CoffeeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CommentOutlined",
+      "file": "CommentOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CompassOutlined",
+      "file": "CompassOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CompressOutlined",
+      "file": "CompressOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ConsoleSqlOutlined",
+      "file": "ConsoleSqlOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ContactsOutlined",
+      "file": "ContactsOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ContainerOutlined",
+      "file": "ContainerOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ControlOutlined",
+      "file": "ControlOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CopyrightCircleOutlined",
+      "file": "CopyrightCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CopyrightOutlined",
+      "file": "CopyrightOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CreditCardOutlined",
+      "file": "CreditCardOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CrownOutlined",
+      "file": "CrownOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "CustomerServiceOutlined",
+      "file": "CustomerServiceOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DashboardOutlined",
+      "file": "DashboardOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DatabaseOutlined",
+      "file": "DatabaseOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DeleteColumnOutlined",
+      "file": "DeleteColumnOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DeleteRowOutlined",
+      "file": "DeleteRowOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DeliveredProcedureOutlined",
+      "file": "DeliveredProcedureOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DeploymentUnitOutlined",
+      "file": "DeploymentUnitOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DesktopOutlined",
+      "file": "DesktopOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DingtalkOutlined",
+      "file": "DingtalkOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DisconnectOutlined",
+      "file": "DisconnectOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DislikeOutlined",
+      "file": "DislikeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DollarCircleOutlined",
+      "file": "DollarCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DollarOutlined",
+      "file": "DollarOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "DownloadOutlined",
+      "file": "DownloadOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "EllipsisOutlined",
+      "file": "EllipsisOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "EnvironmentOutlined",
+      "file": "EnvironmentOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "EuroCircleOutlined",
+      "file": "EuroCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "EuroOutlined",
+      "file": "EuroOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ExceptionOutlined",
+      "file": "ExceptionOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ExpandAltOutlined",
+      "file": "ExpandAltOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ExpandOutlined",
+      "file": "ExpandOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ExperimentOutlined",
+      "file": "ExperimentOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ExportOutlined",
+      "file": "ExportOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "EyeInvisibleOutlined",
+      "file": "EyeInvisibleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "EyeOutlined",
+      "file": "EyeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FieldBinaryOutlined",
+      "file": "FieldBinaryOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FieldNumberOutlined",
+      "file": "FieldNumberOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FieldStringOutlined",
+      "file": "FieldStringOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FieldTimeOutlined",
+      "file": "FieldTimeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileAddOutlined",
+      "file": "FileAddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileDoneOutlined",
+      "file": "FileDoneOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileExcelOutlined",
+      "file": "FileExcelOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileExclamationOutlined",
+      "file": "FileExclamationOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileGifOutlined",
+      "file": "FileGifOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileImageOutlined",
+      "file": "FileImageOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileJpgOutlined",
+      "file": "FileJpgOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileMarkdownOutlined",
+      "file": "FileMarkdownOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileOutlined",
+      "file": "FileOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FilePdfOutlined",
+      "file": "FilePdfOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FilePptOutlined",
+      "file": "FilePptOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileProtectOutlined",
+      "file": "FileProtectOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileSearchOutlined",
+      "file": "FileSearchOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileSyncOutlined",
+      "file": "FileSyncOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileTextOutlined",
+      "file": "FileTextOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileUnknownOutlined",
+      "file": "FileUnknownOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileWordOutlined",
+      "file": "FileWordOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FileZipOutlined",
+      "file": "FileZipOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FilterOutlined",
+      "file": "FilterOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FireOutlined",
+      "file": "FireOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FlagOutlined",
+      "file": "FlagOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FolderAddOutlined",
+      "file": "FolderAddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FolderOpenOutlined",
+      "file": "FolderOpenOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FolderOutlined",
+      "file": "FolderOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FolderViewOutlined",
+      "file": "FolderViewOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ForkOutlined",
+      "file": "ForkOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FormatPainterOutlined",
+      "file": "FormatPainterOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FrownOutlined",
+      "file": "FrownOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FunctionOutlined",
+      "file": "FunctionOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FundProjectionScreenOutlined",
+      "file": "FundProjectionScreenOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FundViewOutlined",
+      "file": "FundViewOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "FunnelPlotOutlined",
+      "file": "FunnelPlotOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "GatewayOutlined",
+      "file": "GatewayOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "GifOutlined",
+      "file": "GifOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "GiftOutlined",
+      "file": "GiftOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "GlobalOutlined",
+      "file": "GlobalOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "GoldOutlined",
+      "file": "GoldOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "GroupOutlined",
+      "file": "GroupOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "HddOutlined",
+      "file": "HddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "HeartOutlined",
+      "file": "HeartOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "HistoryOutlined",
+      "file": "HistoryOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "HomeOutlined",
+      "file": "HomeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "HourglassOutlined",
+      "file": "HourglassOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "IdcardOutlined",
+      "file": "IdcardOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ImportOutlined",
+      "file": "ImportOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InboxOutlined",
+      "file": "InboxOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InsertRowAboveOutlined",
+      "file": "InsertRowAboveOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InsertRowBelowOutlined",
+      "file": "InsertRowBelowOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InsertRowLeftOutlined",
+      "file": "InsertRowLeftOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InsertRowRightOutlined",
+      "file": "InsertRowRightOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InsuranceOutlined",
+      "file": "InsuranceOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "InteractionOutlined",
+      "file": "InteractionOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "KeyOutlined",
+      "file": "KeyOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LaptopOutlined",
+      "file": "LaptopOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LayoutOutlined",
+      "file": "LayoutOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LikeOutlined",
+      "file": "LikeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LineOutlined",
+      "file": "LineOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LinkOutlined",
+      "file": "LinkOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "Loading3QuartersOutlined",
+      "file": "Loading3QuartersOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LoadingOutlined",
+      "file": "LoadingOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "LockOutlined",
+      "file": "LockOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MacCommandOutlined",
+      "file": "MacCommandOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MailOutlined",
+      "file": "MailOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ManOutlined",
+      "file": "ManOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MedicineBoxOutlined",
+      "file": "MedicineBoxOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MehOutlined",
+      "file": "MehOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MenuOutlined",
+      "file": "MenuOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MergeCellsOutlined",
+      "file": "MergeCellsOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MessageOutlined",
+      "file": "MessageOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MobileOutlined",
+      "file": "MobileOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MoneyCollectOutlined",
+      "file": "MoneyCollectOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MonitorOutlined",
+      "file": "MonitorOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "MoreOutlined",
+      "file": "MoreOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "NodeCollapseOutlined",
+      "file": "NodeCollapseOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "NodeExpandOutlined",
+      "file": "NodeExpandOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "NodeIndexOutlined",
+      "file": "NodeIndexOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "NotificationOutlined",
+      "file": "NotificationOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "NumberOutlined",
+      "file": "NumberOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "OneToOneOutlined",
+      "file": "OneToOneOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PaperClipOutlined",
+      "file": "PaperClipOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PartitionOutlined",
+      "file": "PartitionOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PayCircleOutlined",
+      "file": "PayCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PercentageOutlined",
+      "file": "PercentageOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PhoneOutlined",
+      "file": "PhoneOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PictureOutlined",
+      "file": "PictureOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PlaySquareOutlined",
+      "file": "PlaySquareOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PoundCircleOutlined",
+      "file": "PoundCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PoundOutlined",
+      "file": "PoundOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PoweroffOutlined",
+      "file": "PoweroffOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PrinterOutlined",
+      "file": "PrinterOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ProfileOutlined",
+      "file": "ProfileOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ProjectOutlined",
+      "file": "ProjectOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PropertySafetyOutlined",
+      "file": "PropertySafetyOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PullRequestOutlined",
+      "file": "PullRequestOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "PushpinOutlined",
+      "file": "PushpinOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "QrcodeOutlined",
+      "file": "QrcodeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ReadOutlined",
+      "file": "ReadOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ReconciliationOutlined",
+      "file": "ReconciliationOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "RedEnvelopeOutlined",
+      "file": "RedEnvelopeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ReloadOutlined",
+      "file": "ReloadOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "RestOutlined",
+      "file": "RestOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "RobotOutlined",
+      "file": "RobotOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "RocketOutlined",
+      "file": "RocketOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "RotateLeftOutlined",
+      "file": "RotateLeftOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "RotateRightOutlined",
+      "file": "RotateRightOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SafetyCertificateOutlined",
+      "file": "SafetyCertificateOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SafetyOutlined",
+      "file": "SafetyOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SaveOutlined",
+      "file": "SaveOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ScanOutlined",
+      "file": "ScanOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ScheduleOutlined",
+      "file": "ScheduleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SearchOutlined",
+      "file": "SearchOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SecurityScanOutlined",
+      "file": "SecurityScanOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SelectOutlined",
+      "file": "SelectOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SendOutlined",
+      "file": "SendOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SettingOutlined",
+      "file": "SettingOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ShakeOutlined",
+      "file": "ShakeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ShareAltOutlined",
+      "file": "ShareAltOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ShopOutlined",
+      "file": "ShopOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ShoppingCartOutlined",
+      "file": "ShoppingCartOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ShoppingOutlined",
+      "file": "ShoppingOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SisternodeOutlined",
+      "file": "SisternodeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SkinOutlined",
+      "file": "SkinOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SmileOutlined",
+      "file": "SmileOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SolutionOutlined",
+      "file": "SolutionOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SoundOutlined",
+      "file": "SoundOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SplitCellsOutlined",
+      "file": "SplitCellsOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "StarOutlined",
+      "file": "StarOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SubnodeOutlined",
+      "file": "SubnodeOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SwitcherOutlined",
+      "file": "SwitcherOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "SyncOutlined",
+      "file": "SyncOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TableOutlined",
+      "file": "TableOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TabletOutlined",
+      "file": "TabletOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TagOutlined",
+      "file": "TagOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TagsOutlined",
+      "file": "TagsOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TeamOutlined",
+      "file": "TeamOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ThunderboltOutlined",
+      "file": "ThunderboltOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ToTopOutlined",
+      "file": "ToTopOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "ToolOutlined",
+      "file": "ToolOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TrademarkCircleOutlined",
+      "file": "TrademarkCircleOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TrademarkOutlined",
+      "file": "TrademarkOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TransactionOutlined",
+      "file": "TransactionOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TranslationOutlined",
+      "file": "TranslationOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "TrophyOutlined",
+      "file": "TrophyOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UngroupOutlined",
+      "file": "UngroupOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UnlockOutlined",
+      "file": "UnlockOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UploadOutlined",
+      "file": "UploadOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UsbOutlined",
+      "file": "UsbOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UserAddOutlined",
+      "file": "UserAddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UserDeleteOutlined",
+      "file": "UserDeleteOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UserOutlined",
+      "file": "UserOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UserSwitchOutlined",
+      "file": "UserSwitchOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UsergroupAddOutlined",
+      "file": "UsergroupAddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "UsergroupDeleteOutlined",
+      "file": "UsergroupDeleteOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "VerifiedOutlined",
+      "file": "VerifiedOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "VideoCameraAddOutlined",
+      "file": "VideoCameraAddOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "VideoCameraOutlined",
+      "file": "VideoCameraOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "WalletOutlined",
+      "file": "WalletOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "WhatsAppOutlined",
+      "file": "WhatsAppOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "WifiOutlined",
+      "file": "WifiOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "WomanOutlined",
+      "file": "WomanOutlined.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "arrow-right",
+      "file": "arrow-right.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "check",
+      "file": "check.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "clock",
+      "file": "clock.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "data",
+      "file": "data.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "flow",
+      "file": "flow.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "shield",
+      "file": "shield.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "target",
+      "file": "target.svg",
+      "ext": "svg"
+    },
+    {
+      "name": "user",
+      "file": "user.svg",
+      "ext": "svg"
+    }
+  ]
+}

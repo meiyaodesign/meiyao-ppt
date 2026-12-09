@@ -1,0 +1,97 @@
+/* meiyao-ppt starter — DARK tone (深色电影感) 1600x900.
+   Same class vocabulary as starters/light/style.css, so pages can be moved
+   between tones by swapping this one file. Edit tokens first, then markup. */
+
+@font-face{font-family:'APHT Black';src:url('../../fonts/AlibabaPuHuiTi-3-115-Black.otf')}
+@font-face{font-family:'APHT Heavy';src:url('../../fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
+@font-face{font-family:'APHT Reg';src:url('../../fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
+@font-face{font-family:'Mont Black';src:url('../../fonts/Montserrat-Black.otf')}
+@font-face{font-family:'DDIN';src:url('../../fonts/D-DIN-PRO-900-Heavy.otf')}
+@font-face{font-family:'DDIN Mid';src:url('../../fonts/D-DIN-PRO-500-Medium.otf')}
+
+:root{
+  --ink:#F2F8FF;          /* headline */
+  --body:#B9CBE6;         /* body copy */
+  --muted:#7E93B4;        /* captions, labels */
+  --accent:#3FE0FF;       /* cyan */
+  --accent-2:#6AA8FF;
+  --warn:#FFB27A;
+  --bg0:#0E2140; --bg1:#081426; --bg2:#05090F;
+  --grid:rgba(90,160,255,.055);
+  --card:rgba(16,34,60,.62);
+  --line:rgba(120,170,255,.16);
+  --wm:rgba(90,150,255,.075);
+  --rule:linear-gradient(90deg,var(--accent),rgba(63,224,255,0));
+  --shadow:0 22px 60px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:#05090F}
+.stage{
+  position:relative;width:1600px;height:900px;overflow:hidden;
+  background:radial-gradient(120% 100% at 78% 8%,var(--bg0) 0%,var(--bg1) 46%,var(--bg2) 100%);
+  font-family:'APHT Reg','阿里巴巴普惠体 3.0',system-ui,sans-serif;color:var(--body);
+}
+.grid{position:absolute;inset:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:60px 60px;mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%)}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(80px)}
+.glow.a{width:820px;height:820px;right:-180px;top:-280px;background:rgba(63,224,255,.15)}
+.glow.b{width:560px;height:560px;left:-200px;bottom:-240px;background:rgba(46,107,255,.16)}
+
+/* chrome */
+.topbar{position:absolute;left:0;top:0;width:100%;height:64px;z-index:4;
+  background:linear-gradient(to bottom,rgba(5,9,15,.86),rgba(5,9,15,0))}
+.topbar:before{content:'';position:absolute;left:0;top:0;width:100%;height:2px;background:var(--rule)}
+.brand{position:absolute;left:72px;top:18px;display:flex;align-items:center;gap:12px;z-index:7}
+.mark{width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),#2E6BFF);color:#04101F;
+  display:flex;align-items:center;justify-content:center;font-family:'DDIN';font-size:14px;letter-spacing:0}
+.brand b{font-family:'APHT Heavy';font-size:20px;color:var(--ink);letter-spacing:.02em}
+.brand span{font-size:12px;color:var(--muted);letter-spacing:.14em;padding-left:12px;border-left:1px solid var(--line)}
+.meta{position:absolute;right:214px;top:22px;z-index:7;font-family:'DDIN';font-size:10px;
+  letter-spacing:.30em;color:var(--muted)}
+.pg{position:absolute;right:72px;top:16px;z-index:7;font-family:'DDIN';font-size:24px;color:var(--ink)}
+.pg i{font-style:normal;font-size:11px;color:var(--muted);margin-left:4px}
+.foot{position:absolute;left:72px;bottom:26px;right:72px;display:flex;justify-content:space-between;
+  font-family:'DDIN';font-size:9px;letter-spacing:.30em;color:var(--muted);z-index:6}
+
+/* type */
+.kick{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--accent);font-family:'DDIN'}
+.kick:before{content:'';width:18px;height:1px;background:var(--accent)}
+.h1{font-family:'APHT Black';color:var(--ink);letter-spacing:.02em;line-height:1.16;margin:0}
+.grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:20px;line-height:1.85;color:var(--body)}
+.sub{font-family:'DDIN';font-size:10px;letter-spacing:.22em;color:var(--muted)}
+
+/* watermark: one giant word behind the headline */
+.wm{position:absolute;font-family:'Mont Black';line-height:1;color:var(--wm);
+  letter-spacing:.01em;pointer-events:none}
+
+/* components */
+.hair{position:absolute;height:1px;background:var(--line)}
+.card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.card .idx{position:absolute;right:22px;top:16px;font-family:'DDIN';font-size:34px;color:rgba(63,224,255,.16)}
+.cname{font-family:'APHT Heavy';font-size:27px;color:var(--ink);letter-spacing:.02em}
+.cdesc{font-size:13.5px;line-height:1.7;color:var(--body)}
+.statnum{font-family:'DDIN';color:var(--accent);letter-spacing:.01em}
+.unit{font-size:12px;color:var(--muted);margin-left:4px}
+.chip{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:12px;
+  background:rgba(12,28,50,.72);border:1px solid var(--line);box-shadow:var(--shadow)}
+.chip b{font-family:'DDIN';font-size:16px;color:var(--ink)}
+.chip span{font-size:12.5px;color:var(--body);letter-spacing:.06em}
+.tag{display:inline-block;padding:5px 10px;border-radius:6px;background:rgba(63,224,255,.10);
+  color:var(--accent);font-family:'DDIN';font-size:11px;letter-spacing:.16em}
+
+/* art slot: transparent 3D/png render; on dark stages prefer renders with glow */
+.art{position:absolute}
+.art img{display:block;width:100%;height:auto;
+  filter:drop-shadow(0 30px 70px rgba(8,60,140,.55))}
+.edge{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 7%,#000 93%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 7%,#000 93%,rgba(0,0,0,0) 100%)}
+
+.brand .mark{color:#04101F}

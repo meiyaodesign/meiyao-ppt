@@ -1,0 +1,18 @@
+/* L6 深蓝科技 — append after starters/light/style.css
+   来源：蓝色科技/数字时代企业介绍参考。白色正文 + 深蓝页头，
+   电光蓝只做数字、图标、产品卡和地图标注。 */
+:root{
+  --ink:#0B1B4A; --body:#33415C; --muted:#6B7A99;
+  --accent:#2F6BFF; --accent-2:#6FE3FF;
+  --bg0:#F4F8FF; --bg1:#E8F0FF; --bg2:#DCE8FF;
+  --card:rgba(255,255,255,.92); --line:rgba(11,27,74,.12);
+  --wm:rgba(47,107,255,.05); --grid:rgba(47,107,255,.035);
+  --shadow:0 18px 44px rgba(11,40,100,.12);
+  --rule:linear-gradient(90deg,var(--accent),rgba(47,107,255,0));
+}
+.glow.a{background:rgba(47,107,255,.10)}
+.glow.b{background:rgba(111,227,255,.10)}
+.card{border-radius:8px;box-shadow:none;border:1px solid var(--line)}
+.chip{background:rgba(255,255,255,.80);border-radius:6px}
+.mark{border-radius:6px;background:var(--accent)}
+.topbar:before{height:4px;background:var(--accent)}

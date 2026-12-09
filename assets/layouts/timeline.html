@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="notes" content="时间线页：四个里程碑，上下交替，适合路线图/发展历程。">
+<link rel="stylesheet" href="style.css">
+<style>
+  .title{position:absolute;left:96px;top:136px;font-size:48px;line-height:1.24;width:1200px}
+  .lead{position:absolute;left:100px;top:270px;font-size:16px;line-height:1.8;width:920px;color:var(--body)}
+  .axis{position:absolute;left:120px;top:510px;width:1320px;height:2px;background:var(--line)}
+  .node{position:absolute;top:501px;width:20px;height:20px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px rgba(30,98,255,.12)}
+  .tl-card{position:absolute;width:250px;height:150px;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .tl-card .yr{font-family:'DDIN';font-size:24px;color:var(--accent);letter-spacing:.04em}
+  .tl-card .nm{font-family:'APHT Heavy';font-size:19px;color:var(--ink);margin-top:6px}
+  .tl-card .ds{font-size:14px;line-height:1.6;color:var(--body);margin-top:6px}
+  .wm{left:70px;top:110px;font-size:150px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div><div class="glow a"></div><div class="glow b"></div>
+  <div class="topbar"></div>
+  <div class="brand"><span class="mark">G</span><b>公司名</b><span>业务线 / 场景</span></div>
+  <div class="meta">ROADMAP&nbsp;&nbsp;/&nbsp;&nbsp;TIMELINE</div>
+  <div class="pg">08<i>/ 12</i></div>
+  <div class="wm" style="font-size:150px">ROADMAP</div>
+
+  <div class="kick" style="position:absolute;left:100px;top:104px">ROADMAP&nbsp;&nbsp;/&nbsp;&nbsp;时间线</div>
+  <div class="h1 title">四个阶段，<br>把路线讲清楚。</div>
+  <div class="lead">每个节点只放一个里程碑，时间、动作、结果各一句；<br>上下交替是为了让眼睛有节奏。</div>
+
+  <div class="axis"></div>
+  <div class="node" style="left:210px"></div>
+  <div class="node" style="left:570px"></div>
+  <div class="node" style="left:930px"></div>
+  <div class="node" style="left:1290px"></div>
+
+  <div class="tl-card" style="left:96px;top:340px">
+    <div class="yr">2024 Q1</div><div class="nm">立项</div>
+    <div class="ds">完成场景调研与可行性验证，确定三个试点。</div>
+  </div>
+  <div class="tl-card" style="left:456px;top:550px">
+    <div class="yr">2024 Q4</div><div class="nm">试点</div>
+    <div class="ds">在两条线路完成部署，跑通采集与告警闭环。</div>
+  </div>
+  <div class="tl-card" style="left:816px;top:340px">
+    <div class="yr">2025 Q2</div><div class="nm">推广</div>
+    <div class="ds">复制到六个区域，统一数据口径与运维流程。</div>
+  </div>
+  <div class="tl-card" style="left:1176px;top:550px">
+    <div class="yr">2026 Q1</div><div class="nm">规模化</div>
+    <div class="ds">接入设备过万，形成可复制的运营体系。</div>
+  </div>
+
+  <div class="foot"><span>FOOTER LABEL</span><span>路线 / ROADMAP</span><span>2026 / VISUAL PROPOSAL</span></div>
+</div>
+</body>
+</html>

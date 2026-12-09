@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="notes" content="封面：一句话立论 + 主视觉，不放目录。">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* per-deck overrides only */
+  .title{position:absolute;left:96px;top:296px;font-size:120px}
+  .rule{position:absolute;left:100px;top:492px;width:120px;height:4px;border-radius:2px;background:var(--rule)}
+  .subline{position:absolute;left:100px;top:536px;font-size:21px;color:var(--body);letter-spacing:.02em}
+  .enline{position:absolute;left:100px;top:588px;font-family:'DDIN';font-size:10px;letter-spacing:.26em;color:var(--muted)}
+  .chips{position:absolute;left:96px;top:660px;display:flex;gap:16px}
+  .art{right:10px;top:80px;width:880px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div>
+  <div class="glow a"></div><div class="glow b"></div>
+
+  <div class="topbar"></div>
+  <div class="brand"><span class="mark">G</span><b>公司名</b><span>业务线 / 场景</span></div>
+  <div class="meta">PRESENTATION&nbsp;&nbsp;/&nbsp;&nbsp;2026</div>
+  <div class="pg">01<i>/ 10</i></div>
+
+  <!-- giant word behind the headline -->
+  <div class="wm" style="left:70px;top:180px;font-size:188px">SKY GRID</div>
+
+  <div class="kick" style="position:absolute;left:100px;top:262px">CONCEPT&nbsp;&nbsp;/&nbsp;&nbsp;主张</div>
+
+  <!-- split one word into a .grad span for the accent word -->
+  <div class="h1 title">主标题<em class="grad" style="font-style:normal">重点词</em></div>
+
+  <div class="rule"></div>
+  <div class="subline">一句副标题，说明这份方案要解决什么。</div>
+  <div class="enline">ONE CONTINUOUS DATA CHAIN</div>
+
+  <div class="chips">
+    <div class="chip"><b>110–1000 kV</b><span>业务范围</span></div>
+    <div class="chip"><b>V1.0</b><span>版本 · 2026.10</span></div>
+  </div>
+
+  <!-- copy the chosen asset here; keep the box big, mask the edges if it has a backdrop -->
+  <div class="art edge"><!-- <img src="hero.png" alt=""> --></div>
+
+  <div class="foot"><span>FOOTER LABEL</span><span>封面 / COVER</span><span>2026 / VISUAL PROPOSAL</span></div>
+</div>
+</body>
+</html>

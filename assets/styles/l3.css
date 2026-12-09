@@ -1,0 +1,13 @@
+/* L3 浅灰数据 — append after starters/light/style.css */
+:root{
+  --ink:#10161F; --body:#3A4658; --muted:#6B7688;
+  --accent:#2B6CF6; --accent-2:#5B8CFF;
+  --bg0:#F7F9FC; --bg1:#EEF2F8; --bg2:#E4E9F2;
+  --card:#FFFFFF; --line:rgba(16,22,31,.12);
+  --wm:rgba(43,108,246,.05); --grid:rgba(43,108,246,.05);
+  --shadow:none; --rule:linear-gradient(90deg,var(--accent),rgba(43,108,246,0));
+}
+.glow{display:none}
+.card{backdrop-filter:none;border-radius:4px;box-shadow:none}
+.chip{box-shadow:none;border-radius:4px}
+.mark{border-radius:4px}

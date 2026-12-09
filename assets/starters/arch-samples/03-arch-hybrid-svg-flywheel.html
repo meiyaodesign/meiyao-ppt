@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="notes" content="方案二混合模式样张：底层贝塞尔弧线、双环飞轮轨道与发光节点底座由 <svg data-bg='diagram'> 渲染为高清矢量底图，上层全部标题、说明与指标 100% 为原生可编辑 PPTX 文本框。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #0E1116; font-family: 'MiSans', '阿里巴巴普惠体 3.0', sans-serif; color: #F8FAFC; }
+  .stage { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #0E1116; }
+
+  .kicker { position: absolute; left: 72px; top: 40px; color: #F97316; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 2.5px; }
+  .title { position: absolute; left: 72px; top: 68px; width: 1456px; color: #F8FAFC; font-size: 33px; font-weight: 700; }
+  .subtitle { position: absolute; left: 72px; top: 112px; color: #94A3B8; font-size: 14.5px; }
+
+  /* Center Hub Text (native editable) */
+  .hub-k { position: absolute; left: 660px; top: 432px; width: 280px; text-align: center; color: #FB923C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; }
+  .hub-t { position: absolute; left: 660px; top: 458px; width: 280px; text-align: center; color: #FFFFFF; font-size: 26px; font-weight: 700; }
+  .hub-d { position: absolute; left: 660px; top: 500px; width: 280px; text-align: center; color: #CBD5E1; font-size: 13px; line-height: 1.5; }
+
+  /* 4 Orbital Stage Cards (pure native text over SVG glass frames) */
+  .c-k { font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .c-t { font-size: 19px; font-weight: 700; color: #F8FAFC; margin-bottom: 8px; }
+  .c-d { font-size: 13.5px; color: #94A3B8; line-height: 1.55; }
+  .c-m { font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
+
+  .card-1 { position: absolute; left: 104px; top: 224px; width: 356px; }
+  .card-2 { position: absolute; left: 1140px; top: 224px; width: 356px; }
+  .card-3 { position: absolute; left: 1140px; top: 584px; width: 356px; }
+  .card-4 { position: absolute; left: 104px; top: 584px; width: 356px; }
+
+  /* Arc labels (native editable) */
+  .arc-top { position: absolute; left: 670px; top: 214px; width: 260px; text-align: center; color: #38BDF8; font-size: 13px; font-weight: 700; }
+  .arc-bot { position: absolute; left: 670px; top: 752px; width: 260px; text-align: center; color: #FB923C; font-size: 13px; font-weight: 700; }
+
+  .foot-l { position: absolute; left: 72px; bottom: 22px; color: #64748B; font-size: 12.5px; }
+  .foot-r { position: absolute; right: 72px; bottom: 22px; color: #64748B; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 12.5px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- Pure vector skeleton (ZERO text inside SVG) -> rendered into crisp 2x/3x plate -->
+  <svg data-bg="diagram" viewBox="0 0 1600 900" width="1600" height="900" style="position:absolute;left:0;top:0;width:1600px;height:900px;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#F97316" stop-opacity="0.28"/>
+        <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#0E1116" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="arcBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25"/>
+        <stop offset="50%" stop-color="#38BDF8" stop-opacity="1"/>
+        <stop offset="100%" stop-color="#818CF8" stop-opacity="0.9"/>
+      </linearGradient>
+      <linearGradient id="arcOrange" x1="100%" y1="0%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#F97316" stop-opacity="0.25"/>
+        <stop offset="50%" stop-color="#FB923C" stop-opacity="1"/>
+        <stop offset="100%" stop-color="#34D399" stop-opacity="0.9"/>
+      </linearGradient>
+      <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1A2230" stop-opacity="0.95"/>
+        <stop offset="100%" stop-color="#131924" stop-opacity="0.95"/>
+      </linearGradient>
+      <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#38BDF8"/>
+      </marker>
+      <marker id="arrowOrange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#FB923C"/>
+      </marker>
+      <marker id="arrowMint" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#34D399"/>
+      </marker>
+      <marker id="arrowIndigo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#818CF8"/>
+      </marker>
+    </defs>
+
+    <!-- Subtle top divider -->
+    <line x1="72" y1="146" x2="1528" y2="146" stroke="#1E293B" stroke-width="1"/>
+
+    <!-- Center radial glow + concentric orbital rings -->
+    <circle cx="800" cy="492" r="290" fill="url(#hubGlow)"/>
+    <circle cx="800" cy="492" r="218" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <circle cx="800" cy="492" r="168" fill="#131924" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="800" cy="492" r="154" fill="none" stroke="#F97316" stroke-width="1.5" stroke-opacity="0.65"/>
+
+    <!-- Smooth Bezier Flywheel Arcs (impossible in raw PPT rectangles!) -->
+    <!-- Top Arc: Card 1 -> Card 2 -->
+    <path d="M 484 264 C 620 198, 980 198, 1106 264" fill="none" stroke="url(#arcBlue)" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <!-- Right Arc: Card 2 -> Card 3 -->
+    <path d="M 1318 398 C 1350 462, 1350 512, 1318 552" fill="none" stroke="#818CF8" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrowIndigo)"/>
+    <!-- Bottom Arc: Card 3 -> Card 4 -->
+    <path d="M 1112 720 C 980 786, 620 786, 492 720" fill="none" stroke="url(#arcOrange)" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+    <!-- Left Arc: Card 4 -> Card 1 -->
+    <path d="M 282 560 C 250 500, 250 450, 282 406" fill="none" stroke="#34D399" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrowMint)"/>
+
+    <!-- Spoke connectors into Center Hub -->
+    <path d="M 484 328 C 564 352, 608 386, 646 420" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#arrowBlue)"/>
+    <path d="M 954 420 C 992 386, 1036 352, 1108 328" fill="none" stroke="#818CF8" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#arrowIndigo)"/>
+    <path d="M 1108 648 C 1036 624, 992 590, 954 556" fill="none" stroke="#FB923C" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#arrowOrange)"/>
+    <path d="M 646 556 C 608 590, 564 624, 492 648" fill="none" stroke="#34D399" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#arrowMint)"/>
+
+    <!-- 4 Glass-style Card Frames (SVG-crisp, zero LibreOffice ugly drop-shadow) -->
+    <!-- Card 1 (Top-Left) -->
+    <rect x="78" y="200" width="406" height="196" rx="14" fill="url(#cardBg)" stroke="#38BDF8" stroke-width="1.4" stroke-opacity="0.75"/>
+    <rect x="78" y="200" width="5" height="196" rx="2.5" fill="#38BDF8"/>
+
+    <!-- Card 2 (Top-Right) -->
+    <rect x="1116" y="200" width="406" height="196" rx="14" fill="url(#cardBg)" stroke="#818CF8" stroke-width="1.4" stroke-opacity="0.75"/>
+    <rect x="1116" y="200" width="5" height="196" rx="2.5" fill="#818CF8"/>
+
+    <!-- Card 3 (Bottom-Right) -->
+    <rect x="1116" y="560" width="406" height="196" rx="14" fill="url(#cardBg)" stroke="#FB923C" stroke-width="1.4" stroke-opacity="0.75"/>
+    <rect x="1116" y="560" width="5" height="196" rx="2.5" fill="#FB923C"/>
+
+    <!-- Card 4 (Bottom-Left) -->
+    <rect x="78" y="560" width="406" height="196" rx="14" fill="url(#cardBg)" stroke="#34D399" stroke-width="1.4" stroke-opacity="0.75"/>
+    <rect x="78" y="560" width="5" height="196" rx="2.5" fill="#34D399"/>
+
+    <!-- Arc Label Pills -->
+    <rect x="688" y="206" width="224" height="32" rx="16" fill="#0E1116" stroke="#38BDF8" stroke-width="1.2"/>
+    <rect x="688" y="744" width="224" height="32" rx="16" fill="#0E1116" stroke="#FB923C" stroke-width="1.2"/>
+  </svg>
+
+  <!-- 100% Native Editable Text Layer -->
+  <div class="kicker">ARCHITECTURE SAMPLE 03 · HYBRID SVG SKELETON + NATIVE TEXT</div>
+  <div class="title">方案二混合模式：高清 SVG 贝塞尔飞轮骨架 × 100% 原生可编辑文字</div>
+  <div class="subtitle">弧线轨道、渐变光环与玻璃拟态卡片走矢量底图，所有标题、业务说明与指标均可在 PowerPoint 直接改字</div>
+
+  <div class="hub-k">CORE ENGINE</div>
+  <div class="hub-t">智能体决策中枢</div>
+  <div class="hub-d">统一状态机 · 混合记忆 · 规则护栏<br>实时驱动四阶段自进化闭环</div>
+
+  <div class="arc-top">上下文编排与推理加速</div>
+  <div class="arc-bot">在线反馈回流与策略微调</div>
+
+  <div class="card-1">
+    <div class="c-k" style="color:#38BDF8;">01 · PERCEIVE 感知接入</div>
+    <div class="c-t">多源业务信号实时汇聚</div>
+    <div class="c-d">接入 ERP 工单、时序监测与文档知识库，统一清洗脱敏为标准上下文事件。</div>
+    <div class="c-m" style="color:#38BDF8;">CDC 延迟 &lt; 200ms · 零业务侵入</div>
+  </div>
+
+  <div class="card-2">
+    <div class="c-k" style="color:#818CF8;">02 · REASON 规划推理</div>
+    <div class="c-t">多模型协同与确定性校验</div>
+    <div class="c-d">按任务复杂度自动路由大模型，经 Schema 与业务红线双重校验后输出方案。</div>
+    <div class="c-m" style="color:#818CF8;">幻觉拦截率 99.4% · 证据全溯源</div>
+  </div>
+
+  <div class="card-3">
+    <div class="c-k" style="color:#FB923C;">03 · ACT 自动化执行</div>
+    <div class="c-t">MCP 工具链安全闭环落单</div>
+    <div class="c-d">低风险操作自动调用接口闭环执行，高风险变更自动挂起并推送专家复核。</div>
+    <div class="c-m" style="color:#FB923C;">人工介入下降 72% · 全操作留痕</div>
+  </div>
+
+  <div class="card-4">
+    <div class="c-k" style="color:#34D399;">04 · EVOLVE 持续进化</div>
+    <div class="c-t">评测飞轮与知识自动沉淀</div>
+    <div class="c-d">将专家采纳与驳回记录沉淀为黄金评测集与路由规则，越用越准。</div>
+    <div class="c-m" style="color:#34D399;">周级迭代 · 采纳率持续提升</div>
+  </div>
+
+  <div class="foot-l">meiyao-ppt 方案二样张 · SVG 矢量骨架零锯齿 + 上层全部文字 100% 原生可编辑</div>
+  <div class="foot-r">ARCH 03 / 03</div>
+</div>
+</body>
+</html>

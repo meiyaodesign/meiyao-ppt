@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "family": "meiyao-line",
+  "style": "neutral-line",
+  "color": "#6B7280",
+  "note": "内置语义图标仅用于补充合理空白；一套 deck 只用一个家族，不替代真实证据，也不虚构业务含义。",
+  "icons": [
+    {"id": "target", "semantics": ["目标", "结果", "指标"], "file": "icons/target.svg"},
+    {"id": "chart", "semantics": ["数据", "趋势", "统计", "报表"], "file": "icons/chart.svg"},
+    {"id": "shield", "semantics": ["安全", "可信", "保障", "风险"], "file": "icons/shield.svg"},
+    {"id": "flow", "semantics": ["流程", "协作", "流转", "依赖"], "file": "icons/flow.svg"},
+    {"id": "users", "semantics": ["团队", "人员", "组织", "角色"], "file": "icons/users.svg"},
+    {"id": "document", "semantics": ["文档", "报告", "资料", "方案"], "file": "icons/document.svg"},
+    {"id": "cloud", "semantics": ["云", "平台", "服务", "部署"], "file": "icons/cloud.svg"},
+    {"id": "spark", "semantics": ["AI", "智能", "算法", "创新"], "file": "icons/spark.svg"},
+    {"id": "check", "semantics": ["检查", "完成", "验证", "合规"], "file": "icons/check.svg"},
+    {"id": "alert", "semantics": ["警告", "异常", "风险", "待处理"], "file": "icons/alert.svg"},
+    {"id": "settings", "semantics": ["设置", "配置", "管理", "治理"], "file": "icons/settings.svg"},
+    {"id": "search", "semantics": ["搜索", "发现", "洞察", "分析"], "file": "icons/search.svg"}
+  ]
+}

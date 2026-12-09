@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="notes" content="复杂页：长标题 + 6 张卡 + 3 个指标，用来验证密度、溢出和可读性。代表页必须包含这一页。">
+<link rel="stylesheet" href="style.css">
+<style>
+  .title{position:absolute;left:96px;top:148px;font-size:50px;line-height:1.24;width:1180px}
+  .lead{position:absolute;left:100px;top:292px;font-size:16px;line-height:1.8;width:920px;color:var(--body)}
+  .card{width:352px;height:148px;padding:22px 24px 0}
+  .card .cname{font-size:22px}
+  .card .cdesc{font-size:14px;line-height:1.6;margin-top:8px}
+  .statline{position:absolute;left:96px;top:778px;display:flex;gap:64px}
+  .stat{display:flex;align-items:baseline;gap:2px}
+  .wm{left:70px;top:120px;font-size:150px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div>
+  <div class="glow a"></div><div class="glow b"></div>
+
+  <div class="topbar"></div>
+  <div class="brand"><span class="mark">G</span><b>公司名</b><span>业务线 / 场景</span></div>
+  <div class="meta">SYSTEM&nbsp;&nbsp;/&nbsp;&nbsp;DENSITY TEST</div>
+  <div class="pg">06<i>/ 10</i></div>
+
+  <div class="wm" style="font-size:150px">SYSTEM</div>
+
+  <div class="kick" style="position:absolute;left:100px;top:112px">SYSTEM&nbsp;&nbsp;/&nbsp;&nbsp;最复杂页</div>
+  <div class="h1 title">一页装满六个能力，<br>也不能压字。</div>
+  <div class="lead">这一页故意放 6 张卡 + 3 个指标 + 长标题，用来验证最复杂页的密度、溢出和可读性。<br>代表页不通过，就不要批量出全套。</div>
+
+  <div class="card" style="left:96px;top:392px"><div class="idx">01</div>
+    <div class="cname">统一接入</div>
+    <div class="cdesc">多协议设备接入，在线率与链路状态一屏可见。</div>
+  </div>
+  <div class="card" style="left:472px;top:392px"><div class="idx">02</div>
+    <div class="cname">实时感知</div>
+    <div class="cdesc">秒级采集与告警，异常事件自动聚类。</div>
+  </div>
+  <div class="card" style="left:848px;top:392px"><div class="idx">03</div>
+    <div class="cname">智能诊断</div>
+    <div class="cdesc">基于规则与模型定位根因，减少人工排查。</div>
+  </div>
+  <div class="card" style="left:96px;top:564px"><div class="idx">04</div>
+    <div class="cname">协同处置</div>
+    <div class="cdesc">工单、资源、进度在同一条链路上闭环。</div>
+  </div>
+  <div class="card" style="left:472px;top:564px"><div class="idx">05</div>
+    <div class="cname">数据资产</div>
+    <div class="cdesc">统一口径与血缘，指标可追溯、可复用。</div>
+  </div>
+  <div class="card" style="left:848px;top:564px"><div class="idx">06</div>
+    <div class="cname">开放集成</div>
+    <div class="cdesc">标准 API 与消息总线，接入既有业务系统。</div>
+  </div>
+
+  <div class="statline">
+    <div class="stat"><span class="statnum" style="font-size:44px">1,240</span><span class="unit">在线设备</span></div>
+    <div class="stat"><span class="statnum" style="font-size:44px">98.6</span><span class="unit">% 可用率</span></div>
+    <div class="stat"><span class="statnum" style="font-size:44px">48</span><span class="unit">h 预警提前量</span></div>
+  </div>
+
+  <div class="foot"><span>FOOTER LABEL</span><span>系统 / SYSTEM</span><span>2026 / VISUAL PROPOSAL</span></div>
+</div>
+</body>
+</html>

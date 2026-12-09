@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="notes" content="Claude 编辑风样例页 1：暖纸米白底 + 炭墨字 + 单一赤陶橙点缀，去除了所有套娃边框卡片，左侧用超大字号 -68% 建立视觉主角，右侧放原生可编辑竖柱图并单点高亮最优方案。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #FAF7F2; font-family: 'MiSans', '阿里巴巴普惠体 3.0', sans-serif; color: #1C1917; }
+  .stage { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #FAF7F2; }
+
+  .kicker { position: absolute; left: 88px; top: 54px; color: #C2410C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3px; }
+  .title { position: absolute; left: 88px; top: 86px; width: 1424px; color: #1C1917; font-size: 38px; font-weight: 700; line-height: 1.25; }
+  .top-rule { position: absolute; left: 88px; top: 156px; width: 1424px; height: 1px; background: #DDD6CA; }
+
+  .hero-num { position: absolute; left: 88px; top: 208px; color: #C2410C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 96px; font-weight: 700; line-height: 1; }
+  .hero-cap { position: absolute; left: 88px; top: 318px; width: 456px; color: #1C1917; font-size: 21px; font-weight: 700; line-height: 1.45; }
+  .hero-sub { position: absolute; left: 88px; top: 386px; width: 456px; color: #57534E; font-size: 15.5px; line-height: 1.65; }
+
+  .rule-1 { position: absolute; left: 88px; top: 492px; width: 456px; height: 2px; background: #1C1917; }
+  .insight-1 { position: absolute; left: 88px; top: 510px; width: 456px; }
+  .rule-2 { position: absolute; left: 88px; top: 644px; width: 456px; height: 1px; background: #D6CFC4; }
+  .insight-2 { position: absolute; left: 88px; top: 662px; width: 456px; }
+
+  .in-k { color: #C2410C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .in-t { color: #1C1917; font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+  .in-d { color: #57534E; font-size: 14.5px; line-height: 1.55; }
+
+  .chart-head { position: absolute; left: 616px; top: 214px; color: #1C1917; font-size: 20px; font-weight: 700; }
+  .chart-sub { position: absolute; left: 616px; top: 248px; color: #78716C; font-size: 14px; }
+  .chart-area { position: absolute; left: 616px; top: 292px; width: 896px; height: 478px; background: #FAF7F2; }
+
+  .foot-rule { position: absolute; left: 88px; bottom: 64px; width: 1424px; height: 1px; background: #DDD6CA; }
+  .foot-l { position: absolute; left: 88px; bottom: 28px; color: #78716C; font-size: 13px; }
+  .foot-r { position: absolute; right: 88px; bottom: 28px; color: #78716C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="kicker">EDITORIAL MINIMAL · SAMPLE 01</div>
+  <div class="title">全 AI 零实拍方案将制作周期压缩 68%，单人 5 天即可交付</div>
+  <div class="top-rule"></div>
+
+  <div class="hero-num">-68%</div>
+  <div class="hero-cap">相比传统内部实拍，总周期由 16 天缩至 5 天</div>
+  <div class="hero-sub">省去场地协调、全员约拍与反复补拍的隐性沟通成本，将精力集中在创意脚本与成片节奏打磨。</div>
+
+  <div class="rule-1"></div>
+  <div class="insight-1">
+    <div class="in-k">01 · 零拍摄调度损耗</div>
+    <div class="in-t">取消工位实拍与现场抢拍</div>
+    <div class="in-d">所有工位空镜与审讯室角色由 AI 先图后视频产出，业务同事仅需微信发 5 秒纯语音。</div>
+  </div>
+
+  <div class="rule-2"></div>
+  <div class="insight-2">
+    <div class="in-k">02 · 交付确定性更高</div>
+    <div class="in-t">提前完片，年会直接上大屏</div>
+    <div class="in-d">结尾大合照直接由部门群老照片 AI 动态化，不依赖年会现场临时剪辑。</div>
+  </div>
+
+  <div class="chart-head">四种年会视频制作方案周期对比（单位：工作日）</div>
+  <div class="chart-sub">原生可编辑竖柱图 · 亮橙色标出本次选用的全 AI 零实拍最优方案</div>
+  <div class="chart-area" data-native="chart"></div>
+
+  <div class="foot-rule"></div>
+  <div class="foot-l">Claude 编辑风样张 · 暖纸白底 × 无框排布 × 单点强调色</div>
+  <div class="foot-r">01 / 02</div>
+</div>
+
+<script id="__native" type="application/json">
+{
+  "objects": [
+    {
+      "kind": "chart",
+      "type": "column",
+      "rect": [616, 292, 896, 478],
+      "categories": ["传统外包摄制", "内部全员实拍", "半 AI 辅助剪辑", "全 AI 零实拍方案"],
+      "series": [{"name": "周期(天)", "values": [22, 16, 10, 5]}],
+      "unit": "天",
+      "colors": ["B8B2A6"],
+      "point_colors": ["B8B2A6", "B8B2A6", "78716C", "C2410C"],
+      "bg": "FAF7F2",
+      "ink": "1C1917",
+      "muted": "78716C",
+      "line": "E5DFD6",
+      "axis_max": 25
+    }
+  ]
+}
+</script>
+</body>
+</html>

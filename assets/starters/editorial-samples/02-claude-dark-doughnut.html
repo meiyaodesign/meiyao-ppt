@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="notes" content="Claude 编辑风样例页 2：暖炭黑深色底 + 象牙白字 + 标志性暖陶土橙点缀，左侧原生环形图配合编辑风图例展示制作占比，右侧三条极简细线指标，底部三栏无框顶线洞察。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #141413; font-family: 'MiSans', '阿里巴巴普惠体 3.0', sans-serif; color: #F5F2EB; }
+  .stage { position: relative; width: 1600px; height: 900px; overflow: hidden; background: #141413; }
+
+  .kicker { position: absolute; left: 88px; top: 54px; color: #D97757; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3px; }
+  .title { position: absolute; left: 88px; top: 86px; width: 1424px; color: #F5F2EB; font-size: 38px; font-weight: 700; line-height: 1.25; }
+  .top-rule { position: absolute; left: 88px; top: 156px; width: 1424px; height: 1px; background: #2E2C29; }
+
+  .chart-head { position: absolute; left: 88px; top: 196px; color: #F5F2EB; font-size: 19px; font-weight: 700; }
+  .chart-sub { position: absolute; left: 88px; top: 228px; color: #A8A29E; font-size: 14px; }
+  .chart-area { position: absolute; left: 82px; top: 274px; width: 316px; height: 300px; background: #141413; }
+
+  .donut-center-num { position: absolute; left: 176px; top: 388px; width: 128px; text-align: center; color: #F5F2EB; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 42px; font-weight: 700; line-height: 1; }
+  .donut-center-cap { position: absolute; left: 176px; top: 438px; width: 128px; text-align: center; color: #A8A29E; font-size: 13px; }
+
+  .leg-1-dot { position: absolute; left: 432px; top: 318px; width: 12px; height: 12px; background: #D97757; }
+  .leg-1-pct { position: absolute; left: 456px; top: 308px; color: #D97757; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 26px; font-weight: 700; }
+  .leg-1-t { position: absolute; left: 534px; top: 312px; color: #F5F2EB; font-size: 16px; font-weight: 700; }
+  .leg-1-d { position: absolute; left: 456px; top: 344px; width: 290px; color: #A8A29E; font-size: 13.5px; }
+
+  .leg-2-dot { position: absolute; left: 432px; top: 406px; width: 12px; height: 12px; background: #57534E; }
+  .leg-2-pct { position: absolute; left: 456px; top: 396px; color: #F5F2EB; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 26px; font-weight: 700; }
+  .leg-2-t { position: absolute; left: 534px; top: 400px; color: #F5F2EB; font-size: 16px; font-weight: 700; }
+  .leg-2-d { position: absolute; left: 456px; top: 432px; width: 290px; color: #A8A29E; font-size: 13.5px; }
+
+  .leg-3-dot { position: absolute; left: 432px; top: 494px; width: 12px; height: 12px; background: #E7E5E4; }
+  .leg-3-pct { position: absolute; left: 456px; top: 484px; color: #E7E5E4; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 26px; font-weight: 700; }
+  .leg-3-t { position: absolute; left: 534px; top: 488px; color: #F5F2EB; font-size: 16px; font-weight: 700; }
+  .leg-3-d { position: absolute; left: 456px; top: 520px; width: 290px; color: #A8A29E; font-size: 13.5px; }
+
+  .v-sep { position: absolute; left: 774px; top: 204px; width: 1px; height: 356px; background: #2E2C29; }
+
+  .kpi-1-val { position: absolute; left: 822px; top: 208px; color: #D97757; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 48px; font-weight: 700; }
+  .kpi-1-t { position: absolute; left: 1020px; top: 210px; width: 492px; color: #F5F2EB; font-size: 18px; font-weight: 700; }
+  .kpi-1-d { position: absolute; left: 1020px; top: 242px; width: 492px; color: #A8A29E; font-size: 14px; line-height: 1.5; }
+  .kpi-sep-1 { position: absolute; left: 822px; top: 312px; width: 690px; height: 1px; background: #2E2C29; }
+
+  .kpi-2-val { position: absolute; left: 822px; top: 344px; color: #F5F2EB; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 48px; font-weight: 700; }
+  .kpi-2-t { position: absolute; left: 1020px; top: 346px; width: 492px; color: #F5F2EB; font-size: 18px; font-weight: 700; }
+  .kpi-2-d { position: absolute; left: 1020px; top: 378px; width: 492px; color: #A8A29E; font-size: 14px; line-height: 1.5; }
+  .kpi-sep-2 { position: absolute; left: 822px; top: 448px; width: 690px; height: 1px; background: #2E2C29; }
+
+  .kpi-3-val { position: absolute; left: 822px; top: 480px; color: #F5F2EB; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 48px; font-weight: 700; }
+  .kpi-3-t { position: absolute; left: 1020px; top: 482px; width: 492px; color: #F5F2EB; font-size: 18px; font-weight: 700; }
+  .kpi-3-d { position: absolute; left: 1020px; top: 514px; width: 492px; color: #A8A29E; font-size: 14px; line-height: 1.5; }
+
+  .r-c1 { position: absolute; left: 88px; top: 618px; width: 445px; height: 2px; background: #D97757; }
+  .r-c2 { position: absolute; left: 577px; top: 618px; width: 445px; height: 1px; background: #44403C; }
+  .r-c3 { position: absolute; left: 1066px; top: 618px; width: 446px; height: 1px; background: #44403C; }
+
+  .col-1 { position: absolute; left: 88px; top: 636px; width: 445px; }
+  .col-2 { position: absolute; left: 577px; top: 636px; width: 445px; }
+  .col-3 { position: absolute; left: 1066px; top: 636px; width: 446px; }
+  .c-k { color: #D97757; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+  .c-t { color: #F5F2EB; font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+  .c-d { color: #A8A29E; font-size: 14.5px; line-height: 1.55; }
+
+  .foot-rule { position: absolute; left: 88px; bottom: 64px; width: 1424px; height: 1px; background: #2E2C29; }
+  .foot-l { position: absolute; left: 88px; bottom: 28px; color: #78716C; font-size: 13px; }
+  .foot-r { position: absolute; right: 88px; bottom: 28px; color: #78716C; font-family: 'D-DIN-PRO', 'MiSans', sans-serif; font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="kicker">EDITORIAL DARK · SAMPLE 02</div>
+  <div class="title">95% 画面由 AI 与后期生成，业务团队仅承担 5% 轻量素材</div>
+  <div class="top-rule"></div>
+
+  <div class="chart-head">全片制作工作量构成（原生可编辑环形图）</div>
+  <div class="chart-sub">画面生成与剪辑包装承担绝对主力，零新增实拍压力</div>
+  <div class="chart-area" data-native="chart"></div>
+  <div class="donut-center-num">95%</div>
+  <div class="donut-center-cap">AI 与后期完成</div>
+
+  <div class="leg-1-dot"></div>
+  <div class="leg-1-pct">62%</div>
+  <div class="leg-1-t">AI 镜头生成</div>
+  <div class="leg-1-d">12 组镜头先图后视频与老照片动态复活</div>
+
+  <div class="leg-2-dot"></div>
+  <div class="leg-2-pct">33%</div>
+  <div class="leg-2-t">剪映后期包装</div>
+  <div class="leg-2-d">五幕节奏剪辑、拟音、数据弹字与字幕</div>
+
+  <div class="leg-3-dot"></div>
+  <div class="leg-3-pct">5%</div>
+  <div class="leg-3-t">业务轻量素材</div>
+  <div class="leg-3-d">仅提供群相册老照片与 4 条 5 秒微信语音</div>
+
+  <div class="v-sep"></div>
+
+  <div class="kpi-1-val">285 秒</div>
+  <div class="kpi-1-t">五幕递进成片总时长</div>
+  <div class="kpi-1-d">30s 序章 → 60s 成果 → 90s 听证会峰值 → 70s 生态密电 → 35s 暖心反转</div>
+  <div class="kpi-sep-1"></div>
+
+  <div class="kpi-2-val">12 组</div>
+  <div class="kpi-2-t">分层防翻车 AI 标准镜头</div>
+  <div class="kpi-2-d">先图后视频 7 组 + 文生视频 3 组 + 干净底图 2 组 + 老照片复活 2 组</div>
+  <div class="kpi-sep-2"></div>
+
+  <div class="kpi-3-val">0 次</div>
+  <div class="kpi-3-t">现场约拍与出镜打扰</div>
+  <div class="kpi-3-d">全程不占会议室、不排演员档期、不耽误业务同事年底冲刺</div>
+
+  <div class="r-c1"></div>
+  <div class="r-c2"></div>
+  <div class="r-c3"></div>
+
+  <div class="col-1">
+    <div class="c-k">01 · 无边框视觉层次</div>
+    <div class="c-t">用细线与留白替代圆角卡片</div>
+    <div class="c-d">整页零“白底灰框套娃”，靠 1px 分隔线、字号落差和呼吸留白建立杂志级秩序感。</div>
+  </div>
+  <div class="col-2">
+    <div class="c-k">02 · 暖炭黑低饱和克制</div>
+    <div class="c-t">告别刺眼霓虹蓝与高饱和红</div>
+    <div class="c-d">深暖炭黑（#141413）配象牙白与暖陶土橙，大屏投屏长时间观看柔和不刺眼。</div>
+  </div>
+  <div class="col-3">
+    <div class="c-k">03 · 100% 原生可编辑</div>
+    <div class="c-t">高级审美与工程底盘兼得</div>
+    <div class="c-d">左侧环形图与全部指标、细线均由 meiyao-ppt 管线原生生成，可在 PPT 里直接改数。</div>
+  </div>
+
+  <div class="foot-rule"></div>
+  <div class="foot-l">Claude 编辑风样张 · 暖炭黑底 × 暖陶土橙 × 极简无框分栏</div>
+  <div class="foot-r">02 / 02</div>
+</div>
+
+<script id="__native" type="application/json">
+{
+  "objects": [
+    {
+      "kind": "chart",
+      "type": "doughnut",
+      "rect": [82, 274, 316, 300],
+      "categories": ["AI 镜头生成", "剪映后期包装", "业务轻量素材"],
+      "series": [{"name": "占比", "values": [62, 33, 5]}],
+      "colors": ["D97757", "57534E", "E7E5E4"],
+      "bg": "141413",
+      "ink": "F5F2EB"
+    }
+  ]
+}
+</script>
+</body>
+</html>

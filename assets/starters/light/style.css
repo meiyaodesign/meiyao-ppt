@@ -1,0 +1,111 @@
+/* meiyao-ppt starter — LIGHT tone (亮蓝玻璃) 1600x900.
+   Copy this folder per deck, then edit tokens and page markup.
+   Readability floor: body >= 15px, muted never lighter than #5A718F,
+   card opacity >= .85 — a 900px-tall slide is 10pt+ at projector size. */
+
+@font-face{font-family:'APHT Black';src:url('../../fonts/AlibabaPuHuiTi-3-115-Black.otf')}
+@font-face{font-family:'APHT Heavy';src:url('../../fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
+@font-face{font-family:'APHT Reg';src:url('../../fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
+@font-face{font-family:'Mont Black';src:url('../../fonts/Montserrat-Black.otf')}
+@font-face{font-family:'DDIN';src:url('../../fonts/D-DIN-PRO-900-Heavy.otf')}
+@font-face{font-family:'DDIN Mid';src:url('../../fonts/D-DIN-PRO-500-Medium.otf')}
+
+:root{
+  --ink:#0B2A5B;          /* headline */
+  --body:#3D5273;         /* body copy */
+  --muted:#5A718F;        /* captions, labels (do not lighten) */
+  --accent:#1E62FF;       /* electric blue */
+  --accent-2:#4FA6FF;
+  --warn:#FF8A3D;
+  --bg0:#FFFFFF; --bg1:#E7F1FE; --bg2:#CFE4FB;
+  --grid:rgba(30,98,255,.075);
+  --card:rgba(255,255,255,.88);
+  --line:rgba(11,42,91,.10);
+  --wm:rgba(30,98,255,.065);
+  --rule:linear-gradient(90deg,var(--accent),rgba(30,98,255,0));
+  --shadow:0 18px 46px rgba(22,58,120,.10);
+}
+.theme-dark{
+  --ink:#EAF3FF; --body:#B9CBE6; --muted:#7E93B4;
+  --accent:#3FE0FF; --accent-2:#6AA8FF;
+  --bg0:#05090F; --bg1:#0A1524; --bg2:#0E2038;
+  --grid:rgba(63,224,255,.055);
+  --card:rgba(14,32,56,.62);
+  --line:rgba(120,170,255,.16);
+  --wm:rgba(90,150,255,.07);
+  --shadow:0 20px 60px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff}
+.stage{
+  position:relative;width:1600px;height:900px;overflow:hidden;
+  background:radial-gradient(120% 100% at 78% 10%,var(--bg0) 0%,var(--bg1) 46%,var(--bg2) 100%);
+  font-family:'APHT Reg','阿里巴巴普惠体 3.0',system-ui,sans-serif;color:var(--body);
+}
+.grid{position:absolute;inset:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:66.6px 66.6px;mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%)}
+.glow{position:absolute;pointer-events:none;border-radius:50%;filter:blur(70px)}
+.glow.a{width:760px;height:760px;right:-160px;top:-260px;background:rgba(30,98,255,.16)}
+.glow.b{width:520px;height:520px;left:-180px;bottom:-220px;background:rgba(79,166,255,.14)}
+.theme-dark .glow.a{background:rgba(63,224,255,.14)}
+.theme-dark .glow.b{background:rgba(106,168,255,.12)}
+
+/* chrome */
+.topbar{position:absolute;left:0;top:0;width:100%;height:64px;z-index:4;
+  background:linear-gradient(to bottom,rgba(255,255,255,.82),rgba(255,255,255,0))}
+.theme-dark .topbar{background:linear-gradient(to bottom,rgba(5,9,15,.82),rgba(5,9,15,0))}
+.topbar:before{content:'';position:absolute;left:0;top:0;width:100%;height:3px;background:var(--rule)}
+.brand{position:absolute;left:72px;top:18px;display:flex;align-items:center;gap:12px;z-index:7}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'DDIN';font-size:14px;letter-spacing:0}
+.brand b{font-family:'APHT Heavy';font-size:20px;color:var(--ink);letter-spacing:.02em}
+.brand span{font-size:12px;color:var(--muted);letter-spacing:.14em;padding-left:12px;border-left:1px solid var(--line)}
+.meta{position:absolute;right:214px;top:22px;z-index:7;font-family:'DDIN';font-size:10px;
+  letter-spacing:.30em;color:var(--muted)}
+.pg{position:absolute;right:72px;top:16px;z-index:7;font-family:'DDIN';font-size:24px;color:var(--ink)}
+.pg i{font-style:normal;font-size:11px;color:var(--muted);margin-left:4px}
+.foot{position:absolute;left:72px;bottom:26px;right:72px;display:flex;justify-content:space-between;
+  font-family:'DDIN';font-size:9px;letter-spacing:.30em;color:var(--muted);z-index:6}
+
+/* type */
+.kick{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted);font-family:'DDIN'}
+.kick:before{content:'';width:6px;height:6px;background:var(--accent);border-radius:1px}
+.h1{font-family:'APHT Black';color:var(--ink);letter-spacing:.02em;line-height:1.16;margin:0}
+.grad{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:21px;line-height:1.85;color:var(--body)}
+.sub{font-family:'DDIN';font-size:10px;letter-spacing:.22em;color:var(--muted)}
+
+/* watermark: one giant word behind the headline */
+.wm{position:absolute;font-family:'Mont Black';line-height:1;color:var(--wm);
+  letter-spacing:.01em;pointer-events:none}
+
+/* components */
+.hair{position:absolute;height:1px;background:var(--line)}
+.card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.card .idx{position:absolute;right:22px;top:16px;font-family:'DDIN';font-size:34px;color:rgba(30,98,255,.12)}
+.cname{font-family:'APHT Heavy';font-size:27px;color:var(--ink);letter-spacing:.02em}
+.cdesc{font-size:15px;line-height:1.68;color:var(--body)}
+.statnum{font-family:'DDIN';color:var(--accent);letter-spacing:.01em}
+.unit{font-size:12px;color:var(--muted);margin-left:4px}
+.chip{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:12px;
+  background:rgba(255,255,255,.78);border:1px solid var(--line);box-shadow:var(--shadow)}
+.chip b{font-family:'DDIN';font-size:16px;color:var(--ink)}
+.chip span{font-size:12.5px;color:var(--body);letter-spacing:.06em}
+.tag{display:inline-block;padding:5px 10px;border-radius:6px;background:rgba(30,98,255,.08);
+  color:var(--accent);font-family:'DDIN';font-size:11px;letter-spacing:.16em}
+
+/* art slot: put a transparent 3D/png render here */
+.art{position:absolute}
+.art img{display:block;width:100%;height:auto}
+
+/* edge masking for photographic art on light gradients */
+.edge{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 7%,#000 93%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to right,rgba(0,0,0,0) 0,#000 7%,#000 93%,rgba(0,0,0,0) 100%)}
+
+.brand .mark{color:#fff}

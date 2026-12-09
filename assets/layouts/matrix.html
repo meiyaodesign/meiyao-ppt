@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="notes" content="矩阵页：2×2 象限，适合优先级、能力评估、组合分析。">
+<link rel="stylesheet" href="style.css">
+<style>
+  .title{position:absolute;left:96px;top:136px;font-size:48px;line-height:1.24;width:1200px}
+  .lead{position:absolute;left:100px;top:270px;font-size:16px;line-height:1.8;width:920px;color:var(--body)}
+  .mx{position:absolute;width:660px;height:196px;padding:24px 28px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .mx .mt{font-family:'APHT Heavy';font-size:22px;color:var(--ink)}
+  .mx .md{font-size:14px;line-height:1.65;color:var(--body);margin-top:8px}
+  .axis-y{position:absolute;left:100px;top:336px;width:10px;text-align:center;font-family:'DDIN';font-size:11px;letter-spacing:.2em;color:var(--muted);writing-mode:vertical-rl}
+  .axis-x{position:absolute;left:120px;top:770px;width:1320px;display:flex;justify-content:space-between;font-family:'DDIN';font-size:11px;letter-spacing:.2em;color:var(--muted)}
+  .wm{left:70px;top:110px;font-size:150px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div><div class="glow a"></div><div class="glow b"></div>
+  <div class="topbar"></div>
+  <div class="brand"><span class="mark">G</span><b>公司名</b><span>业务线 / 场景</span></div>
+  <div class="meta">MATRIX&nbsp;&nbsp;/&nbsp;&nbsp;PRIORITY</div>
+  <div class="pg">09<i>/ 12</i></div>
+  <div class="wm" style="font-size:150px">MATRIX</div>
+
+  <div class="kick" style="position:absolute;left:100px;top:104px">MATRIX&nbsp;&nbsp;/&nbsp;&nbsp;优先级</div>
+  <div class="h1 title">四个象限，<br>把优先级排出来。</div>
+  <div class="lead">横轴看价值，纵轴看落地难度；每个象限只放结论和两条依据。<br>不要把所有想法都塞进来。</div>
+
+  <div class="axis-y">落地难度 高 → 低</div>
+  <div class="mx" style="left:120px;top:336px">
+    <div class="mt">先做 · 高价值 / 低难度</div>
+    <div class="md">统一接入、实时告警；两周内可上线，直接减少人工巡检。</div>
+  </div>
+  <div class="mx" style="left:800px;top:336px">
+    <div class="mt">重点投 · 高价值 / 高难度</div>
+    <div class="md">智能诊断、预测性维护；需要数据积累和模型验证。</div>
+  </div>
+  <div class="mx" style="left:120px;top:552px">
+    <div class="mt">顺手做 · 低价值 / 低难度</div>
+    <div class="md">报表导出、通知样式；不影响主线，排进迭代即可。</div>
+  </div>
+  <div class="mx" style="left:800px;top:552px">
+    <div class="mt">先不做 · 低价值 / 高难度</div>
+    <div class="md">全量三维重建、跨行业平台；等主场景跑通再评估。</div>
+  </div>
+  <div class="axis-x"><span>价值 低</span><span>价值 高</span></div>
+
+  <div class="foot"><span>FOOTER LABEL</span><span>矩阵 / MATRIX</span><span>2026 / VISUAL PROPOSAL</span></div>
+</div>
+</body>
+</html>

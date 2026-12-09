@@ -1,0 +1,13 @@
+/* L2 纸感极简 — append after starters/light/style.css */
+:root{
+  --ink:#1B1A17; --body:#3F3B34; --muted:#6E6459;
+  --accent:#0E5A50; --accent-2:#2E7D6E;
+  --bg0:#FAF7F1; --bg1:#F3EEE5; --bg2:#EAE2D5;
+  --card:rgba(255,255,255,.62); --line:rgba(27,26,23,.12);
+  --wm:rgba(27,26,23,.05); --grid:rgba(27,26,23,0);
+  --shadow:none; --rule:linear-gradient(90deg,var(--accent),rgba(14,90,80,0));
+}
+.grid,.glow{display:none}
+.card{backdrop-filter:none;border-radius:6px;box-shadow:none}
+.chip{background:rgba(255,255,255,.55);border-radius:4px;box-shadow:none}
+.mark{border-radius:4px}

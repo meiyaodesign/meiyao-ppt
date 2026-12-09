@@ -1,0 +1,7 @@
+/* D1 电影青蓝 — baseline tokens already live in starters/dark/style.css. */
+:root{
+  --ink:#F2F8FF; --body:#B9CBE6; --muted:#7E93B4;
+  --accent:#3FE0FF; --accent-2:#6AA8FF;
+  --bg0:#0E2140; --bg1:#081426; --bg2:#05090F;
+  --card:rgba(16,34,60,.62); --line:rgba(120,170,255,.16);
+}
