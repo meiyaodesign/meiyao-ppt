@@ -76,7 +76,7 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 
 按 [素材分类与检索](references/ppt-reference-library.md) 找表达问题相近的具体参考页并打开原图。内页优先找对应页型；需要页序、章节衔接和节奏才看全套长图。索引、sidecar 和封面不能代替实际视觉观察。素材入库、高清替换与逐页分析读 [参考分析](references/reference-analysis.md)，方法迁移读 [设计方法](references/design-methods.md)。
 
-自定义和参考借鉴模式必须先运行 `reference_map.py`（并优先用 **`reference_sheets.py list`** 查看 18 个分类的 **4×3 编号选型墙** `_sheets/<分类>_01.jpg`）：1 次读图即可直观浏览 12 张候选，按编号挑出最契合当前行业与内容结构的参考图，再用 `reference_sheets.py lookup "封面#07" ...` 定位原图并打开精看；同一页型可复用一张已看过的参考。为每页记录 `used`（来源、**4 项硬骨架蓝图：区域比例 `zones` / 标志性造型 / 主角层级 / 配色迁移**、以及代表页实现位置）或 `gap`（禁止批量复制套话，6 页以上须 ≥30% 使用率），再用 `project_decisions.py reference-review` 写入 `reference-review.json`。写 HTML 时必须严格按已提取的区域比例与造型骨架排 CSS 网格，代表页阶段用 `review_board.py` 与参考原图并排自检；脚本成功或写出空泛文案都不等于实际落图。**模板模式默认不做这一步；确需补充参考时先显式记录 `reference_policy: auto`。** 三版方向、渲染、构建和代表页验证都在所需参考审阅完成之后；`quick` 模式也不例外。
+自定义和参考借鉴模式必须先运行 `reference_map.py`（并优先用 **`reference_sheets.py list`** 查看**双库联动 4×3 编号选型墙**：18 分类 524 张参考图 + 36 套模板 674 页内页 = **1,198 页** `_sheets/<分类>_01.jpg` / `_sheets/模板-<分类>_01.jpg`）：1 次读图即可直观浏览 12 张候选，按编号挑出最契合当前行业与内容结构的参考图，再用 `reference_sheets.py lookup "封面#07" "t01p04"` 定位原图并打开精看；同一页型可复用一张已看过的参考。为每页记录 `used`（来源、**4 项硬骨架蓝图：区域比例 `zones` / 标志性造型 / 主角层级 / 配色迁移**、以及代表页实现位置）或 `gap`（禁止批量复制套话，6 页以上须 ≥30% 使用率），再用 `project_decisions.py reference-review` 写入 `reference-review.json`。写 HTML 时必须严格按已提取的区域比例与造型骨架排 CSS 网格，代表页阶段用 `review_board.py` 与参考原图并排自检；脚本成功或写出空泛文案都不等于实际落图。**模板模式默认不做这一步；确需补充参考时先显式记录 `reference_policy: auto`。** 三版方向、渲染、构建和代表页验证都在所需参考审阅完成之后；`quick` 模式也不例外。
 
 默认借信息分组、版式骨架、主次比例、阅读顺序和图文关系，按实际字量调整。配色、字体、装饰和图片处理按项目统一；用户明确指定的视觉语言按指定范围继承。参考图片、插画、文案与标识只在获授权后直接使用。可以原创，但不虚构参考观察和方法卡。
 
