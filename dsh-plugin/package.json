@@ -1,0 +1,44 @@
+{
+  "name": "@local/dsh-plugin-meiyao-ppt",
+  "version": "2.0.0",
+  "private": true,
+  "description": "没药 PPT 制作：把 meiyao-ppt 的出稿流程做成侧栏面板——先选模板、借鉴参考或自定义方向，再由技能产出可编辑 PPTX。",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "skill/**"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "skill",
+    "pptx",
+    "presentation"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

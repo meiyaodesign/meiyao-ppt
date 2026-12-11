@@ -51,7 +51,13 @@ bash install.sh
    ```bash
    bash install.sh --assets-pack ~/Downloads/meiyao-ppt-assets.tar.gz
    ```
-5. 自动检测并可选同步到本机已安装的 **Codex / Qoder / Claude** 技能目录。
+5. 自动检测并同步到本机已安装的 **DeepSeek Harness (DSH) / Codex / Qoder / Claude** 技能与插件目录。
+
+### DeepSeek Harness（DSH）用户开启左侧「没药 PPT 制作」模板工作台
+`install.sh` 检测到 `~/.dsh` 后，会自动把 DSH 专属侧边栏插件部署到 `~/.dsh/plugins/dsh-plugin-meiyao-ppt`（含 36 套模板逐页预览、5 个可选增强胶囊与一键发起新对话）。首次启用时，只需在 DSH 对话框发送一句：
+> `请用 plugin_manager 的 install_bundle 安装本地插件 ~/.dsh/plugins/dsh-plugin-meiyao-ppt`
+
+挂载完成后按 `⌘R` 刷新 DSH，左侧栏即会出现「没药 PPT 制作」图标。
 
 安装完成后，重启 Antigravity 即可在左侧 **Plugins → 没药 PPT 制作** 或对话右上角 **`+` 菜单** 打开工作台，或直接在对话里说：
 - `用 meiyao-ppt 技能帮我做一份 PPT`

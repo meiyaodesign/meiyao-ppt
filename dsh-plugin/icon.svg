@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Presentation deck with editable elements">
+  <title>Deck studio</title>
+  <defs>
+    <linearGradient id="screen" x1="8" y1="8" x2="56" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b4b8f"/>
+      <stop offset="1" stop-color="#1f2740"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="10" width="56" height="36" rx="4" fill="url(#screen)"/>
+  <rect x="4" y="10" width="56" height="36" rx="4" fill="none" stroke="#8fa2ff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <rect x="10" y="17" width="20" height="3.5" rx="1.75" fill="#eef1ff"/>
+  <rect x="10" y="24" width="13" height="2.5" rx="1.25" fill="#8fa2ff" fill-opacity="0.85"/>
+  <rect x="10" y="31" width="16" height="9" rx="2" fill="#8fa2ff" fill-opacity="0.22" stroke="#8fa2ff" stroke-opacity="0.7" stroke-width="1"/>
+  <rect x="30" y="31" width="11" height="9" rx="2" fill="#8fa2ff" fill-opacity="0.22" stroke="#8fa2ff" stroke-opacity="0.7" stroke-width="1"/>
+  <rect x="44" y="24" width="9" height="16" rx="2" fill="#f2b344" fill-opacity="0.9"/>
+  <path d="M47 20.5v3.2M47 40.3v3.2" stroke="#f2b344" stroke-width="2" stroke-linecap="round"/>
+  <path d="M28 46v6h8" fill="none" stroke="#8fa2ff" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M31 52.5l7.5 3.2-3.1 1.2-1.2 3.1z" fill="#eef1ff" stroke="#1f2740" stroke-width="1"/>
+</svg>

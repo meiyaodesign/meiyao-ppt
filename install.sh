@@ -104,7 +104,7 @@ if [[ -d "$ASSETS_DST/reference-library/封面" && ! -f "$ASSETS_DST/reference-l
   "$PYTHON_BIN" "$PLUGIN_DST/skills/meiyao-ppt/scripts/reference_sheets.py" build || true
 fi
 
-echo "==> [5/5] 自动同步到本机其他已安装 AI 宿主 (Codex / Qoder / Claude / .agents)..."
+echo "==> [5/5] 自动同步到本机其他已安装 AI 宿主 (Codex / Qoder / Claude / .agents / DSH)..."
 for host_dir in "$HOME/.codex/skills" "$HOME/.qoder-cn/skills" "$HOME/.qoder/skills" "$HOME/.claude/skills" "$HOME/.agents/skills"; do
   if [[ -d "$(dirname "$host_dir")" ]]; then
     mkdir -p "$host_dir/meiyao-ppt"
@@ -115,5 +115,22 @@ for host_dir in "$HOME/.codex/skills" "$HOME/.qoder-cn/skills" "$HOME/.qoder/ski
   fi
 done
 
+DSH_MOUNTED=0
+if [[ -d "$HOME/.dsh" && -d "$REPO_DIR/dsh-plugin" ]]; then
+  DSH_PLUGIN_DST="$HOME/.dsh/plugins/dsh-plugin-meiyao-ppt"
+  mkdir -p "$DSH_PLUGIN_DST"
+  rsync -a --exclude='skill' "$REPO_DIR/dsh-plugin/" "$DSH_PLUGIN_DST/"
+  rm -rf "$DSH_PLUGIN_DST/skill"
+  ln -s "$PLUGIN_DST/skills/meiyao-ppt" "$DSH_PLUGIN_DST/skill"
+  DSH_MOUNTED=1
+  echo "  [synced] DeepSeek Harness 侧边栏插件 -> $DSH_PLUGIN_DST"
+fi
+
 echo ""
 echo "✅ 安装完成！请重启 Antigravity，在左侧 Plugins →「没药 PPT 制作」或对话中直接使用。"
+if [[ "$DSH_MOUNTED" -eq 1 ]]; then
+  echo ""
+  echo "🧩 检测到你已安装 DeepSeek Harness (DSH)！"
+  echo "   若左侧栏尚未出现「没药 PPT 制作」模板选择页，请在 DSH 对话框发送以下一句话完成挂载（挂载后按 ⌘R 刷新）："
+  echo "   👉 请用 plugin_manager 的 install_bundle 安装本地插件 ~/.dsh/plugins/dsh-plugin-meiyao-ppt"
+fi

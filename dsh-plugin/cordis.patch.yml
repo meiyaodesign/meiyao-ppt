@@ -1,0 +1,12 @@
+# Patch layer for @local/dsh-plugin-meiyao-ppt, declared by `dsh.bundle.patch`
+# and applied when a profile lists this bundle in `dsh.profile.bundles`.
+#
+# One row is the whole plugin. The Host half registers the meiyao-ppt skill into
+# `ctx.skills` and serves the bundled template catalog on `/api/meiyao-ppt/*`.
+# The row's package declares `dsh.client`, so the modules node half also registers
+# this package's `./client` export under the same name: the same row mounts the
+# sidebar entry and its panel. The row is inserted rather than id-targeted because
+# no existing row can be re-pointed at another package.
+- insert:
+    - id: meiyao-ppt
+      name: '@local/dsh-plugin-meiyao-ppt'
