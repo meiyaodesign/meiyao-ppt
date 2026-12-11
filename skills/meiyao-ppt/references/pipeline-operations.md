@@ -110,7 +110,21 @@ python3 $SKILL/scripts/gate.py decks/<slug> --stage 10-deliver
 
 ## 严格模板执行
 
-套用内置或外部 PPTX 模板都从代表页开始应用与检查。外部模板先记录：
+套用内置或外部 PPTX 模板时，优先使用 **`template_clone_fill.py`** 在原模板 OOXML 上直接深拷贝与原地回填（含换主色调与换背景图“模板换肤”）：
+
+```bash
+# 1. 查看每页文本槽、图片/全屏背景槽与主题色/硬编码主色
+python3 "$SKILL/scripts/template_clone_fill.py" inspect brand.pptx --out decks/<slug>/template/slots.json
+# 2. 原地克隆回填并换肤（fill-spec.json 支持 theme_colors / color_map / background_image / replace_images_by_sha1）
+python3 "$SKILL/scripts/template_clone_fill.py" build brand.pptx \
+  --spec decks/<slug>/template/fill-spec.json \
+  --out decks/<slug>/全套_原生可编辑.pptx --deck decks/<slug> --animate morph
+```
+
+- `fill-spec.json` 顶层支持：`"theme_colors": {"accent1": "#FF6A1A", "accent2": "#C8341C"}`（自动联动改写全部 `theme*.xml` 与匹配的硬编码 `srgbClr`）、`"color_map": {"#1ABE67": "#FF6A1A"}`（补充替换页面/图表内剩余硬编码主色）、`"background_image": "assets/bg-texture.jpg"`（全局替换所有全屏背景图并自动按居中裁切防拉伸，单页可在 `slides[]` 里用 `"background_image"` 覆盖）及 `"replace_images_by_sha1"`。
+- 仅当模板缺少所需页型、需要大幅重构版式，或需从 HTML 生成复杂原生图表时，再走下方的 `pptx_template.py` + HTML 严格模板重建路线（若 HTML 路线已声明换肤主题色，可在 `template-selection.json` 写 `theme_override` 或给 `check_template.py` 传 `--theme-override accent1=#FF6A1A`）。
+
+套用内置或外部 PPTX 模板（HTML 重建路线）都从代表页开始应用与检查。外部模板先记录：
 
 ```bash
 python3 "$SKILL/scripts/template_selector.py" external /absolute/brand.pptx \

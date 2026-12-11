@@ -55,13 +55,15 @@ def main():
         shutil.copy2(SOURCE / 'SKILL.md', target / 'SKILL.md')
         n_ref = sync_dir(SOURCE / 'references', target / 'references')
         n_scr = sync_dir(SOURCE / 'scripts', target / 'scripts')
+        n_bin = sync_dir(SOURCE / 'bin', target / 'bin') if (SOURCE / 'bin').is_dir() else 0
         # Ensure shared assets symlink stays intact
         assets_link = target / 'assets'
         if SHARED_ASSETS.exists() and not assets_link.is_symlink():
             if assets_link.exists():
                 shutil.rmtree(assets_link)
             assets_link.symlink_to(SHARED_ASSETS)
-        print(f'  [synced] {target} (SKILL.md + {n_ref} refs + {n_scr} scripts)')
+        bin_note = f' + {n_bin} bin' if n_bin else ''
+        print(f'  [synced] {target} (SKILL.md + {n_ref} refs + {n_scr} scripts{bin_note})')
 
     if args.test:
         for t in ('test_pipeline.py', 'test_editable_mode.py', 'test_v2_upgrades.py'):

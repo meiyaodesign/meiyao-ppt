@@ -456,6 +456,12 @@ def record_image_samples(deck, status, pages, paths, layout_checked, note):
         resolved.append(str(path.resolve()))
     if status in ('candidate', 'approved') and not resolved:
         raise SystemExit('生成或确认样张时必须提供至少一个图片文件')
+    if status == 'candidate' and len(sample_pages) > 1:
+        prev_samples = load(root / 'image-samples.json') if (root / 'image-samples.json').exists() else {}
+        if prev_samples.get('status') != 'approved':
+            print('⚠️ 首批图片样张包含 %d 页（%s）；代表页确认前应先只生成 1 张最高风险页样张，'
+                  '获批后再同一轮并发批量生成其余页面，避免提前串行耗费时间。'
+                  % (len(sample_pages), ','.join(map(str, sample_pages))))
     if status == 'approved' and not layout_checked:
         raise SystemExit('确认样张前必须验证裁切、主体位置和留白：--layout-checked')
     payload = {

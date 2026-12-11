@@ -121,6 +121,29 @@ def quality_score_issues(root, profile):
     return issues
 
 
+def _valid_ooxml_clone(root, report_name='final-template-adherence.json'):
+    root = Path(root)
+    report_path = root / 'build' / report_name
+    if not report_path.exists():
+        return False
+    try:
+        report = json.loads(report_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return False
+    if report.get('status') != 'passed' or report.get('mode') != 'ooxml-clone':
+        return False
+    try:
+        pptx = Path(report.get('pptx') or '')
+        if not pptx.is_absolute():
+            pptx = (root / pptx).resolve()
+        pptx = pptx.resolve()
+        if not pptx.is_file() or not pptx.is_relative_to(root.resolve()):
+            return False
+        return report.get('pptx_sha256') == file_sha256(pptx)
+    except OSError:
+        return False
+
+
 def template_diff_issues(root, src, reference='', report_name='template-diff.json'):
     selection_path = root / 'template-selection.json'
     if not selection_path.exists():
@@ -130,6 +153,11 @@ def template_diff_issues(root, src, reference='', report_name='template-diff.jso
     except (OSError, ValueError):
         return ['template-selection.json 无法读取；无法复核模板差异']
     if selection.get('mode') != 'template':
+        return []
+    clone_report = ('template-adherence.json'
+                    if report_name == 'template-diff-representative.json'
+                    else 'final-template-adherence.json')
+    if _valid_ooxml_clone(root, clone_report):
         return []
     report_path = root / 'build' / report_name
     if not report_path.exists():
@@ -259,13 +287,16 @@ def main(argv=None):
                     adherence = json.loads(adherence_path.read_text(encoding='utf-8'))
                     if adherence.get('status') != 'passed':
                         missing.append((stage, ('build/template-adherence.json', ['status=passed'])))
-        if stage == '4-style' and strict_template_fixed:
+        if stage == '4-style' and strict_template_fixed and not _valid_ooxml_clone(root, 'template-adherence.json'):
             map_file = root / 'template/page-map.json'
             if map_file.exists() and json.loads(map_file.read_text()).get('status') != 'mapped':
                 missing.append((stage, ('template/page-map.json', ['status=mapped'])))
             for rel in ('template/template-lock.json', 'template/template.css', 'template/page-map.json'):
                 if not (root / rel).exists():
                     missing.append((stage, (rel, [])))
+        if stage == '8-build' and strict_template_fixed and _valid_ooxml_clone(root, 'final-template-adherence.json'):
+            checked.append((stage, 'skipped (ooxml-clone)'))
+            continue
         for item in STAGES[stage]:
             name = item[0]
             parts = item[1] if len(item) > 1 else []

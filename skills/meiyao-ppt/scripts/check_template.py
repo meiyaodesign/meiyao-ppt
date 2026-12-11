@@ -327,8 +327,17 @@ def template_slot_issues(html_files, map_rows, profile, reason, tolerance):
     return issues, hand_authored
 
 
+def _norm_override_colors(raw):
+    out = {}
+    for k, v in (raw or {}).items():
+        val = str(v or '').strip().lstrip('#').upper()
+        if re.fullmatch(r'[0-9A-F]{6}', val):
+            out[str(k).strip()] = '#' + val
+    return out
+
+
 def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
-          tolerance=16.0, bleed_photo_reason=''):
+          tolerance=16.0, bleed_photo_reason='', theme_override_colors=None):
     deck, src, pptx = Path(deck), Path(src), Path(pptx)
     if final and src.resolve() != (deck / 'slides').resolve():
         raise SystemExit('--final 必须针对 %s 的全套源文件' % (deck / 'slides'))
@@ -418,9 +427,14 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
         issues.append('HTML 与 PPTX 页数不一致')
 
     source_theme, output_theme = read_theme(source), read_theme(pptx)
-    theme_ok = source_theme.get('colors') == output_theme.get('colors') \
+    declared_override = selection.get('theme_override') if isinstance(selection.get('theme_override'), dict) else {}
+    override_colors = _norm_override_colors(declared_override.get('colors'))
+    override_colors.update(_norm_override_colors(theme_override_colors))
+    expected_theme_colors = dict(source_theme.get('colors') or {})
+    expected_theme_colors.update(override_colors)
+    theme_ok = expected_theme_colors == output_theme.get('colors') \
         and source_theme.get('fonts') == output_theme.get('fonts')
-    checks.append(('主题色与字体继承', theme_ok))
+    checks.append(('主题色与字体继承' + ('（含已声明换肤）' if override_colors else ''), theme_ok))
     if not theme_ok:
         issues.append('输出 PPTX 的主题色或字体与模板不一致')
 
@@ -485,6 +499,7 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
         'visual_note': visual_note.strip(), 'hand_authored_pages': hand_authored,
         'hand_authored_reason': hand_authored_reason.strip(),
         'bleed_photo_reason': bleed_photo_reason.strip(),
+        'theme_override': override_colors,
         'module_adaptations': [{'page_no': row['page_no'], **row['module_adaptation']}
                                for row in map_rows.values() if row.get('module_adaptation')],
         'issues': issues,
@@ -568,15 +583,24 @@ def main(argv=None):
     ap.add_argument('--visual-note', default='')
     ap.add_argument('--bleed-photo-reason', default='',
                     help='确有设计意图要整幅照片盖住版式装饰时说明原因')
+    ap.add_argument('--theme-override', action='append', default=[],
+                    help='用户要求模板换肤时声明的主题色覆盖，例如 --theme-override accent1=#FF6A1A')
     ap.add_argument('--final', action='store_true')
     ap.add_argument('--out-json', default='')
     ap.add_argument('--out-md', default='')
     args = ap.parse_args(argv)
     if args.geometry_tolerance < 0:
         ap.error('--geometry-tolerance 不能为负数')
+    cli_override = {}
+    for item in args.theme_override or []:
+        if '=' not in item:
+            ap.error('--theme-override 格式应为 slot=#HEX，例如 accent1=#FF6A1A')
+        k, v = item.split('=', 1)
+        cli_override[k.strip()] = v.strip()
     report = check(args.deck, args.src, args.pptx, args.visual_note, final=args.final,
                    hand_authored_reason=args.hand_authored_reason,
-                   tolerance=args.geometry_tolerance, bleed_photo_reason=args.bleed_photo_reason)
+                   tolerance=args.geometry_tolerance, bleed_photo_reason=args.bleed_photo_reason,
+                   theme_override_colors=cli_override)
     default_dir = Path(args.deck) / 'build'
     out_json = args.out_json or str(default_dir / ('final-template-adherence.json' if args.final
                                                    else 'template-adherence.json'))

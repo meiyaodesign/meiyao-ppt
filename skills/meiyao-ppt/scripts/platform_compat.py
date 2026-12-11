@@ -56,11 +56,8 @@ def _mac_candidates():
     ]
 
 
-def chrome_candidates():
+def _real_chrome_candidates():
     out = []
-    env = os.environ.get('MEIYAO_CHROME') or os.environ.get('CHROME_PATH')
-    if env:
-        out.append(env)
     if is_windows():
         out.extend(_windows_candidates())
     elif is_mac():
@@ -70,6 +67,33 @@ def chrome_candidates():
         found = shutil.which(name)
         if found:
             out.append(found)
+    return out
+
+
+def _host_launcher():
+    """Return bundled POSIX chrome-headless shim when a real browser is present."""
+    if is_windows():
+        return ''
+    shim = HERE.parent / 'bin' / 'chrome-headless'
+    if not (shim.is_file() and os.access(str(shim), os.X_OK)):
+        return ''
+    if os.environ.get('MEIYAO_CHROME_REAL'):
+        return str(shim)
+    for cand in _real_chrome_candidates():
+        if Path(cand).expanduser().is_file():
+            return str(shim)
+    return ''
+
+
+def chrome_candidates():
+    out = []
+    env = os.environ.get('MEIYAO_CHROME') or os.environ.get('CHROME_PATH')
+    if env:
+        out.append(env)
+    shim = _host_launcher()
+    if shim:
+        out.append(shim)
+    out.extend(_real_chrome_candidates())
     return out
 
 

@@ -324,10 +324,78 @@ html,body,.stage { width:1600px; height:900px; position:relative; background:#FA
         print('PASS  video_bg, model_3d (.glb + poster fallback), data-jump & --animate morph')
 
 
+def test_template_reskin_and_chrome_shim():
+    import json
+    import zipfile
+    from PIL import Image
+    sys.path.insert(0, str(SCRIPTS))
+    import platform_compat
+    import gate
+
+    # 1. Bundled sandbox Chrome shim is auto-selected on macOS/Linux
+    if not platform_compat.is_windows():
+        ch = platform_compat.find_chrome(required=False)
+        assert ch.endswith('/bin/chrome-headless'), f'Expected bundled chrome-headless shim, got {ch}'
+        print('PASS  platform_compat auto-selects bundled bin/chrome-headless shim')
+
+    # 2. Template reskin (theme_colors + color_map + background_image + --animate morph + gate compatibility)
+    tpl = Path.home() / '.meiyao-ppt-assets/templates/decks/植物自然元素通用演示模板.pptx'
+    if not tpl.is_file():
+        print('SKIP  template_reskin (builtin t11 deck not found)')
+        return
+    with tempfile.TemporaryDirectory(prefix='meiyao-reskin-test-') as tmp:
+        tmp = Path(tmp)
+        deck = tmp / 'deck'
+        deck.mkdir()
+        (deck / 'template-selection.json').write_text(json.dumps({
+            'mode': 'template', 'template': {'id': 't11', 'name': '植境 · 自然演示'},
+        }, ensure_ascii=False), encoding='utf-8')
+        ins_path = tmp / 'slots.json'
+        res = subprocess.run(
+            [sys.executable, str(SCRIPTS / 'template_clone_fill.py'), 'inspect', str(tpl), '--out', str(ins_path)],
+            capture_output=True, text=True,
+        )
+        assert res.returncode == 0, f'inspect failed: {res.stdout} {res.stderr}'
+        rep = json.loads(ins_path.read_text(encoding='utf-8'))
+        assert rep['theme_colors'].get('accent1') == '#6DD800'
+        assert len(rep.get('background_images') or []) >= 1
+
+        bg_img = tmp / 'fire_bg.jpg'
+        Image.new('RGB', (1600, 900), (42, 18, 10)).save(bg_img)
+        spec_path = tmp / 'fill-spec.json'
+        spec_path.write_text(json.dumps({
+            'theme_colors': {'accent1': '#FF6A1A', 'accent2': '#C8341C'},
+            'color_map': {'#1ABE67': '#FF6A1A'},
+            'background_image': str(bg_img),
+            'slides': [
+                {'source_slide': 1, 'texts': {'Natural.': '林火防线'}},
+                {'source_slide': 5, 'texts': {'此处添加标题': '林区治理难题'}},
+            ],
+        }, ensure_ascii=False), encoding='utf-8')
+        out_pptx = deck / 'reskinned.pptx'
+        res2 = subprocess.run(
+            [sys.executable, str(SCRIPTS / 'template_clone_fill.py'), 'build', str(tpl),
+             '--spec', str(spec_path), '--out', str(out_pptx),
+             '--deck', str(deck), '--animate', 'morph'],
+            capture_output=True, text=True,
+        )
+        assert res2.returncode == 0, f'reskin build failed: {res2.stdout} {res2.stderr}'
+        with zipfile.ZipFile(out_pptx) as zf:
+            t1 = zf.read('ppt/theme/theme1.xml').decode('utf-8')
+            s1 = zf.read('ppt/slides/slide1.xml').decode('utf-8')
+            assert 'FF6A1A' in t1 and 'C8341C' in t1 and '6DD800' not in t1
+            assert 'p159:morph' in s1
+            assert '6DD800' not in s1 and '1ABE67' not in s1
+        assert gate.final_template_adherence_issues(deck) == []
+        assert gate.template_diff_issues(deck, deck / 'slides') == []
+        print('PASS  template_clone_fill reskin (theme_colors + color_map + bg swap + morph + gate)')
+
+
 if __name__ == '__main__':
     test_build_upgrades()
     test_icon_helper()
     test_template_clone_fill()
     test_charts_arch_and_hotfix()
     test_interactive_media_and_morph()
-    print('\n12 passed, 0 failed')
+    test_template_reskin_and_chrome_shim()
+    print('\n14 passed, 0 failed')

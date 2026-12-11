@@ -1,0 +1,46 @@
+#!/bin/sh
+# meiyao-ppt Chrome launcher for sandboxed agent hosts (DSH / Codex / Antigravity / Qoder).
+#
+# Inside a harness sandbox two things break bare `chrome --headless=new`:
+#   1. Chrome's inner sandbox cannot nest inside the host seatbelt;
+#   2. Sharing a single --user-data-dir across concurrent workers triggers
+#      Chrome SingletonLock failures/hangs.
+#
+# This shim allocates an isolated temporary --user-data-dir per invocation,
+# disables Chrome's inner sandbox and crashpad, forwards all flags, and cleans
+# up the temporary profile on exit.
+set -e
+
+real=${MEIYAO_CHROME_REAL:-}
+if [ -z "$real" ]; then
+  for candidate in \
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+    "$HOME/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge' \
+    '/Applications/Chromium.app/Contents/MacOS/Chromium' \
+    "$(command -v google-chrome || true)" \
+    "$(command -v google-chrome-stable || true)" \
+    "$(command -v chromium || true)" \
+    "$(command -v chromium-browser || true)" \
+    "$(command -v microsoft-edge || true)" \
+    "$(command -v msedge || true)"
+  do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+      real=$candidate
+      break
+    fi
+  done
+fi
+
+if [ -z "$real" ]; then
+  echo 'chrome-headless: 找不到 Chrome/Chromium/Edge；请设置 MEIYAO_CHROME_REAL 指向浏览器可执行文件。' >&2
+  exit 1
+fi
+
+if [ "$1" = "--version" ] && [ $# -eq 1 ]; then
+  exec "$real" --version
+fi
+
+profile=$(mktemp -d "${TMPDIR:-/tmp}/meiyao-chrome.XXXXXX")
+trap 'rm -rf "$profile"' EXIT INT TERM
+"$real" --no-sandbox --disable-crash-reporter --disable-breakpad --user-data-dir="$profile" "$@"
