@@ -525,8 +525,8 @@
       ? `用 meiyao-ppt 技能美化这份已有 PPT（task_type=beautify${pptxPath ? '，文件路径：' + pptxPath : '，我将在对话中提供 PPTX 文件'}）`
       : '用 meiyao-ppt 技能做一套演示文稿（task_type=generate）';
     const tail = isBeautify
-      ? `请先读取对象清单与页面截图完成现状盘点，再询问是否需要为封面/目录/章节/结束页新增生成图片。${LAYOUT_RULE}`
-      : `请读入我要用的内容，问我重点内容、受众、用途、讲解深度与页数目标，再出逐页大纲。大纲和代表页我确认之前，不要批量出稿。${LAYOUT_RULE}`;
+      ? `如果我还没提供 PPTX 文件，请先简短确认并等我上传；拿到文件后先读取对象清单与页面截图完成现状盘点，再结合实际情况询问是否需要为封面/目录/章节/结束页新增生成图片。${LAYOUT_RULE}`
+      : `如果我还没上传资料或说明主题，请先简短确认并等我提供文件（Word/PDF/PPTX）或主题要点，**不要在读完内容前提前抛出选择题**；读完分析后再结合内容出逐页大纲并确认重点、页数与生图策略。大纲和代表页确认前不要批量出稿。${LAYOUT_RULE}`;
 
     const optLines = ENHANCE_OPTS.filter(o => selectedOpts.has(o.id)).map(o => `- ${o.text}`);
     const optBlock = optLines.length
@@ -620,13 +620,6 @@
       : CATALOG.templates.filter(t => t.category === activeCat);
     document.getElementById('count').textContent = `${list.length} 套模板`;
     const grid = document.getElementById('grid');
-    if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;padding:36px 24px;text-align:center;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13.5px;line-height:1.7;">
-        尚未导入本地模板素材包。<br/>
-        你可以直接使用上方「借鉴参考」或「自定义方向」，或运行 <code style="background:var(--chip-bg);padding:2px 6px;border-radius:4px;">bash install.sh</code> 下载 Release 完整 36 套模板包。
-      </div>`;
-      return;
-    }
     grid.innerHTML = list.map(t => `
       <div class="tpl-card" data-id="${t.id}">
         <img src="${t.cover}" alt="${t.name}">
