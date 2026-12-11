@@ -98,6 +98,12 @@ JSON
 rm -rf "$PLUGIN_DST/skills/meiyao-ppt/assets"
 ln -s "$ASSETS_DST" "$PLUGIN_DST/skills/meiyao-ppt/assets"
 
+# Auto-build 18-category numbered visual selection sheets if reference-library is present
+if [[ -d "$ASSETS_DST/reference-library/封面" && ! -f "$ASSETS_DST/reference-library/_sheets/manifest.json" ]]; then
+  echo "  正在为参考图库生成 18 分类编号选型墙..."
+  "$PYTHON_BIN" "$PLUGIN_DST/skills/meiyao-ppt/scripts/reference_sheets.py" build || true
+fi
+
 echo "==> [5/5] 自动同步到本机其他已安装 AI 宿主 (Codex / Qoder / Claude)..."
 for host_dir in "$HOME/.codex/skills" "$HOME/.qoder-cn/skills" "$HOME/.qoder/skills" "$HOME/.claude/skills"; do
   if [[ -d "$(dirname "$host_dir")" ]]; then
