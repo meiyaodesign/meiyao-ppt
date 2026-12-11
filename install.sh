@@ -104,8 +104,8 @@ if [[ -d "$ASSETS_DST/reference-library/封面" && ! -f "$ASSETS_DST/reference-l
   "$PYTHON_BIN" "$PLUGIN_DST/skills/meiyao-ppt/scripts/reference_sheets.py" build || true
 fi
 
-echo "==> [5/5] 自动同步到本机其他已安装 AI 宿主 (Codex / Qoder / Claude)..."
-for host_dir in "$HOME/.codex/skills" "$HOME/.qoder-cn/skills" "$HOME/.qoder/skills" "$HOME/.claude/skills"; do
+echo "==> [5/5] 自动同步到本机其他已安装 AI 宿主 (Codex / Qoder / Claude / .agents)..."
+for host_dir in "$HOME/.codex/skills" "$HOME/.qoder-cn/skills" "$HOME/.qoder/skills" "$HOME/.claude/skills" "$HOME/.agents/skills"; do
   if [[ -d "$(dirname "$host_dir")" ]]; then
     mkdir -p "$host_dir/meiyao-ppt"
     rsync -a --exclude='assets' --exclude='__pycache__' "$PLUGIN_DST/skills/meiyao-ppt/" "$host_dir/meiyao-ppt/"
