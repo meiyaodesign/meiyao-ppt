@@ -247,6 +247,28 @@ def record_reference_review(deck, review, map_path='', note=''):
     if set(recorded) != set(expected):
         raise SystemExit('参考审阅尚未覆盖全部页面；缺少：%s' %
                          ','.join(page_id for page_id in expected if page_id not in recorded))
+    # Anti-lazy-gap guard 1: reject bulk copy-pasted boilerplate gap reasons (>=4 identical pages)
+    gap_items = [recorded[pid] for pid in expected if recorded[pid].get('status') == 'gap']
+    reason_counts = {}
+    for g in gap_items:
+        r_txt = str(g.get('reason') or '').strip()
+        reason_counts[r_txt] = reason_counts.get(r_txt, 0) + 1
+    for r_txt, cnt in reason_counts.items():
+        if cnt >= 4:
+            raise SystemExit(
+                '参考审阅被拒绝：检测到 %d 页重复复制完全相同的 gap 理由（“%s...”）。'
+                '严禁批量敷衍填 gap，请按各页实际页型打开参考候选图或写出针对该页的具体原因。'
+                % (cnt, r_txt[:28]))
+    # Anti-lazy-gap guard 2: on decks >= 6 pages with candidates available, require >= 30% used
+    used_count = sum(1 for pid in expected if recorded[pid].get('status') == 'used')
+    pages_with_refs = sum(1 for pid in expected if by_page[pid].get('refs'))
+    if len(expected) >= 6 and pages_with_refs >= 4:
+        min_used = max(3, int(len(expected) * 0.3))
+        if used_count < min_used:
+            raise SystemExit(
+                '参考审阅被拒绝：%d 页中仅 %d 页使用了参考库（低于最低要求 %d 页 / 30%%，其余全填 gap）。'
+                '请优先为封面、目录、对比、架构、总结等页型打开候选原图并借鉴其版式骨架。'
+                % (len(expected), used_count, min_used))
     payload = {
         'schema_version': 1,
         'status': 'reviewed',
