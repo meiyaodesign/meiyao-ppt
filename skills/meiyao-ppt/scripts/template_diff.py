@@ -186,12 +186,29 @@ def build(deck, src, reference, fail_under, accept_low, heatmap_dir, shots='',
     pairs = page_pairs(src, reference)
     binding = template_binding(deck, template_profile)
     binding.update(evidence_binding(src, shots_dir, reference))
+    page_map_path = deck / 'template/page-map.json'
+    page_map = load_json(page_map_path) if page_map_path.is_file() else {}
+    custom_plan_nos = {
+        row.get('page_no') for row in page_map.get('pages') or []
+        if row.get('status') == 'template-custom'
+    }
     rows = []
     for html, slide, ref in pairs:
+        text = html.read_text(encoding='utf-8')
         shot = by_name.get(html.stem)
         row = {'page': html.stem, 'template_slide': slide,
                'source_page': file_record(html), 'score': None,
                'structure': None, 'tone': None, 'ink': None, 'issues': []}
+        if 'data-template-custom="true"' in text:
+            m_no = re.search(r'data-plan-no="(\d+)"', text)
+            if m_no and int(m_no.group(1)) in custom_plan_nos:
+                row['custom_shell'] = True
+                row['skipped_diff'] = True
+                if shot is not None:
+                    row['screenshot'] = file_record(shot)
+                rows.append(row)
+                continue
+            row['issues'].append('声明了 data-template-custom 但未在 page-map.json 中登记')
         if slide is None:
             row['issues'].append('缺少 data-template-slide')
         if shot is None:
@@ -217,7 +234,7 @@ def build(deck, src, reference, fail_under, accept_low, heatmap_dir, shots='',
                      'issues': ['没有可比较的 HTML 源页']})
     scored = [row for row in rows if row.get('score') is not None]
     low = [row for row in scored if row['score'] < fail_under]
-    missing = [row for row in rows if row.get('score') is None]
+    missing = [row for row in rows if row.get('score') is None and not row.get('skipped_diff')]
     if missing:
         status = 'incomplete'
     elif low and not accept_low.strip():
@@ -289,6 +306,10 @@ def markdown(report):
              '| 页 | 模板页 | 相似度 | 结构 | 明暗 | 墨水 | 热图 |',
              '| --- | --- | --- | --- | --- | --- | --- |']
     for row in report['pages']:
+        if row.get('skipped_diff'):
+            lines.append('| %s | %s | 豁免 | — | — | — | 模板壳自绘页（已登记 template-custom） |'
+                         % (row['page'], row['template_slide'] or '—'))
+            continue
         if row.get('score') is None:
             lines.append('| %s | %s | — | — | — | — | %s |'
                          % (row['page'], row['template_slide'], '；'.join(row['issues'])))

@@ -362,6 +362,32 @@ def test_template_reskin_and_chrome_shim():
 
         bg_img = tmp / 'fire_bg.jpg'
         Image.new('RGB', (1600, 900), (42, 18, 10)).save(bg_img)
+        # Build a custom template-shell slide with a native editable chart to merge via external_slide
+        custom_html_dir = tmp / 'custom_html'
+        custom_html_dir.mkdir()
+        native_json = json.dumps({
+            'objects': [{
+                'kind': 'chart', 'type': 'column', 'rect': [80, 180, 680, 400],
+                'categories': ['人工', '无人机'],
+                'series': [{'name': '效率', 'values': [0.75, 5.5]}],
+                'colors': ['FF6A1A'],
+            }]
+        }, ensure_ascii=False)
+        (custom_html_dir / '01-custom.html').write_text(
+            '<!doctype html><html><head><meta charset="utf-8"><meta name="notes" content="混编定制页备注">'
+            '<style>*{margin:0;padding:0;box-sizing:border-box}html,body,.stage{width:1600px;height:900px;position:relative;background:#1A120D;color:#fff;font-family:MiSans,sans-serif}'
+            '.t{position:absolute;left:80px;top:60px;font-size:38px;font-weight:700}.c{position:absolute;left:80px;top:180px;width:680px;height:400px}</style></head>'
+            f'<body><div class="stage"><div class="t">模板壳自绘混编页</div><div class="c" data-native="chart"></div></div>'
+            f'<script id="__native" type="application/json">{native_json}</script></body></html>',
+            encoding='utf-8',
+        )
+        custom_pptx = tmp / 'custom_pages.pptx'
+        res_c = subprocess.run(
+            [sys.executable, str(SCRIPTS / 'build_deck.py'), '--src', str(custom_html_dir), '--out', str(custom_pptx)],
+            capture_output=True, text=True,
+        )
+        assert res_c.returncode == 0, f'custom build failed: {res_c.stdout} {res_c.stderr}'
+
         spec_path = tmp / 'fill-spec.json'
         spec_path.write_text(json.dumps({
             'theme_colors': {'accent1': '#FF6A1A', 'accent2': '#C8341C'},
@@ -369,6 +395,7 @@ def test_template_reskin_and_chrome_shim():
             'background_image': str(bg_img),
             'slides': [
                 {'source_slide': 1, 'texts': {'Natural.': '林火防线'}},
+                {'external_slide': {'pptx': str(custom_pptx), 'slide': 1}, 'reason': '模板缺自定义图表页型'},
                 {'source_slide': 5, 'texts': {'此处添加标题': '林区治理难题'}},
             ],
         }, ensure_ascii=False), encoding='utf-8')
@@ -380,15 +407,22 @@ def test_template_reskin_and_chrome_shim():
             capture_output=True, text=True,
         )
         assert res2.returncode == 0, f'reskin build failed: {res2.stdout} {res2.stderr}'
+        prs_out = Presentation(str(out_pptx))
+        assert len(prs_out.slides) == 3, f'Expected 3 hybrid slides, got {len(prs_out.slides)}'
+        assert any(sh.has_chart for sh in prs_out.slides[1].shapes), 'Merged external native chart missing'
+        assert prs_out.slides[1].notes_slide.notes_text_frame.text == '混编定制页备注'
         with zipfile.ZipFile(out_pptx) as zf:
             t1 = zf.read('ppt/theme/theme1.xml').decode('utf-8')
             s1 = zf.read('ppt/slides/slide1.xml').decode('utf-8')
             assert 'FF6A1A' in t1 and 'C8341C' in t1 and '6DD800' not in t1
             assert 'p159:morph' in s1
             assert '6DD800' not in s1 and '1ABE67' not in s1
+            assert any(n.endswith('.xlsx') for n in zf.namelist()), 'Embedded chart xlsx missing after hybrid merge'
+        adh = json.loads((deck / 'build' / 'final-template-adherence.json').read_text(encoding='utf-8'))
+        assert adh['cloned_slides'] == 2 and adh['external_slides'] == 1
         assert gate.final_template_adherence_issues(deck) == []
         assert gate.template_diff_issues(deck, deck / 'slides') == []
-        print('PASS  template_clone_fill reskin (theme_colors + color_map + bg swap + morph + gate)')
+        print('PASS  template_clone_fill reskin + external_slide hybrid merge (native chart + morph + gate)')
 
 
 if __name__ == '__main__':

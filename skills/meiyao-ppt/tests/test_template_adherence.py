@@ -55,8 +55,87 @@ def test_adapted_modules_are_not_blanket_skipped():
         assert any('字号' in issue and '超过模板' in issue for issue in issues), issues
 
 
+def test_template_custom_shell_pages_and_ratio_guard():
+    catalog = json.loads((TEMPLATES / 'catalog.json').read_text(encoding='utf-8'))
+    item = catalog['templates'][0]
+    with tempfile.TemporaryDirectory() as td:
+        deck = Path(td) / 'deck'
+        (deck / 'plan').mkdir(parents=True)
+        (deck / 'build').mkdir()
+        template = TEMPLATES / item['path']
+        run(SCRIPTS / 'pptx_template.py', template, '--out', deck / 'template')
+        lock = json.loads((deck / 'template' / 'template-lock.json').read_text(encoding='utf-8'))
+        selection = {
+            'mode': 'template', 'workflow': 'one-version', 'skip_direction_comparison': True,
+            'image_generation': 'ask',
+            'template': {
+                'id': item['id'], 'name': item['name'], 'category': item['category'],
+                'path': 'assets/templates/' + item['path'],
+                'recommended_layout': lock['recommended_layout'],
+                'slide_count': item['slide_count'], 'aspect_ratio': item['aspect_ratio'],
+            },
+        }
+        (deck / 'template-selection.json').write_text(json.dumps(selection, ensure_ascii=False), encoding='utf-8')
+        # 5-page deck with 1 registered template_custom page (20% <= 40%)
+        plan = {'source': {'file': 'fixture.md'}, 'pages': [
+            {'no': 1, 'layout': 'cover', 'title': '封面', 'lead': '导语', 'items': []},
+            {'no': 2, 'layout': 'bullets', 'title': '要点一', 'items': [{'text': '条1'}, {'text': '条2'}]},
+            {'no': 3, 'layout': 'bullets', 'title': '要点二', 'items': [{'text': '条3'}, {'text': '条4'}]},
+            {'no': 4, 'layout': 'bullets', 'title': '要点三', 'items': [{'text': '条5'}, {'text': '条6'}]},
+            {'no': 5, 'layout': 'matrix', 'title': '八大能力矩阵', 'items': [{'name': f'项{i}', 'text': '说明'} for i in range(1, 9)],
+             'template_custom': True, 'template_custom_reason': '模板无 8 格矩阵页型，保留模板壳自绘内容区'},
+        ]}
+        (deck / 'plan' / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False), encoding='utf-8')
+        run(SCRIPTS / 'map_template_pages.py', deck / 'plan' / 'plan.json',
+            '--template', deck / 'template' / 'template.json')
+        page_map = json.loads((deck / 'template' / 'page-map.json').read_text(encoding='utf-8'))
+        assert page_map['status'] == 'mapped'
+        assert page_map['custom_pages'] == [5] and page_map['custom_ratio'] == 0.2
+
+        # Render pages 1..4 normally and hand-author page 5 as a template-shell custom page
+        src = deck / 'representative'
+        run(SCRIPTS / 'render_plan.py', deck / 'plan' / 'plan.json', '--out', src,
+            '--only', '1,2', '--template', deck / 'template' / 'template.json')
+        custom_html = (
+            '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            f'<meta name="template-profile" content="{lock["source_sha256"]}">'
+            '<link rel="stylesheet" href="style.css"></head><body>'
+            '<section class="stage" data-plan-no="5" data-template-custom="true">'
+            '<div style="position:absolute;left:80px;top:60px;font-size:36px">八大能力矩阵</div>'
+            '</section></body></html>'
+        )
+        (src / '05.html').write_text(custom_html, encoding='utf-8')
+        pptx = deck / 'build' / 'rep-custom.pptx'
+        run(SCRIPTS / 'build_deck.py', '--src', src, '--out', pptx,
+            '--template', template, '--template-lock', deck / 'template' / 'template-lock.json',
+            '--on-unsupported', 'degrade', '--jobs', '2')
+        run(SCRIPTS / 'check_template.py', '--deck', deck, '--src', src, '--pptx', pptx,
+            '--visual-note', '测试：模板壳自绘页已目检', '--out-json', deck / 'build' / 'custom-adh.json',
+            '--out-md', deck / 'build' / 'custom-adh.md')
+        adh = json.loads((deck / 'build' / 'custom-adh.json').read_text(encoding='utf-8'))
+        assert adh['status'] == 'passed', adh['issues']
+        assert len(adh.get('template_custom_pages') or []) == 1
+
+        # Anti-abuse 1: unregistered page claiming data-template-custom="true" must be rejected
+        (src / '05.html').write_text(custom_html.replace('data-plan-no="5"', 'data-plan-no="2"'), encoding='utf-8')
+        run(SCRIPTS / 'build_deck.py', '--src', src, '--out', deck / 'build' / 'bad.pptx',
+            '--template', template, '--template-lock', deck / 'template' / 'template-lock.json',
+            '--on-unsupported', 'degrade', '--jobs', '1', expect=1)
+
+        # Anti-abuse 2: >40% template_custom ratio (3/5 = 60%) must be rejected by map_template_pages
+        for idx in (2, 3):
+            plan['pages'][idx]['template_custom'] = True
+            plan['pages'][idx]['template_custom_reason'] = '测试超比例'
+        (deck / 'plan' / 'plan.json').write_text(json.dumps(plan, ensure_ascii=False), encoding='utf-8')
+        run(SCRIPTS / 'map_template_pages.py', deck / 'plan' / 'plan.json',
+            '--template', deck / 'template' / 'template.json', expect=1)
+        bad_map = json.loads((deck / 'template' / 'page-map.json').read_text(encoding='utf-8'))
+        assert bad_map['status'] == 'needs-custom' and bad_map.get('ratio_issues')
+
+
 def main():
     test_adapted_modules_are_not_blanket_skipped()
+    test_template_custom_shell_pages_and_ratio_guard()
     catalog = json.loads((TEMPLATES / 'catalog.json').read_text(encoding='utf-8'))
     item = catalog['templates'][0]
     with tempfile.TemporaryDirectory() as td:

@@ -10,7 +10,8 @@ import uuid
 # 白名单会静默漏掉它，批准仍然有效；黑名单则让任何未登记的正文变化都触发重新确认。
 LAYOUT_KEYS = frozenset({
     # 结构与身份
-    'layout', 'template_slide', 'template_modules', 'no', 'page_id', 'notes',
+    'layout', 'template_slide', 'template_modules', 'template_custom',
+    'template_custom_reason', 'template_shell_slide', 'no', 'page_id', 'notes',
     # 纯排版/样式：改颜色、换版式、挪位置都不该让内容批准失效
     'color', 'style', 'font', 'align', 'size', 'tone', 'accent', 'bg',
     'x', 'y', 'w', 'h', 'z', 'rotation', 'data-bg',

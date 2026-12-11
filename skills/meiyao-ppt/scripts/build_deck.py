@@ -2049,11 +2049,20 @@ def main():
         page_map = json.load(open(map_path, encoding='utf-8'))
         if page_map.get('status') != 'mapped' or page_map.get('template_sha256') != template_lock.get('source_sha256'):
             sys.exit('模板逐页映射未完成或与模板锁不一致')
+        custom_plan_nos = {
+            row.get('page_no') for row in page_map.get('pages') or []
+            if row.get('status') == 'template-custom'
+        }
         for page in pages:
             html = open(page, encoding='utf-8').read()
             if ('name="template-profile"' not in html
                     or template_lock.get('source_sha256', '') not in html):
                 sys.exit('严格模板页面缺少 profile 标记：' + page)
+            if 'data-template-custom="true"' in html:
+                m_no = re.search(r'data-plan-no="(\d+)"', html)
+                if not m_no or int(m_no.group(1)) not in custom_plan_nos:
+                    sys.exit('严格模板页面声明了 data-template-custom="true"，但未在 page-map.json 中登记为 template-custom：' + page)
+                continue
             if 'data-template-slide=' not in html or 'data-template-slot=' not in html:
                 sys.exit('严格模板页面缺少逐页骨架标记：' + page)
         strict_template = True

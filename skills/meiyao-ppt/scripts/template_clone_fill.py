@@ -19,6 +19,7 @@ import argparse
 import collections
 import copy
 import hashlib
+import io
 import json
 import os
 import re
@@ -28,6 +29,8 @@ from lxml import etree
 from PIL import Image
 from pptx import Presentation
 from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.opc.package import Part
+from pptx.opc.packuri import PackURI
 from pptx.oxml.ns import qn
 from pptx.util import Pt
 
@@ -416,6 +419,118 @@ def _clone_slide(prs, src_slide):
     return dst_slide
 
 
+def _pick_clean_layout(prs):
+    """Pick the cleanest layout (Blank / fewest placeholders) for external hybrid slides."""
+    for layout in prs.slide_layouts:
+        if (layout.name or '').strip().lower() in ('blank', '空白'):
+            return layout
+    return min(prs.slide_layouts, key=lambda l: (len(l.placeholders), len(l.shapes)))
+
+
+def _next_unique_partname(pkg, orig_name):
+    existing = {str(p.partname) for p in pkg.iter_parts()}
+    p = Path(orig_name)
+    stem = re.sub(r'\d+$', '', p.stem) or 'part'
+    parent = str(p.parent)
+    if not parent.startswith('/'):
+        parent = '/' + parent
+    n = 1
+    while True:
+        cand = f'{parent.rstrip("/")}/{stem}{n}{p.suffix}'
+        if cand not in existing:
+            return PackURI(cand)
+        n += 1
+
+
+def _import_external_part(dst_pkg, src_part, part_cache):
+    """Recursively copy an OPC part (charts, embedded xlsx, media, etc.) into dst_pkg."""
+    key = id(src_part)
+    if key in part_cache:
+        return part_cache[key]
+    new_uri = _next_unique_partname(dst_pkg, str(src_part.partname))
+    blob = src_part.blob
+    new_part = Part(new_uri, src_part.content_type, dst_pkg, blob)
+    part_cache[key] = new_part
+
+    is_xml = (str(src_part.content_type).endswith('+xml') or str(src_part.partname).endswith('.xml'))
+    if is_xml and len(src_part.rels):
+        try:
+            root = etree.fromstring(blob)
+        except Exception:
+            root = None
+        if root is not None:
+            rid_map = {}
+            for rel in src_part.rels.values():
+                if rel.is_external:
+                    new_rid = new_part.rels.get_or_add_ext_rel(rel.reltype, rel.target_ref)
+                else:
+                    child = _import_external_part(dst_pkg, rel.target_part, part_cache)
+                    new_rid = new_part.relate_to(child, rel.reltype)
+                rid_map[rel.rId] = new_rid
+            if rid_map:
+                for el in root.iter():
+                    for attr_name in (f'{{{R_NS}}}embed', f'{{{R_NS}}}link', f'{{{R_NS}}}id'):
+                        old_rid = el.get(attr_name)
+                        if old_rid and old_rid in rid_map:
+                            el.set(attr_name, rid_map[old_rid])
+                new_part._blob = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
+    return new_part
+
+
+def _clone_external_slide(dst_prs, ext_slide, clean_layout, part_cache):
+    """Merge a native-editable slide from another PPTX into dst_prs (charts/tables/images intact)."""
+    dst_slide = dst_prs.slides.add_slide(clean_layout)
+    dst_spTree = dst_slide.shapes._spTree
+    for child in list(dst_spTree):
+        tag = etree.QName(child).localname
+        if tag not in ('nvGrpSpPr', 'grpSpPr'):
+            dst_spTree.remove(child)
+
+    rid_map = {}
+    for rel in ext_slide.part.rels.values():
+        if rel.reltype in (RT.SLIDE_LAYOUT, RT.NOTES_SLIDE, RT.NOTES_MASTER, RT.SLIDE):
+            continue
+        if rel.is_external:
+            new_rid = dst_slide.part.rels.get_or_add_ext_rel(rel.reltype, rel.target_ref)
+        elif rel.reltype == RT.IMAGE:
+            _, new_rid = dst_slide.part.get_or_add_image_part(io.BytesIO(rel.target_part.blob))
+        else:
+            imported = _import_external_part(dst_prs.part.package, rel.target_part, part_cache)
+            new_rid = dst_slide.part.relate_to(imported, rel.reltype)
+        rid_map[rel.rId] = new_rid
+
+    for child in ext_slide.shapes._spTree:
+        tag = etree.QName(child).localname
+        if tag in ('nvGrpSpPr', 'grpSpPr'):
+            continue
+        cloned = copy.deepcopy(child)
+        for el in cloned.iter():
+            for attr_name in (f'{{{R_NS}}}embed', f'{{{R_NS}}}link', f'{{{R_NS}}}id'):
+                old_rid = el.get(attr_name)
+                if old_rid and old_rid in rid_map:
+                    el.set(attr_name, rid_map[old_rid])
+        dst_spTree.append(cloned)
+
+    src_bg = ext_slide._element.cSld.find(qn('p:bg'))
+    dst_bg = dst_slide._element.cSld.find(qn('p:bg'))
+    if dst_bg is not None:
+        dst_slide._element.cSld.remove(dst_bg)
+    if src_bg is not None:
+        cloned_bg = copy.deepcopy(src_bg)
+        for el in cloned_bg.iter():
+            for attr_name in (f'{{{R_NS}}}embed', f'{{{R_NS}}}link'):
+                old_rid = el.get(attr_name)
+                if old_rid and old_rid in rid_map:
+                    el.set(attr_name, rid_map[old_rid])
+        dst_slide._element.cSld.insert(0, cloned_bg)
+
+    if ext_slide.has_notes_slide:
+        note_txt = (ext_slide.notes_slide.notes_text_frame.text or '').strip()
+        if note_txt:
+            dst_slide.notes_slide.notes_text_frame.text = note_txt
+    return dst_slide
+
+
 def _replace_text_preserve_style(shape, new_text):
     """Replace text inside shape while keeping original font/color/size/alignment."""
     tf = shape.text_frame
@@ -572,12 +687,40 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
         color_map.update(color_map_cli)
 
     bg_swapped_count = 0
+    cloned_count = 0
+    external_count = 0
+    ext_prs_cache = {}
+    ext_part_cache = {}
+    clean_layout = _pick_clean_layout(prs)
 
     for entry in spec.get('slides') or []:
+        ext_spec = entry.get('external_slide')
+        if ext_spec:
+            if isinstance(ext_spec, str):
+                ext_pptx_ref, ext_slide_no = ext_spec, 1
+            elif isinstance(ext_spec, dict):
+                ext_pptx_ref = ext_spec.get('pptx') or ''
+                ext_slide_no = int(ext_spec.get('slide', 1))
+            else:
+                raise SystemExit(f'Invalid external_slide specification: {ext_spec!r}')
+            ext_path = _resolve_img_path(ext_pptx_ref, spec_dir)
+            ext_key = str(ext_path.resolve())
+            if ext_key not in ext_prs_cache:
+                ext_prs_cache[ext_key] = Presentation(ext_key)
+            ext_prs = ext_prs_cache[ext_key]
+            if ext_slide_no < 1 or ext_slide_no > len(ext_prs.slides):
+                raise SystemExit(f'Invalid external_slide index {ext_slide_no} for {ext_path} ({len(ext_prs.slides)} slides)')
+            dst = _clone_external_slide(prs, ext_prs.slides[ext_slide_no - 1], clean_layout, ext_part_cache)
+            if entry.get('notes'):
+                dst.notes_slide.notes_text_frame.text = str(entry['notes'])
+            external_count += 1
+            continue
+
         src_no = int(entry['source_slide'])
         if src_no < 1 or src_no > orig_count:
             raise SystemExit(f'Invalid source_slide {src_no} (template has {orig_count} slides)')
         dst = _clone_slide(prs, orig_slides[src_no - 1])
+        cloned_count += 1
 
         # Fill texts by slot index ("0", "1") or substring match
         texts = entry.get('texts') or {}
@@ -711,12 +854,18 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))
     extras = []
+    if external_count:
+        extras.append(f'hybrid cloned={cloned_count} external={external_count}')
     if recolor_stats['theme_updated'] or recolor_stats['srgb_updated']:
         extras.append(f"recolored theme={recolor_stats['theme_updated']} srgb={recolor_stats['srgb_updated']}")
     if bg_swapped_count:
         extras.append(f'bg_swapped={bg_swapped_count}')
     extra_txt = (', ' + ', '.join(extras)) if extras else ''
     print(f'saved cloned template deck -> {out_path} ({len(prs.slides)} slides, lossless OOXML clone{extra_txt})')
+    total_slides = len(prs.slides)
+    if total_slides >= 5 and external_count / float(total_slides) > 0.4 and not spec.get('allow_high_custom_ratio'):
+        print(f'⚠️ 模板混编自绘页占比偏高（{external_count}/{total_slides} = {external_count / total_slides:.0%} > 40%）；'
+              '若大多数页都与模板不契合，建议改选更匹配的模板或与用户确认切换风格借鉴模式。')
 
     if animate and animate != 'none':
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -736,6 +885,9 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
             'pptx': str(out_path),
             'pptx_sha256': pptx_sha,
             'slide_count': len(prs.slides),
+            'cloned_slides': cloned_count,
+            'external_slides': external_count,
+            'custom_ratio': round(external_count / float(max(1, len(prs.slides))), 3),
             'theme_colors': {k: f'#{_norm_hex(v)}' for k, v in theme_colors.items()} if theme_colors else {},
             'color_map': recolor_stats['effective_color_map'],
             'background_swapped': bg_swapped_count > 0,

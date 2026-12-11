@@ -210,11 +210,15 @@ def template_slot_issues(html_files, map_rows, profile, reason, tolerance):
     px_per_pt = _px_per_pt(profile)
     for html in html_files:
         text = html.read_text(encoding='utf-8')
+        plan_match = re.search(r'data-plan-no="(\d+)"', text)
+        row = map_rows.get(int(plan_match.group(1))) if plan_match else {}
+        if 'data-template-custom="true"' in text:
+            if not row or row.get('status') != 'template-custom' or not str(row.get('template_custom_reason') or '').strip():
+                issues.append('%s 声明了 data-template-custom，但未在 page-map.json 中登记 template-custom 与原因' % html.name)
+            continue
         slide_match = re.search(r'data-template-slide="(\d+)"', text)
         if not slide_match:
             continue
-        plan_match = re.search(r'data-plan-no="(\d+)"', text)
-        row = map_rows.get(int(plan_match.group(1))) if plan_match else {}
         elements = _slot_elements(text)
         rendered = bool(re.search(r'class="[^"]*\btpl-(?:text|shape|pic)\b', text))
         if elements and not rendered:
@@ -390,9 +394,23 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
     if not map_ok:
         issues.append('template/page-map.json 缺失、未完成或哈希不一致')
     mapping_ok = bool(html_files)
+    custom_shell_pages = []
     for html in html_files:
         text = html.read_text(encoding='utf-8')
         plan_match, slide_match = re.search(r'data-plan-no="(\d+)"', text), re.search(r'data-template-slide="(\d+)"', text)
+        if 'data-template-custom="true"' in text:
+            if not plan_match:
+                mapping_ok = False
+                issues.append('%s 声明了 data-template-custom，但缺少 data-plan-no' % html.name)
+                continue
+            row = map_rows.get(int(plan_match.group(1)))
+            if not row or row.get('status') != 'template-custom':
+                mapping_ok = False
+                issues.append('%s 未在 page-map.json 中登记为 template-custom' % html.name)
+                continue
+            custom_shell_pages.append({'page': html.name, 'page_no': int(plan_match.group(1)),
+                                       'reason': row.get('template_custom_reason') or ''})
+            continue
         if not plan_match or not slide_match:
             mapping_ok = False
             issues.append('%s 缺少 data-plan-no 或 data-template-slide' % html.name)
@@ -407,6 +425,9 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
             if not audit or not adaptation_match or adaptation_match.group(1) != audit.get('sha256'):
                 mapping_ok = False
                 issues.append('%s 的模块适配与 page-map.json 不一致' % html.name)
+    if page_map.get('ratio_issues'):
+        mapping_ok = False
+        issues.extend(page_map.get('ratio_issues') or [])
     checks.append(('逐页骨架一致', mapping_ok))
 
     slot_issues, hand_authored = template_slot_issues(
@@ -500,6 +521,7 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
         'hand_authored_reason': hand_authored_reason.strip(),
         'bleed_photo_reason': bleed_photo_reason.strip(),
         'theme_override': override_colors,
+        'template_custom_pages': custom_shell_pages,
         'module_adaptations': [{'page_no': row['page_no'], **row['module_adaptation']}
                                for row in map_rows.values() if row.get('module_adaptation')],
         'issues': issues,

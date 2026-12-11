@@ -122,7 +122,8 @@ python3 "$SKILL/scripts/template_clone_fill.py" build brand.pptx \
 ```
 
 - `fill-spec.json` 顶层支持：`"theme_colors": {"accent1": "#FF6A1A", "accent2": "#C8341C"}`（自动联动改写全部 `theme*.xml` 与匹配的硬编码 `srgbClr`）、`"color_map": {"#1ABE67": "#FF6A1A"}`（补充替换页面/图表内剩余硬编码主色）、`"background_image": "assets/bg-texture.jpg"`（全局替换所有全屏背景图并自动按居中裁切防拉伸，单页可在 `slides[]` 里用 `"background_image"` 覆盖）及 `"replace_images_by_sha1"`。
-- 仅当模板缺少所需页型、需要大幅重构版式，或需从 HTML 生成复杂原生图表时，再走下方的 `pptx_template.py` + HTML 严格模板重建路线（若 HTML 路线已声明换肤主题色，可在 `template-selection.json` 写 `theme_override` 或给 `check_template.py` 传 `--theme-override accent1=#FF6A1A`）。
+- **混编定制页（模板缺页型时严禁强行硬塞）**：若 20 页中有少数页（默认 ≤ 40%，如架构图、8 格能力矩阵、大驾驶舱截图、双轴图表）在原模板中找不到匹配页型，先用 HTML 沿用同一套模板的底图、页眉/页脚、主色调与字体精排并由 `build_deck.py` 导出成 `build/custom-pages.pptx`，再在 `fill-spec.json` 的 `slides[]` 对应位置写 `{"external_slide": {"pptx": "build/custom-pages.pptx", "slide": 1}, "reason": "模板缺架构图页型"}`，即可将该原生可编辑页（含原生图表与嵌入 Excel 工作簿）无缝并入克隆稿并统一施加 `--animate morph`。
+- **HTML 模板路线单页保壳自绘（`template-custom`）**：走 `pptx_template.py` + HTML 重建路线时，遇到弱匹配或模板缺页型的少数页，切勿强塞错位槽位；在 `plan.json` 给该页写 `"template_custom": true`、`"template_custom_reason": "..."`（可选 `"template_shell_slide": N`），重跑 `map_template_pages.py`，并在对应 HTML 的 `.stage` 上加 `data-template-custom="true"`（保留 `<meta name="template-profile">` 与 `template.css`）。`build_deck.py`、`check_template.py` 与 `template_diff.py` 会自动放行旧槽位坐标与原页像素比对，但继续严检模板 CSS、主题色（支持 `--theme-override`）、字体、锁定母版与占比上限（≤ 40%）。
 
 套用内置或外部 PPTX 模板（HTML 重建路线）都从代表页开始应用与检查。外部模板先记录：
 
