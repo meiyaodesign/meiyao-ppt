@@ -1,7 +1,22 @@
-/* D1 电影青蓝 — baseline tokens already live in starters/dark/style.css. */
+/* D1 暗夜编辑风 (Obsidian Editorial) — append after starters/dark/style.css */
 :root{
-  --ink:#F2F8FF; --body:#B9CBE6; --muted:#7E93B4;
-  --accent:#3FE0FF; --accent-2:#6AA8FF;
-  --bg0:#0E2140; --bg1:#081426; --bg2:#05090F;
-  --card:rgba(16,34,60,.62); --line:rgba(120,170,255,.16);
+  --ink:#F5F2EC;
+  --body:#C4BEB3;
+  --muted:#857F75;
+  --accent:#E07A4F;
+  --accent-2:#56B4A6;
+  --accent-soft:#2A221E;
+  --surface:#141517;
+  --zebra:#1D2024;
+  --bg0:#141517; --bg1:#141517; --bg2:#141517;
+  --card:#1C1F24;
+  --line:#2E333B;
+  --wm:#202328;
+  --grid:transparent;
+  --shadow:none;
+  --rule:#E07A4F;
 }
+.stage{background:#141517}
+.grid,.glow{display:none !important}
+.topbar{height:4px;background:#E07A4F !important}
+.card{background:#1C1F24 !important;border:1px solid #2E333B !important;backdrop-filter:none;border-radius:10px;box-shadow:none}

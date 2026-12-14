@@ -17,33 +17,39 @@ import quality_loop
 
 
 def _make_sample_dashboard_png(dest: Path):
-    """Create a crisp 1200x720 mock product dashboard PNG using Pillow (no network needed)."""
+    """Create a sleek modern 1200x720 mock energy dashboard PNG using Pillow (no network needed)."""
     from PIL import Image, ImageDraw
     dest.parent.mkdir(parents=True, exist_ok=True)
-    img = Image.new('RGB', (1200, 720), '#0F172A')
+    img = Image.new('RGB', (1200, 720), '#111A18')
     draw = ImageDraw.Draw(img)
-    # Top bar
-    draw.rectangle([0, 0, 1200, 64], fill='#1E293B')
-    draw.rectangle([28, 18, 220, 46], fill='#2563EB')
-    # 3 KPI tiles
-    for i, col in enumerate(['#1D4ED8', '#0284C7', '#059669']):
-        x0 = 36 + i * 380
-        draw.rounded_rectangle([x0, 92, x0 + 348, 232], radius=12, fill='#1E293B', outline=col, width=3)
-        draw.rectangle([x0 + 24, 126, x0 + 180, 158], fill=col)
-        draw.rectangle([x0 + 24, 174, x0 + 280, 198], fill='#475569')
-    # Main chart card
-    draw.rounded_rectangle([36, 260, 780, 680], radius=12, fill='#1E293B', outline='#334155', width=2)
-    bars = [160, 220, 290, 250, 330, 360]
+    # Top sleek header
+    draw.rectangle([0, 0, 1200, 56], fill='#172421')
+    draw.rounded_rectangle([28, 16, 180, 40], radius=6, fill='#0E5A50')
+    draw.rounded_rectangle([1040, 16, 1172, 40], radius=12, fill='#243833')
+    # 3 modern KPI cards
+    for i, col in enumerate(['#14B8A6', '#E07A4F', '#38BDF8']):
+        x0 = 28 + i * 388
+        draw.rounded_rectangle([x0, 80, x0 + 368, 212], radius=10, fill='#172421', outline='#263A35', width=2)
+        draw.rectangle([x0 + 20, 80, x0 + 120, 84], fill=col)
+        draw.rounded_rectangle([x0 + 24, 112, x0 + 164, 146], radius=4, fill=col)
+        draw.rounded_rectangle([x0 + 24, 164, x0 + 286, 182], radius=4, fill='#3A524C')
+    # Main chart area
+    draw.rounded_rectangle([28, 236, 796, 692], radius=10, fill='#172421', outline='#263A35', width=2)
+    for gy in range(300, 640, 68):
+        draw.line([(56, gy), (768, gy)], fill='#22332F', width=1)
+    bars = [150, 210, 275, 240, 320, 365]
     for i, bh in enumerate(bars):
-        bx = 90 + i * 106
-        draw.rectangle([bx, 630 - bh, bx + 64, 630], fill='#3B82F6' if i < 4 else '#10B981')
-    # Right alerts card
-    draw.rounded_rectangle([812, 260, 1164, 680], radius=12, fill='#1E293B', outline='#334155', width=2)
+        bx = 84 + i * 112
+        col = '#E07A4F' if i == len(bars) - 1 else '#0E7A6D'
+        draw.rounded_rectangle([bx, 636 - bh, bx + 66, 636], radius=6, fill=col)
+    # Right status panel
+    draw.rounded_rectangle([820, 236, 1172, 692], radius=10, fill='#172421', outline='#263A35', width=2)
     for j in range(5):
-        ry = 296 + j * 72
-        draw.rounded_rectangle([836, ry, 1140, ry + 54], radius=8, fill='#0F172A', outline='#334155', width=1)
-        draw.ellipse([852, ry + 18, 870, ry + 36], fill='#22C55E' if j % 2 == 0 else '#F59E0B')
-        draw.rectangle([886, ry + 18, 1112, ry + 36], fill='#64748B')
+        ry = 270 + j * 78
+        draw.rounded_rectangle([842, ry, 1150, ry + 60], radius=8, fill='#111A18', outline='#243833', width=1)
+        draw.ellipse([860, ry + 21, 878, ry + 39], fill='#14B8A6' if j != 1 else '#E07A4F')
+        draw.rounded_rectangle([896, ry + 18, 1080, ry + 30], radius=3, fill='#6B857E')
+        draw.rounded_rectangle([896, ry + 36, 1020, ry + 44], radius=2, fill='#344A44')
     img.save(dest)
 
 
@@ -184,31 +190,40 @@ class TestP2P3GoldenTenSlideFixtureEndToEnd(unittest.TestCase):
             # 1. Create a real mock screenshot for feature-split
             _make_sample_dashboard_png(deck / 'ingest' / 'media' / 'dashboard.png')
 
-            # 2. Write a custom Hero cover HTML in hero/01.html (tests Hero escape hatch!)
+            # 2. Write a custom Hero cover HTML harmonized with the l2 Editorial Emerald & Ivory palette
             hero_dir = deck / 'hero'
             hero_dir.mkdir(exist_ok=True)
             (hero_dir / '01.html').write_text(
                 '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
                 '<link rel="stylesheet" href="style.css">'
                 '<style>'
-                '.hero-bg{position:absolute;left:0;top:0;width:1600px;height:900px;background:linear-gradient(135deg,#0B1F3A 0%,#14396B 60%,#1E62FF 100%);}'
-                '.hero-pill{position:absolute;left:96px;top:140px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,0.14);color:#93C5FD;font-size:16px;font-weight:600;letter-spacing:2px;}'
-                '.hero-title{position:absolute;left:96px;top:220px;width:960px;font-family:"APHT Heavy",sans-serif;font-size:66px;line-height:1.18;color:#FFFFFF;}'
-                '.hero-sub{position:absolute;left:96px;top:410px;width:820px;font-size:24px;line-height:1.5;color:#CBD5E1;}'
-                '.hero-bar{position:absolute;left:96px;top:540px;width:140px;height:5px;background:#38BDF8;border-radius:3px;}'
-                '.hero-meta{position:absolute;left:96px;top:760px;font-size:18px;color:#94A3B8;}'
-                '.hero-card{position:absolute;right:96px;top:230px;width:360px;height:420px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);padding:32px;box-sizing:border-box;}'
-                '.hero-num{font-family:"DDIN",sans-serif;font-size:74px;font-weight:700;color:#38BDF8;line-height:1;}'
-                '.hero-lbl{font-size:18px;color:#E2E8F0;margin-top:12px;}'
-                '</style></head><body><div class="stage" data-layout="cover">'
+                '.hero-bg{position:absolute;left:0;top:0;width:1600px;height:900px;background:#0B2E29;}'
+                '.hero-side{position:absolute;right:0;top:0;width:490px;height:900px;background:#0F3D36;border-left:1px solid #1E5A50;}'
+                '.hero-top{position:absolute;left:0;top:0;width:1600px;height:5px;background:#C2592B;}'
+                '.hero-pill{position:absolute;left:96px;top:156px;font-family:"DDIN",sans-serif;font-size:14px;font-weight:700;letter-spacing:.22em;color:#E08C63;}'
+                '.hero-title{position:absolute;left:96px;top:214px;width:920px;font-family:"APHT Black",sans-serif;font-size:66px;line-height:1.18;color:#FAF8F5;}'
+                '.hero-bar{position:absolute;left:96px;top:412px;width:96px;height:4px;background:#C2592B;border-radius:2px;}'
+                '.hero-sub{position:absolute;left:96px;top:452px;width:820px;font-size:22px;line-height:1.65;color:#B8CEC8;}'
+                '.hero-meta{position:absolute;left:96px;bottom:64px;font-size:15px;letter-spacing:.08em;color:#82A39B;}'
+                '.hero-stat-lbl{font-family:"DDIN",sans-serif;font-size:12px;font-weight:700;letter-spacing:.18em;color:#82A39B;}'
+                '.hero-num{font-family:"DDIN",sans-serif;font-size:74px;font-weight:700;color:#FAF8F5;line-height:1;margin-top:10px;}'
+                '.hero-num.warm{color:#E08C63;}'
+                '.hero-desc{font-size:16px;color:#B8CEC8;margin-top:10px;}'
+                '.hero-div{width:350px;height:1px;background:#1E5A50;margin:44px 0;}'
+                '</style></head><body><div class="stage" data-layout="cover" style="background:#0B2E29">'
                 '<div class="hero-bg" data-bg></div>'
+                '<div class="hero-side"></div>'
+                '<div class="hero-top"></div>'
                 '<div class="hero-pill">2026 ENERGY DIGITAL PLATFORM</div>'
-                '<div class="hero-title">新型电力系统全域数智感知平台</div>'
-                '<div class="hero-sub">从源网荷储毫秒级感知到 AI 辅助调度决策，构建安全高效的零碳电网底座</div>'
+                '<div class="hero-title">新型电力系统<br>全域数智感知平台</div>'
                 '<div class="hero-bar"></div>'
-                '<div class="hero-card">'
-                '<div class="hero-num">99.98%</div><div class="hero-lbl">主网遥测在线可用率</div>'
-                '<div class="hero-num" style="margin-top:44px">18.5%</div><div class="hero-lbl">储能峰谷套利综合收益提升</div>'
+                '<div class="hero-sub">从源网荷储毫秒级感知到 AI 辅助调度决策，构建安全高效的零碳电网底座</div>'
+                '<div style="position:absolute;right:70px;top:220px;width:350px">'
+                '<div class="hero-stat-lbl">TELEMETRY AVAILABILITY</div>'
+                '<div class="hero-num">99.98%</div><div class="hero-desc">主网遥测在线可用率</div>'
+                '<div class="hero-div"></div>'
+                '<div class="hero-stat-lbl">STORAGE ARBITRAGE LIFT</div>'
+                '<div class="hero-num warm">+18.5%</div><div class="hero-desc">储能峰谷套利综合收益提升</div>'
                 '</div>'
                 '<div class="hero-meta">智汇能源科技 · 年度产品与架构汇报 · 2026</div>'
                 '</div></body></html>',

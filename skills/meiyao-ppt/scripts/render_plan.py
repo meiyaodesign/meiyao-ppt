@@ -67,26 +67,30 @@ TIME_CAT = re.compile(
 
 MARGIN = 96
 CONTENT_RIGHT = 1504
-CONTENT_BOTTOM = 800
-TOP = 160
+CONTENT_BOTTOM = 804
+TOP = 74
 
 EXTRA_CSS = """
-.p-title{position:absolute;left:96px;width:1210px;font-family:'APHT Black';color:var(--ink);
-  letter-spacing:.01em;line-height:1.22;margin:0}
-.p-lead{position:absolute;left:98px;width:900px;font-size:19px;line-height:1.8;color:var(--body)}
-.p-kick{position:absolute;left:100px;top:118px}
-.rule{position:absolute;left:100px;height:4px;border-radius:2px;background:var(--rule)}
+.p-title{position:absolute;left:96px;width:1320px;font-family:'APHT Black';color:var(--ink);
+  letter-spacing:.005em;line-height:1.22;margin:0}
+.p-lead{position:absolute;left:96px;width:1240px;font-size:17px;line-height:1.55;color:var(--muted)}
+.p-kick{position:absolute;left:96px;top:40px;color:var(--accent);font-weight:700;letter-spacing:.14em}
+.hdr-rule{position:absolute;left:96px;width:1408px;height:1px;background:var(--line)}
+.ftr-rule{position:absolute;left:96px;top:836px;width:1408px;height:1px;background:var(--line)}
+.rule{position:absolute;left:96px;height:4px;border-radius:2px;background:var(--accent)}
 .rowline{position:absolute;left:96px;width:1408px;height:1px;background:var(--line)}
-.rownum{font-family:'DDIN';font-size:17px;color:var(--accent);letter-spacing:.08em}
-.rowtext{font-size:21px;line-height:1.55;color:var(--ink);letter-spacing:.005em}
-.cardname{font-family:'APHT Heavy';font-size:24px;color:var(--ink);letter-spacing:.02em;line-height:1.35}
-.carddesc{font-size:15px;line-height:1.7;color:var(--body);margin-top:10px}
-.cardidx{position:absolute;right:22px;top:14px;font-family:'DDIN';font-size:26px;color:rgba(30,98,255,.16)}
+.rownum{font-family:'DDIN';font-size:18px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.rowtext{font-size:20px;line-height:1.55;color:var(--ink);letter-spacing:.005em}
+.cardname{font-family:'APHT Heavy';font-size:22px;color:var(--ink);letter-spacing:.01em;line-height:1.35}
+.carddesc{font-size:16px;line-height:1.68;color:var(--body);margin-top:8px}
+.cardidx{position:absolute;right:24px;top:20px;font-family:'DDIN';font-size:16px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.icon-badge{width:46px;height:46px;border-radius:10px;background:var(--accent-soft,#EAF3F0);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-accent{position:absolute;left:0;top:0;width:100%;height:4px;background:var(--accent);border-radius:10px 10px 0 0}
 .tblhead{position:absolute;left:96px;width:1408px;background:var(--accent);border-radius:8px}
 .tblcell{position:absolute;font-size:16px;color:var(--ink);line-height:1.4;padding:0 18px;
   display:flex;align-items:center}
-.tblcell.hd{color:#fff;font-family:'APHT Heavy';font-size:16px;letter-spacing:.04em}
-.tblrowbg{position:absolute;left:96px;width:1408px;background:rgba(30,98,255,.045);border-radius:6px}
+.tblcell.hd{color:#fff;background:var(--accent);font-family:'APHT Heavy';font-size:16px;letter-spacing:.04em}
+.tblrowbg{position:absolute;left:96px;width:1408px;background:var(--zebra,#F3EFE8);border-radius:6px}
 .tblcap{position:absolute;left:96px;width:1408px;font-family:'DDIN';font-size:11px;
   letter-spacing:.18em;color:var(--muted)}
 .artbox{position:absolute;border-radius:16px;overflow:hidden;border:1px solid var(--line);
@@ -281,15 +285,19 @@ def norm(s):
     return re.sub(r'[\s，。；：、！？,.;:!?（）()“”"\'‘’]', '', s or '')
 
 
-def fit_title(title, width=1210):
-    """返回 (字号, 行数)；宁可变小不留半行字。"""
-    for size in (64, 58, 52, 46, 42):
-        # 普惠体 Black 的实际字宽约 1.1em，按 1.1 估行数，别信 1em
-        cpl = width / (float(size) * 1.1)
+def fit_title(title, width=1320):
+    """返回 (字号, 行数)；编辑风克制大标题，优先单行利落呈现。"""
+    for size in (44, 40, 36, 32):
+        cpl = width / (float(size) * 1.08)
+        lines = max(1, int(math.ceil(wchars(title) / cpl)))
+        if lines <= 1:
+            return size, 1
+    for size in (38, 34):
+        cpl = width / (float(size) * 1.08)
         lines = max(1, int(math.ceil(wchars(title) / cpl)))
         if lines <= 2:
             return size, lines
-    return 42, 3
+    return 32, 3
 
 
 def line_count(text, width, size):
@@ -342,7 +350,8 @@ class Renderer(object):
                 ptxt = preset_css.read_text(encoding='utf-8')
                 for css_var, pal_key in (('--accent', 'accent'), ('--accent-2', 'accent2'),
                                          ('--ink', 'ink'), ('--muted', 'muted'),
-                                         ('--surface', 'surface'), ('--line', 'line')):
+                                         ('--surface', 'surface'), ('--line', 'line'),
+                                         ('--zebra', 'zebra'), ('--accent-soft', 'accent_soft')):
                     mm = re.search(rf'{re.escape(css_var)}\s*:\s*#([0-9A-Fa-f]{{6}})\b', ptxt)
                     if mm:
                         self.palette[pal_key] = mm.group(1).upper()
@@ -415,36 +424,32 @@ class Renderer(object):
     def chrome(self, page):
         no = page['no']
         sec = page.get('section') or page.get('kicker') or ''
-        sub = '<span>%s</span>' % esc(self.brand_sub) if self.brand_sub else ''
+        foot_left = '%s · %s' % (esc(self.brand), esc(self.meta)) if self.meta and self.meta != 'DOCUMENT / DECK' else esc(self.brand)
         return (
-            '<div class="grid"></div><div class="glow a"></div><div class="glow b"></div>\n'
-            '  <div class="topbar"></div>\n'
-            '  <div class="brand"><span class="mark">G</span><b>%s</b>%s</div>\n'
-            '  <div class="meta">%s</div>\n'
-            '  <div class="pg">%02d<i>/ %d</i></div>\n'
-            '  <div class="foot"><span>%s</span><span>%s</span><span>%s</span></div>'
-            % (esc(self.brand), sub, esc(self.meta), no, self.total,
-               esc(self.brand).upper()[:24], esc(sec)[:40], esc(self.year))
+            '<div class="topbar"></div>\n'
+            '  <div class="pg" style="top:36px;right:96px;font-size:14px;color:var(--muted)">%02d<i>/ %d</i></div>\n'
+            '  <div class="ftr-rule"></div>\n'
+            '  <div class="foot" style="left:96px;right:96px;bottom:22px;font-size:12px;letter-spacing:.08em">'
+            '<span>%s</span><span>%s</span><span>%s</span></div>'
+            % (no, self.total, foot_left, esc(sec)[:40], esc(self.year))
         )
 
     def kicker(self, page, text=None, x=None):
-        t = text if text is not None else (page.get('kicker') or '')
+        t = text if text is not None else (page.get('kicker') or (self.brand.upper() if self.brand else ''))
         if not t:
             return ''
         left = 'left:%dpx;' % x if x is not None else ''
         return '<div class="kick p-kick" style="%s">%s</div>' % (left, esc(t))
 
-    def heading(self, page, width=1210, top=TOP, x=None):
+    def heading(self, page, width=1320, top=TOP, x=None):
         title = page.get('title') or ''
         size, lines = fit_title(title, width)
         if lines > 2:
-            self.warn(page, '标题约 %d 字宽，超过两行，已压到 42px，建议缩短' % int(wchars(title)))
+            self.warn(page, '标题约 %d 字宽，超过两行，已压到 32px，建议缩短' % int(wchars(title)))
         used_lines = min(lines, 2)
-        # 字体实际行盒比 1.22 行距高，按 1.35 预留，避免第二轮压到导语
-        dy = int(size * 1.35 * used_lines)
+        dy = int(size * 1.32 * used_lines)
         shown = title
         if lines >= 2 and len(title) >= 8:
-            # 两行时在中间附近断行，避免「一 / 键聚焦」这种断法
             cut = (len(title) + 1) // 2
             while cut < len(title) - 2 and title[cut - 1].isascii() and title[cut - 1].isalnum() \
                     and title[cut].isascii() and title[cut].isalnum():
@@ -457,22 +462,24 @@ class Renderer(object):
                       % (left, top, size, width, shown))
         return html_title, top + dy
 
-    def lead(self, page, top, width=900, x=None):
+    def lead(self, page, top, width=1240, x=None):
         lead = page.get('lead') or ''
         if not lead:
-            return '', top
-        size = 19 if width > 600 else 17
+            return '<div class="hdr-rule" style="top:%dpx"></div>' % (top + 14), top + 28
+        size = 17 if width > 600 else 16
         lines = line_count(lead, width, size)
         if lines > 2 and width > 600:
             self.warn(page, '导语 %d 行，超过两行，建议压到 90 字以内' % lines)
-        h = int(size * 1.8 * lines)
+        h = int(size * 1.55 * lines)
         left = 'left:%dpx;' % x if x is not None else ''
-        block = ('<div class="p-lead" style="%stop:%dpx;width:%dpx;font-size:%dpx">%s</div>'
-                 % (left, top + 14, width, size, esc(lead)))
-        return block, top + 14 + h
+        rule_y = top + 12 + h + 14
+        block = ('<div class="p-lead" style="%stop:%dpx;width:%dpx;font-size:%dpx">%s</div>\n'
+                 '  <div class="hdr-rule" style="top:%dpx"></div>'
+                 % (left, top + 10, width, size, esc(lead), rule_y))
+        return block, rule_y + 18
 
     def content_top(self, y):
-        return max(340, min(y + 26, CONTENT_BOTTOM - 260))
+        return max(206, min(y + 14, CONTENT_BOTTOM - 260))
 
     def notes_text(self, page):
         bits = []
@@ -566,8 +573,9 @@ class Renderer(object):
         title, y = self.heading(page, width=wide, top=252)
         out.append(title)
         out.append('<div class="rule" style="top:%dpx;width:120px"></div>' % (y + 6))
-        lead, y = self.lead(page, y + 34)
-        out.append(lead)
+        if page.get('lead'):
+            out.append('<div class="p-lead" style="top:%dpx;width:%dpx;font-size:20px">%s</div>'
+                       % (y + 34, wide, esc(page['lead'])))
         chips = []
         for num, cap in (page.get('stats') or [])[:3]:
             chips.append('<div class="chip"><b>%s</b><span>%s</span></div>' % (esc(num), esc(cap)))
@@ -602,32 +610,41 @@ class Renderer(object):
         return '\n  '.join(out)
 
     def l_agenda(self, page):
+        """Editorial 2-column agenda: left architectural accent anchor panel + right hairline chapter list."""
         out = [self.chrome(page)]
-        out.append(self.kicker(page, 'CONTENTS / 目录'))
-        title, y = self.heading(page)
-        out.append(title)
         items = page.get('items') or []
         if len(items) > 8:
             self.warn(page, '目录 %d 条，只放前 8 条' % len(items))
             items = items[:8]
-        cols = 1 if len(items) <= 4 else 2
-        per = int(math.ceil(len(items) / float(cols)))
-        start = max(y + 46, 360)
-        step = min(96, (CONTENT_BOTTOM - start) // max(1, per))
+        # Left deep-accent architectural panel
+        out.append('<div style="position:absolute;left:96px;top:92px;width:420px;height:696px;'
+                   'border-radius:14px;background:var(--accent);padding:52px 44px">'
+                   '<div style="font-family:\'DDIN\';font-size:13px;letter-spacing:.22em;color:rgba(255,255,255,.72)">CONTENTS / 目录</div>'
+                   '<div style="font-family:\'APHT Black\';font-size:48px;line-height:1.2;color:#FFFFFF;margin-top:22px">%s</div>'
+                   '<div style="width:64px;height:4px;background:var(--accent-2);border-radius:2px;margin-top:28px"></div>'
+                   '<div style="position:absolute;left:44px;bottom:48px;right:44px;font-size:16px;line-height:1.65;color:rgba(255,255,255,.82)">%s</div>'
+                   '</div>' % (esc(page.get('title') or '汇报目录'), esc(self.plan.get('title') or self.brand)))
+        # Right spacious chapter rows with hairline dividers
+        rx, rw = 576, 928
+        n = max(1, len(items))
+        top_y = 112
+        avail = 660
+        step = min(156, avail // n)
         for i, it in enumerate(items):
-            c, r = i // per, i % per
-            x = 96 + c * 700
-            yy = start + r * step
-            out.append('<div class="rownum" style="position:absolute;left:%dpx;top:%dpx">%02d</div>'
-                       % (x, yy + 8, i + 1))
-            out.append('<div class="rowtext" style="position:absolute;left:%dpx;top:%dpx;width:560px;'
-                       'font-size:24px">%s</div>' % (x + 64, yy, esc(it['text'])))
-            if i < len(items) - per * c - 1:
-                out.append('<div class="rowline" style="left:%dpx;top:%dpx;width:600px"></div>'
-                           % (x, yy + step - 12))
-        if cols == 2:
-            out.append('<div style="position:absolute;left:800px;top:%dpx;width:1px;height:%dpx;'
-                       'background:var(--line)"></div>' % (start - 10, per * step - 20))
+            name, desc = self.split_name(it['text'])
+            yy = top_y + i * step
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:1px;background:var(--line)"></div>'
+                       % (rx, yy, rw))
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;font-family:\'DDIN\';'
+                       'font-size:38px;font-weight:700;color:var(--accent);line-height:1">%02d</div>'
+                       % (rx, yy + 28, i + 1))
+            out.append('<div class="cardname" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:26px">%s</div>'
+                       % (rx + 84, yy + 24, rw - 92, esc(name)))
+            if desc:
+                out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:16px;margin-top:0">%s</div>'
+                           % (rx + 84, yy + 64, rw - 92, esc(desc)))
+        out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:1px;background:var(--line)"></div>'
+                   % (rx, top_y + n * step, rw))
         return '\n  '.join(out)
 
     def l_section(self, page):
@@ -689,47 +706,54 @@ class Renderer(object):
         icons_hint = page.get('icons') or []
         variant = (page.get('variant') or '').strip().lower()
         n = min(len(items), 8)
+        top_zone = self.content_top(y)
+        avail_h = CONTENT_BOTTOM - top_zone
         if n <= 3 or variant == '3col':
-            cols, cw, ch = max(1, min(n, 3)), 448, 280
+            cols, cw = max(1, min(n, 3)), 450
             rows = 1 if n <= 3 else 2
+            ch = min(380, avail_h - 40) if rows == 1 else min(256, (avail_h - 24) // 2)
         elif n == 4 or variant == '2x2':
-            cols, cw, ch = 2, 688, 224
-            rows = 2
+            cols, cw, rows = 2, 688, 2
+            ch = min(216, (avail_h - 32) // 2)
         elif n <= 6 or variant == '2x3':
-            cols, cw, ch = 3, 448, 220
-            rows = 2
+            cols, cw, rows = 3, 450, 2
+            ch = min(220, (avail_h - 32) // 2)
         else:
-            cols, cw, ch = 4, 334, 224
-            rows = 2
-        gap = 24
+            cols, cw, rows = 4, 334, 2
+            ch = min(220, (avail_h - 32) // 2)
+        gap = 32
         grid_w = cols * cw + (cols - 1) * gap
+        grid_h = rows * ch + (rows - 1) * gap
         left = MARGIN + max(0, (1408 - grid_w) // 2)
-        start = max(self.content_top(y), CONTENT_BOTTOM - rows * ch - (rows - 1) * gap)
+        start = top_zone + max(0, (avail_h - grid_h) // 2)
         for i, it in enumerate(items[:8]):
             c, r = i % cols, i // cols
             x = left + c * (cw + gap)
             yy = start + r * (ch + gap)
             name, desc = self.split_name(it['text'])
             hint = icons_hint[i] if i < len(icons_hint) else ''
-            ic_html = self.semantic_icon_html(name, explicit_hint=hint, size=32)
-            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;'
-                       'padding:22px 24px"><div class="cardidx">%02d</div>'
-                       % (x, yy, cw, ch, i + 1))
+            ic_html = self.semantic_icon_html(name, explicit_hint=hint, size=26)
+            stripe_col = 'var(--accent-2)' if (i == 0 and n <= 4) else 'var(--accent)'
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:28px 28px 24px">'
+                       '<div class="card-accent" style="background:%s"></div>'
+                       '<div class="cardidx">%02d</div>'
+                       % (x, yy, cw, ch, stripe_col, i + 1))
             if ic_html:
-                out.append('<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">%s'
+                out.append('<div style="display:flex;align-items:center;gap:14px">'
+                           '<div class="icon-badge">%s</div>'
                            '<div class="cardname" style="width:%dpx;font-size:%dpx">%s</div></div>'
-                           % (ic_html, cw - 110, 21 if cols >= 4 else 23, esc(name)))
+                           % (ic_html, cw - 148, 20 if cols >= 4 else 23, esc(name)))
             else:
                 out.append('<div class="cardname" style="width:%dpx;font-size:%dpx">%s</div>'
-                           % (cw - 60, 21 if cols >= 4 else 24, esc(name)))
+                           % (cw - 88, 20 if cols >= 4 else 23, esc(name)))
             if desc:
-                out.append('<div class="carddesc" style="width:%dpx;font-size:%dpx">%s</div>'
-                           % (cw - 52, 14 if cols >= 4 else 15.5, esc(desc)))
+                out.append('<div class="carddesc" style="width:%dpx;font-size:%dpx;margin-top:18px;line-height:1.72">%s</div>'
+                           % (cw - 56, 15.5 if cols >= 4 else 18, esc(desc)))
             out.append('</div>')
         return '\n  '.join(out)
 
     def l_feature_split(self, page):
-        """Golden Family #5: Big screenshot / product visual + structured insight sidebar (variants: img-right / img-left / top-visual)."""
+        """Golden Family #5: Editorial showcase split — frameless hairline insights + crisp browser-bezel visual."""
         out = [self.chrome(page)]
         out.append(self.kicker(page))
         title, y = self.heading(page)
@@ -740,62 +764,82 @@ class Renderer(object):
         items = page.get('items') or []
         icons_hint = page.get('icons') or []
         variant = (page.get('variant') or 'img-right').strip().lower()
-        top = max(self.content_top(y), 252)
-        avail_h = CONTENT_BOTTOM - top
+        top = self.content_top(y) + 8
+        avail_h = CONTENT_BOTTOM - top - 8
         if not imgs:
             return self.l_cards(page) if 3 <= len(items) <= 6 else self.l_bullets(page)
         im0 = imgs[0]
         src = self.resolve_media(page, im0)
+
+        def _device_frame(fx, fy, fw, fh):
+            bar_h = 34
+            return (
+                '<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:0;overflow:hidden">'
+                '<div style="position:absolute;left:0;top:0;width:%dpx;height:%dpx;background:var(--zebra,#F3EFE8);'
+                'border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 16px">'
+                '<span style="width:9px;height:9px;border-radius:50%%;background:#E07A5F"></span>'
+                '<span style="width:9px;height:9px;border-radius:50%%;background:#E9C46A"></span>'
+                '<span style="width:9px;height:9px;border-radius:50%%;background:#2A9D8F"></span>'
+                '<span style="margin-left:10px;font-family:\'DDIN\';font-size:11px;color:var(--muted);letter-spacing:.08em">%s</span>'
+                '</div>'
+                '<div style="position:absolute;left:12px;top:%dpx;width:%dpx;height:%dpx;display:flex;align-items:center;justify-content:center">'
+                '<img src="%s" alt="%s" style="width:100%%;height:100%%;object-fit:contain"></div></div>'
+                % (fx, fy, fw, fh, fw, bar_h, esc(im0.get('alt') or 'LIVE SYSTEM PREVIEW'),
+                   bar_h + 10, fw - 24, fh - bar_h - 20, esc(src), esc(im0.get('alt') or page.get('title') or ''))
+            )
+
         if variant == 'top-visual':
             ih = int(avail_h * 0.62)
-            out.append('<div class="featimg" style="left:%dpx;top:%dpx;width:1408px;height:%dpx;padding:8px">'
-                       '<img src="%s" alt="%s" style="object-fit:contain"></div>'
-                       % (MARGIN, top, ih, esc(src), esc(im0.get('alt') or page.get('title') or '')))
+            out.append(_device_frame(MARGIN, top, 1408, ih))
             cols = max(1, min(len(items), 3))
-            cw = int((1408 - (cols - 1) * 24) / cols)
-            by = top + ih + 20
-            bh = avail_h - ih - 20
+            cw = int((1408 - (cols - 1) * 32) / cols)
+            by = top + ih + 26
             for i, it in enumerate(items[:3]):
                 name, desc = self.split_name(it['text'])
-                x = MARGIN + i * (cw + 24)
-                ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=26)
-                out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:16px 20px">'
-                           % (x, by, cw, bh))
-                if ic:
-                    out.append('<div style="display:flex;align-items:center;gap:10px">%s<div class="cardname" style="font-size:18px">%s</div></div>' % (ic, esc(name)))
-                else:
-                    out.append('<div class="cardname" style="font-size:18px">%s</div>' % esc(name))
+                x = MARGIN + i * (cw + 32)
+                ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=24)
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:2px;background:var(--accent)"></div>' % (x, by, cw))
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;display:flex;align-items:center;gap:10px">%s'
+                           '<div class="cardname" style="font-size:19px">%s</div></div>' % (x, by + 16, cw, ic, esc(name)))
                 if desc:
-                    out.append('<div class="carddesc" style="font-size:14px;margin-top:6px">%s</div>' % esc(desc))
-                out.append('</div>')
+                    out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:15px;margin-top:0">%s</div>'
+                               % (x, by + 52, cw, esc(desc)))
             return '\n  '.join(out)
 
-        img_w, txt_w, gap = 860, 512, 36
-        img_x = MARGIN if variant == 'img-left' else (MARGIN + txt_w + gap)
-        txt_x = (MARGIN + img_w + gap) if variant == 'img-left' else MARGIN
-        out.append('<div class="featimg" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:10px">'
-                   '<img src="%s" alt="%s" style="object-fit:contain"></div>'
-                   % (img_x, top, img_w, avail_h, esc(src), esc(im0.get('alt') or page.get('title') or '')))
+        img_w, txt_w, gap = 856, 504, 48
+        img_x = MARGIN if variant in ('img-left', 'right') else (MARGIN + txt_w + gap)
+        txt_x = (MARGIN + img_w + gap) if variant in ('img-left', 'right') else MARGIN
+        out.append(_device_frame(img_x, top, img_w, avail_h))
+        # Frameless editorial hairline insight list (inspired by Claude Editorial Minimal)
         n = max(1, min(len(items), 5))
-        card_gap = 16
-        ch = int((avail_h - (n - 1) * card_gap) / n)
+        step = min(172, avail_h // n)
+        start_y = top + max(0, (avail_h - n * step) // 2)
         for i, it in enumerate(items[:5]):
             name, desc = self.split_name(it['text'])
-            yy = top + i * (ch + card_gap)
-            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=28)
-            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:16px 20px">'
-                       % (txt_x, yy, txt_w, ch))
+            yy = start_y + i * step
+            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=24)
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:1px;background:var(--line)"></div>'
+                       % (txt_x, yy, txt_w))
             if ic:
-                out.append('<div style="display:flex;align-items:center;gap:10px">%s<div class="cardname" style="font-size:19px">%s</div></div>' % (ic, esc(name)))
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;display:flex;align-items:center;gap:14px">'
+                           '<div class="icon-badge" style="width:40px;height:40px">%s</div>'
+                           '<div><div style="font-family:\'DDIN\';font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.1em">0%d · KEY FEATURE</div>'
+                           '<div class="cardname" style="font-size:21px;margin-top:2px">%s</div></div></div>'
+                           % (txt_x, yy + 20, txt_w, ic, i + 1, esc(name)))
             else:
-                out.append('<div class="cardname" style="font-size:19px">%02d · %s</div>' % (i + 1, esc(name)))
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx">'
+                           '<div style="font-family:\'DDIN\';font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.1em">0%d · KEY FEATURE</div>'
+                           '<div class="cardname" style="font-size:21px;margin-top:4px">%s</div></div>'
+                           % (txt_x, yy + 20, txt_w, i + 1, esc(name)))
             if desc:
-                out.append('<div class="carddesc" style="font-size:14.5px;margin-top:6px">%s</div>' % esc(desc))
-            out.append('</div>')
+                out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:15.5px;margin-top:0">%s</div>'
+                           % (txt_x + (54 if ic else 0), yy + 76, txt_w - (54 if ic else 0), esc(desc)))
+        out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:1px;background:var(--line)"></div>'
+                   % (txt_x, start_y + n * step, txt_w))
         return '\n  '.join(out)
 
     def l_hierarchy(self, page):
-        """Golden Family #9: Clean layered architecture stack with colored layer badges & icons."""
+        """Golden Family #9: Architectural layered stack with stepped tier badges & pure white content bars."""
         out = [self.chrome(page)]
         out.append(self.kicker(page))
         title, y = self.heading(page)
@@ -805,30 +849,38 @@ class Renderer(object):
         items = page.get('items') or []
         icons_hint = page.get('icons') or []
         n = max(1, min(len(items), 5))
-        top = max(self.content_top(y), 254)
-        gap = 18
-        rh = int((CONTENT_BOTTOM - top - (n - 1) * gap) / n)
-        badge_w = 240
+        top_zone = self.content_top(y) + 12
+        avail_h = CONTENT_BOTTOM - top_zone - 12
+        gap = 20
+        rh = min(118, int((avail_h - (n - 1) * gap) / n))
+        total_h = n * rh + (n - 1) * gap
+        start_y = top_zone + max(0, (avail_h - total_h) // 2)
+        badge_w = 270
         for i, it in enumerate(items[:5]):
             name, desc = self.split_name(it['text'])
-            yy = top + i * (rh + gap)
-            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=28)
-            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:0">'
-                       % (MARGIN, yy, 1408, rh))
-            out.append('<div style="position:absolute;left:0;top:0;width:%dpx;height:%dpx;'
-                       'background:var(--accent);border-radius:6px 0 0 6px;display:flex;align-items:center;'
-                       'justify-content:center;color:#fff;font-family:\'APHT Heavy\';font-size:19px;padding:0 16px">%s</div>'
-                       % (badge_w, rh, esc(name)))
+            yy = start_y + i * (rh + gap)
+            tier = 'L%d' % (n - i)
+            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=24)
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:1408px;height:%dpx;padding:0;overflow:hidden">'
+                       % (MARGIN, yy, rh))
+            bg_col = 'var(--accent-2)' if i == 0 else 'var(--accent)'
+            out.append('<div style="position:absolute;left:0;top:0;width:%dpx;height:%dpx;background:%s;'
+                       'display:flex;align-items:center;gap:14px;padding:0 28px;color:#FFFFFF">'
+                       '<span style="font-family:\'DDIN\';font-size:15px;font-weight:700;padding:4px 10px;'
+                       'border-radius:6px;background:rgba(255,255,255,.18)">%s</span>'
+                       '<span style="font-family:\'APHT Heavy\';font-size:20px">%s</span></div>'
+                       % (badge_w, rh, bg_col, tier, esc(name)))
             body_txt = desc or name
+            badge_el = ('<div class="icon-badge" style="width:42px;height:42px">%s</div>' % ic) if ic else ''
             out.append('<div style="position:absolute;left:%dpx;top:0;width:%dpx;height:%dpx;'
-                       'display:flex;align-items:center;gap:14px;padding:0 24px">%s'
-                       '<div class="rowtext" style="font-size:17px">%s</div></div>'
-                       % (badge_w, 1408 - badge_w, rh, ic, esc(body_txt)))
+                       'display:flex;align-items:center;gap:18px;padding:0 32px">%s'
+                       '<div class="rowtext" style="font-size:18px;color:var(--ink)">%s</div></div>'
+                       % (badge_w, 1408 - badge_w, rh, badge_el, esc(body_txt)))
             out.append('</div>')
         return '\n  '.join(out)
 
     def l_statement(self, page):
-        """Golden Family #10b: Editorial big-number / hero-conclusion slide."""
+        """Golden Family #10b: Magazine editorial hero-metric slide (inspired by Claude Editorial Minimal)."""
         out = [self.chrome(page)]
         out.append(self.kicker(page))
         title, y = self.heading(page)
@@ -841,27 +893,44 @@ class Renderer(object):
             m = re.search(r'[+-]?\d+(?:\.\d+)?\s*(?:%|倍|万|亿|天|秒|小时|GW|MW|kW)?', items[0]['text'])
             if m:
                 hero_stat = m.group(0).strip()
-        top = max(self.content_top(y), 270)
+        top = self.content_top(y) + 24
+        avail_h = CONTENT_BOTTOM - top - 16
         if hero_stat:
-            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:540px;font-family:\'DDIN\';'
-                       'font-size:108px;font-weight:700;line-height:1;color:var(--accent)">%s</div>'
-                       % (MARGIN, top + 20, esc(hero_stat)))
-            right_x, right_w = 680, 824
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:510px">'
+                       '<div style="font-family:\'DDIN\';font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--accent-2)">KEY IMPACT / 核心量化收益</div>'
+                       '<div style="font-family:\'DDIN\';font-size:112px;font-weight:700;line-height:1.05;color:var(--accent);margin-top:18px">%s</div>'
+                       '<div style="width:72px;height:4px;background:var(--accent-2);border-radius:2px;margin-top:24px"></div>'
+                       '<div style="font-family:\'APHT Heavy\';font-size:24px;line-height:1.45;color:var(--ink);margin-top:24px">%s</div>'
+                       '<div style="font-size:16px;line-height:1.7;color:var(--muted);margin-top:14px">%s</div>'
+                       '</div>' % (MARGIN, top + 24, esc(hero_stat),
+                                   esc(page.get('title') or ''),
+                                   esc(page.get('lead') or '基于真实运行结算与全链路实测口径综合核算')))
+            out.append('<div style="position:absolute;left:648px;top:%dpx;width:1px;height:%dpx;background:var(--line)"></div>'
+                       % (top, avail_h))
+            right_x, right_w = 696, 808
         else:
             right_x, right_w = MARGIN, 1408
+        n = max(1, min(len(items), 4))
+        step = min(170, avail_h // n)
+        start_y = top + max(0, (avail_h - n * step) // 2)
         for i, it in enumerate(items[:4]):
             name, desc = self.split_name(it['text'])
-            yy = top + i * 124
-            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:2px;background:var(--line)"></div>'
+            yy = start_y + i * step
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:1px;background:var(--line)"></div>'
                        % (right_x, yy, right_w))
-            out.append('<div class="cardname" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:21px">%s</div>'
-                       % (right_x, yy + 14, right_w, esc(name)))
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;font-family:\'DDIN\';font-size:13px;font-weight:700;color:var(--accent-2);letter-spacing:.12em">%02d · VALUE DRIVER</div>'
+                       % (right_x, yy + 20, i + 1))
+            out.append('<div class="cardname" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:23px">%s</div>'
+                       % (right_x, yy + 44, right_w, esc(name)))
             if desc:
-                out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:15.5px">%s</div>'
-                           % (right_x, yy + 48, right_w, esc(desc)))
+                out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:16px;margin-top:0">%s</div>'
+                           % (right_x, yy + 82, right_w, esc(desc)))
+        out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:1px;background:var(--line)"></div>'
+                   % (right_x, start_y + n * step, right_w))
         return '\n  '.join(out)
 
     def l_steps(self, page):
+        """Golden Family #6: Modern connected milestone track with solid circular badges & clean pure-white cards."""
         out = [self.chrome(page)]
         out.append(self.kicker(page))
         title, y = self.heading(page)
@@ -871,28 +940,37 @@ class Renderer(object):
         items = page.get('items') or []
         icons_hint = page.get('icons') or []
         n = max(1, len(items))
-        gap = 24
+        gap = 26
         cw = int((1408 - (n - 1) * gap) / n)
-        size = 17.5 if cw < 300 else 19.5
-        lines = max(line_count(it['text'], cw - 44, size) for it in items) if items else 1
-        ch = clamp(96 + lines * int(size * 1.55), 196, 330)
-        base = max(self.content_top(y) + 64, 410)
-        out.append('<div class="rowline" style="top:%dpx;background:var(--rule);height:2px"></div>' % base)
+        size = 18.5 if cw < 320 else 20.5
+        top_zone = self.content_top(y)
+        avail_h = CONTENT_BOTTOM - top_zone
+        ch = min(264, max(224, avail_h - 190))
+        track_y = top_zone + max(56, (avail_h - ch - 96) // 2)
         for i, it in enumerate(items):
             x = MARGIN + i * (cw + gap)
             name, desc = self.split_name(it['text'])
-            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=26)
-            out.append('<div class="stepnum" style="position:absolute;left:%dpx;top:%dpx">%02d</div>'
-                       % (x, base - 58, i + 1))
-            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:18px 20px">'
-                       % (x, base + 18, cw, ch))
+            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=24)
+            badge_bg = 'var(--accent-2)' if i == n - 1 else 'var(--accent)'
+            if i < n - 1:
+                # Connector segment strictly between circle i and circle i+1 (never crossing text!)
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:2px;background:var(--line)"></div>'
+                           % (x + 56, track_y + 24, cw + gap - 64))
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:48px;height:48px;border-radius:50%%;'
+                       'background:%s;color:#FFFFFF;font-family:\'DDIN\';font-size:18px;font-weight:700;'
+                       'display:flex;align-items:center;justify-content:center">%02d</div>'
+                       % (x, track_y, badge_bg, i + 1))
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-family:\'DDIN\';font-size:12px;'
+                       'font-weight:700;letter-spacing:.14em;color:var(--muted)">PHASE %02d</div>'
+                       % (x, track_y - 24, cw, i + 1))
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:24px 22px">'
+                       '<div class="card-accent" style="background:%s"></div>'
+                       % (x, track_y + 72, cw, ch, badge_bg))
             if ic:
-                out.append('<div style="display:flex;align-items:center;gap:10px">%s<div class="cardname" style="font-size:%dpx">%s</div></div>'
-                           % (ic, int(size), esc(name)))
-            else:
-                out.append('<div class="cardname" style="font-size:%dpx">%s</div>' % (int(size), esc(name)))
+                out.append('<div class="icon-badge" style="width:42px;height:42px;margin-bottom:16px">%s</div>' % ic)
+            out.append('<div class="cardname" style="font-size:%dpx">%s</div>' % (int(size), esc(name)))
             if desc:
-                out.append('<div class="carddesc" style="font-size:14.5px;margin-top:8px">%s</div>' % esc(desc))
+                out.append('<div class="carddesc" style="font-size:16px;margin-top:12px;line-height:1.68">%s</div>' % esc(desc))
             out.append('</div>')
         return '\n  '.join(out)
 
@@ -1008,6 +1086,8 @@ class Renderer(object):
         out.append(self.kicker(page))
         title, y = self.heading(page)
         out.append(title)
+        lead, y = self.lead(page, y)
+        out.append(lead)
         table = page.get('table') or {}
         rows = table.get('rows') or []
         if not rows:
@@ -1020,11 +1100,13 @@ class Renderer(object):
         for r in ([head] if head else []) + body:
             while len(r) < ncols:
                 r.append('')
-        y0 = max(y + 30, 360)
-        head_h = 56
-        gap = 10
-        avail = CONTENT_BOTTOM - (y0 + (head_h + gap if head else 0)) - 40
-        row_h = int(min(64, avail / max(1, len(body))))
+        top_zone = self.content_top(y) + 16
+        head_h = 62
+        gap = 8
+        avail = CONTENT_BOTTOM - top_zone - (head_h + gap if head else 0) - 36
+        row_h = int(min(74, max(52, avail / max(1, len(body)))))
+        rect_h = (head_h + gap if head else 0) + len(body) * row_h
+        y0 = top_zone + max(0, (CONTENT_BOTTOM - top_zone - rect_h - 30) // 3)
         widths = table_widths(head, 1408, ncols, 380)
 
         # 预览层照常画；build_deck 会用 data-native 把它藏掉，换成原生表格
@@ -1054,9 +1136,8 @@ class Renderer(object):
         cap = table.get('caption') or ''
         if cap:
             out.append('<div class="tblcap" style="top:%dpx">%s</div>'
-                       % (y0 + (head_h + gap if head else 0) + len(body) * row_h, esc(cap)))
+                       % (y0 + rect_h + 10, esc(cap)))
 
-        rect_h = (head_h + gap if head else 0) + len(body) * row_h
         pal = self.palette
         self.native.append({
             'kind': 'table', 'rect': [MARGIN, y0, 1408, rect_h],
@@ -1064,7 +1145,7 @@ class Renderer(object):
             'col_widths': widths,
             'row_heights': ([head_h] if head else []) + [row_h] * len(body),
             'header_fill': pal['accent'], 'header_color': pal['head_text'],
-            'body_color': pal['ink'], 'body_fill': pal['surface'],
+            'body_color': pal['ink'], 'body_fill': 'FFFFFF',
             'zebra_fill': pal['zebra'], 'border_color': pal['line'],
             'font_px': 16, 'header_font_px': 16,
         })
@@ -1292,22 +1373,32 @@ class Renderer(object):
         pal = self.palette
         items = page.get('items') or []
         has_side = bool(items)
-        chart_x = MARGIN if not has_side else 540
-        chart_w = 1408 if not has_side else 964
-        y0 = max(self.content_top(y), 270)
-        h = int(min(480, CONTENT_BOTTOM - y0 - 16))
+        chart_x = MARGIN if not has_side else 564
+        chart_w = 1408 if not has_side else 940
+        y0 = self.content_top(y) + 18
+        h = int(min(540, CONTENT_BOTTOM - y0 - 14))
 
         if has_side:
+            # Frameless editorial takeaway list on the left (like Claude Editorial Minimal!)
             n = min(len(items), 4)
-            gap = 16
-            ch = int((h - (n - 1) * gap) / max(1, n))
+            step = min(176, h // max(1, n))
+            sy = y0 + max(0, (h - n * step) // 2)
             for i, it in enumerate(items[:4]):
                 name, desc = self.split_name(it['text'])
-                yy = y0 + i * (ch + gap)
-                out.append('<div class="card" style="left:%dpx;top:%dpx;width:416px;height:%dpx;padding:14px 18px">'
-                           '<div class="cardname" style="font-size:18px">%s</div>%s</div>'
-                           % (MARGIN, yy, ch, esc(name),
-                              ('<div class="carddesc" style="font-size:14px;margin-top:6px">%s</div>' % esc(desc)) if desc else ''))
+                yy = sy + i * step
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:424px;height:1px;background:var(--line)"></div>'
+                           % (MARGIN, yy))
+                out.append('<div style="position:absolute;left:%dpx;top:%dpx;font-family:\'DDIN\';font-size:12px;font-weight:700;color:var(--accent-2);letter-spacing:.12em">%02d · INSIGHT</div>'
+                           % (MARGIN, yy + 18, i + 1))
+                out.append('<div class="cardname" style="position:absolute;left:%dpx;top:%dpx;width:424px;font-size:21px">%s</div>'
+                           % (MARGIN, yy + 40, esc(name)))
+                if desc:
+                    out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:424px;font-size:15px;margin-top:0">%s</div>'
+                               % (MARGIN, yy + 76, esc(desc)))
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:424px;height:1px;background:var(--line)"></div>'
+                       % (MARGIN, sy + n * step))
+            out.append('<div style="position:absolute;left:540px;top:%dpx;width:1px;height:%dpx;background:var(--line)"></div>'
+                       % (y0, h))
 
         if not has_side and ctype == 'line':
             h = int(min(420, max(280, h)))
@@ -1474,20 +1565,24 @@ class Renderer(object):
         return '\n  '.join(out)
 
     def l_closing(self, page):
+        """Architectural editorial closing slide matching the active deck skin."""
         out = [self.chrome(page)]
-        out.append('<div class="bigclose">THANKS</div>')
-        out.append(self.kicker(page, 'CLOSING / 收束'))
-        out.append('<div class="p-title" style="top:300px;font-size:64px;width:900px">%s</div>'
+        out.append('<div style="position:absolute;right:0;top:0;width:540px;height:900px;background:var(--accent)">'
+                   '<div style="position:absolute;left:56px;top:310px;width:72px;height:4px;background:var(--accent-2);border-radius:2px"></div>'
+                   '<div style="position:absolute;left:56px;top:340px;width:440px;font-family:\'DDIN\';font-size:44px;font-weight:700;color:rgba(255,255,255,.28)">THANK YOU</div>'
+                   '<div style="position:absolute;left:56px;bottom:84px;width:440px;font-size:16px;color:rgba(255,255,255,.82)">%s · %s</div>'
+                   '</div>' % (esc(self.brand), esc(self.year)))
+        out.append('<div style="position:absolute;left:96px;top:256px;font-family:\'DDIN\';font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--accent-2)">CLOSING / 感谢聆听</div>')
+        out.append('<div class="p-title" style="left:96px;top:298px;font-size:56px;width:880px">%s</div>'
                    % esc(page['title']))
-        out.append('<div class="rule" style="top:430px;width:120px"></div>')
+        out.append('<div class="rule" style="left:96px;top:410px;width:96px;background:var(--accent)"></div>')
         items = page.get('items') or []
         for i, it in enumerate(items[:4]):
-            x = 100 + (i % 2) * 660
-            yy = 500 + (i // 2) * 96
-            out.append('<div class="rownum" style="position:absolute;left:%dpx;top:%dpx">%02d</div>'
-                       % (x, yy + 5, i + 1))
-            out.append('<div class="rowtext" style="position:absolute;left:%dpx;top:%dpx;width:560px;'
-                       'font-size:19px">%s</div>' % (x + 46, yy, esc(it['text'])))
+            yy = 468 + i * 74
+            out.append('<div class="rownum" style="position:absolute;left:96px;top:%dpx">%02d</div>'
+                       % (yy + 4, i + 1))
+            out.append('<div class="rowtext" style="position:absolute;left:148px;top:%dpx;width:780px;'
+                       'font-size:19px">%s</div>' % (yy, esc(it['text'])))
         return '\n  '.join(out)
 
     # ---------- composed variants ----------

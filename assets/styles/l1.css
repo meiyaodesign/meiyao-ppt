@@ -1,8 +1,24 @@
-/* L1 亮蓝玻璃 — baseline tokens already live in starters/light/style.css.
-   Append this preset after the starter to keep the style explicit. */
+/* L1 现代商务蓝 (Executive Slate-Blue) — append after starters/light/style.css */
 :root{
-  --ink:#0B2A5B; --body:#3D5273; --muted:#5A718F;
-  --accent:#1E62FF; --accent-2:#4FA6FF;
-  --bg0:#FFFFFF; --bg1:#E7F1FE; --bg2:#CFE4FB;
-  --card:rgba(255,255,255,.88); --line:rgba(11,42,91,.10);
+  --ink:#0F1E3A;
+  --body:#42526E;
+  --muted:#7A8AA3;
+  --accent:#1B57E8;
+  --accent-2:#0EA5E9;
+  --accent-soft:#EBF2FF;
+  --surface:#F6F8FC;
+  --zebra:#EEF3FA;
+  --bg0:#F6F8FC; --bg1:#F6F8FC; --bg2:#F6F8FC;
+  --card:#FFFFFF;
+  --line:#DDE5F2;
+  --wm:#E6EEFA;
+  --grid:transparent;
+  --shadow:none;
+  --rule:#1B57E8;
 }
+.stage{background:#F6F8FC}
+.grid,.glow{display:none !important}
+.topbar{height:4px;background:#1B57E8 !important}
+.card{background:#FFFFFF !important;border:1px solid #DDE5F2 !important;backdrop-filter:none;border-radius:10px;box-shadow:none}
+.chip{background:#FFFFFF;border:1px solid #DDE5F2;border-radius:6px;box-shadow:none}
+.mark{border-radius:6px}
