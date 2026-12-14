@@ -1985,6 +1985,8 @@ class Renderer(object):
     def resolve(self, page):
         """版式降级链：缺素材或装不下就退到更稳的版式。"""
         layout = page.get('layout') or 'bullets'
+        if layout in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+            return layout, []
         items = page.get('items') or []
         imgs = [im for im in (page.get('images') or []) if self.find_media(im)]
         table = page.get('table')
@@ -2400,6 +2402,84 @@ class Renderer(object):
                      % (page.get('no') or 0, self.total))
         return '\n'.join(parts)
 
+    def _stage_gb_media_file(self, page, file_val):
+        """Copy an image referenced by a verified GB component into slides/media/ and return its basename."""
+        if not file_val:
+            return ''
+        s = str(file_val).strip()
+        if not s:
+            return ''
+        p = Path(s)
+        media_dir = self.out / 'media'
+        media_dir.mkdir(parents=True, exist_ok=True)
+        # Already present inside output media dir
+        if (media_dir / p.name).is_file():
+            return p.name
+        src = None
+        if p.is_absolute() and p.is_file():
+            src = p
+        else:
+            found = self.find_media({'path': s})
+            if isinstance(found, Path) and found.is_file():
+                src = found
+            elif isinstance(found, str) and (self.out / found).is_file():
+                return Path(found).name
+        if src and src.is_file():
+            dst = media_dir / src.name
+            if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+                shutil.copyfile(str(src), str(dst))
+            return dst.name
+        self.warn(page, '未找到组件图片素材 %s' % s)
+        return p.name
+
+    def render_gb_component_page(self, page, layout):
+        """Render one of the verified GB001-derived enterprise components with zero silent truncation."""
+        import gb_components
+        theme_name = (page.get('theme') or self.plan.get('theme') or 'energy-blue').strip()
+        stage_mode = (page.get('stage') or self.plan.get('stage')
+                      or ('dark' if self.tone == 'dark' else 'light')).strip()
+        spec = dict(page)
+        spec.setdefault('page_no', page.get('no') or 1)
+        spec.setdefault('total', self.total)
+        if not spec.get('title_hl') and not spec.get('title_rest') and page.get('title'):
+            spec['title_hl'] = ''
+            spec['title_rest'] = page['title']
+        if not spec.get('brand') and self.plan.get('brand'):
+            spec['brand'] = self.plan['brand']
+        if not spec.get('brand_sub') and self.plan.get('brand_sub'):
+            spec['brand_sub'] = self.plan['brand_sub']
+        if not spec.get('footer') and self.plan.get('meta'):
+            spec['footer'] = self.plan['meta']
+        # Stage any referenced screenshot files into self.out/media/
+        if spec.get('screens'):
+            staged = []
+            for sc in spec['screens']:
+                sc2 = dict(sc)
+                if sc2.get('file'):
+                    sc2['file'] = self._stage_gb_media_file(page, sc2['file'])
+                staged.append(sc2)
+            spec['screens'] = staged
+        for key in ('main_screen', 'side_screen'):
+            if isinstance(spec.get(key), dict) and spec[key].get('file'):
+                sc2 = dict(spec[key])
+                sc2['file'] = self._stage_gb_media_file(page, sc2['file'])
+                spec[key] = sc2
+        theme = gb_components.resolve_theme(theme_name, stage_mode)
+        renderer = gb_components.COMPONENT_RENDERERS[layout]
+        doc = renderer(spec, self.out / 'media', theme,
+                       page_no=int(page.get('no') or 1), total=int(self.total or 1))
+        notes = esc(self.notes_text(page))
+        if notes and '<meta name="notes"' not in doc:
+            doc = doc.replace('<head>\n', '<head>\n<meta name="notes" content="%s">\n' % notes, 1)
+        plan_no = page.get('_plan_no') or page.get('no')
+        doc = doc.replace('<div class="stage" ', '<div class="stage" data-plan-no="%s" ' % plan_no, 1)
+        self.rows.append({'no': page['no'], 'layout': layout, 'planned': page.get('layout'),
+                          'reasons': [], 'composed': False,
+                          'family': 'gb-verified', 'variant': f'{theme_name}:{stage_mode}',
+                          'title': page.get('title') or (spec.get('title_hl', '') + spec.get('title_rest', '')),
+                          'chart': False})
+        return doc
+
     def render_page(self, page):
         adapted = bool(self.template_profile and page.get('template_modules'))
         page = dict(page) if adapted else self.prepare(page)
@@ -2412,6 +2492,8 @@ class Renderer(object):
             reasons = []
         else:
             layout, reasons = self.resolve(page)
+        if not self.template_profile and layout in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+            return self.render_gb_component_page(page, layout)
         fn = getattr(self, 'l_' + layout.replace('-', '_'), None)
         if fn is None:
             self.warn(page, '没有版式 %s，回退 bullets' % layout)

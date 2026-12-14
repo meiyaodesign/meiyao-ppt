@@ -535,6 +535,15 @@ def add_native_shape(slide, item, px_per_in):
         mso = MSO_SHAPE.RECTANGLE
     shape = slide.shapes.add_shape(mso, Inches(x * s), Inches(y * s),
                                    Inches(w * s), Inches(h * s))
+    shape.shadow.inherit = False
+    try:
+        style_el = shape._element.find(qn('p:style'))
+        if style_el is not None:
+            eff = style_el.find(qn('a:effectRef'))
+            if eff is not None:
+                eff.set('idx', '0')
+    except Exception:  # noqa: BLE001
+        pass
     mark_decorative(shape)
     fill = item.get('fill') or {}
     opacity = item.get('opacity', 1) or 1

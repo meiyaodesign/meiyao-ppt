@@ -69,7 +69,16 @@ def _preserve_hero_slides(deck: Path, plan: dict, slides_dir: Path) -> list[int]
     return copied
 
 
-def stage_init(deck: Path, title: str, skin: str, profile: str) -> int:
+def _plan_lite_cmd(deck: Path, theme: str = '', stage_mode: str = '') -> list[str]:
+    cmd = [sys.executable, str(HERE / 'plan_lite.py'), '--deck', str(deck)]
+    if theme:
+        cmd += ['--theme', theme]
+    if stage_mode:
+        cmd += ['--stage-mode', stage_mode]
+    return cmd
+
+
+def stage_init(deck: Path, title: str, skin: str, profile: str, theme: str = '', stage_mode: str = '') -> int:
     deck.mkdir(parents=True, exist_ok=True)
     (deck / 'plan').mkdir(parents=True, exist_ok=True)
     (deck / 'hero').mkdir(parents=True, exist_ok=True)
@@ -99,7 +108,7 @@ def stage_init(deck: Path, title: str, skin: str, profile: str) -> int:
         )
         existing = outline
     else:
-        _run([sys.executable, str(HERE / 'plan_lite.py'), '--deck', str(deck)])
+        _run(_plan_lite_cmd(deck, theme, stage_mode))
     _write_report(
         deck, 'init', 'OK', [],
         [f'大纲文件：{existing}', f'Hero 自由 HTML 可放入：{deck / "hero"}/<两位页码>.html'],
@@ -119,9 +128,9 @@ def _pick_rep_pages(plan: dict, explicit: str) -> str:
     return str(pages[min(1, len(pages) - 1)]['no']) if pages else '1'
 
 
-def stage_rep(deck: Path, rep_pages: str, taste_path: Path, jobs: int) -> int:
+def stage_rep(deck: Path, rep_pages: str, taste_path: Path, jobs: int, theme: str = '', stage_mode: str = '') -> int:
     try:
-        _run([sys.executable, str(HERE / 'plan_lite.py'), '--deck', str(deck)])
+        _run(_plan_lite_cmd(deck, theme, stage_mode))
     except RuntimeError as exc:
         _write_report(deck, 'rep', 'MISSING_INPUT', [str(exc)], [], f'先补齐 {deck}/plan/outline.md')
         return 3
@@ -184,9 +193,10 @@ def stage_rep(deck: Path, rep_pages: str, taste_path: Path, jobs: int) -> int:
     return 2
 
 
-def stage_full(deck: Path, out_pptx: str, taste_path: Path, animate: str, safe_font: bool, jobs: int, skip_gate: bool) -> int:
+def stage_full(deck: Path, out_pptx: str, taste_path: Path, animate: str, safe_font: bool, jobs: int, skip_gate: bool,
+               theme: str = '', stage_mode: str = '') -> int:
     try:
-        _run([sys.executable, str(HERE / 'plan_lite.py'), '--deck', str(deck)])
+        _run(_plan_lite_cmd(deck, theme, stage_mode))
     except RuntimeError as exc:
         _write_report(deck, 'full', 'MISSING_INPUT', [str(exc)], [], f'先补齐 {deck}/plan/outline.md')
         return 3
@@ -265,6 +275,10 @@ def main(argv=None):
     ap.add_argument('--stage', choices=('init', 'rep', 'full'), required=True)
     ap.add_argument('--title', default='')
     ap.add_argument('--skin', default='l2')
+    ap.add_argument('--theme', default='', choices=('', 'energy-blue', 'gov-red', 'eco-green', 'tech-slate'),
+                    help='Optional verified GB component industry theme')
+    ap.add_argument('--stage-mode', default='', choices=('', 'dark', 'light'),
+                    help='Optional verified GB component stage mode')
     ap.add_argument('--profile', choices=('quick', 'standard', 'deep'), default='standard')
     ap.add_argument('--rep-pages', default='', help='1-based representative page numbers, e.g. 1,2')
     ap.add_argument('--out', default='', help='Final PPTX output path for --stage full')
@@ -280,10 +294,11 @@ def main(argv=None):
         deck / 'taste.json' if (deck / 'taste.json').is_file() else DEFAULT_TASTE
     )
     if args.stage == 'init':
-        return stage_init(deck, args.title, args.skin, args.profile)
+        return stage_init(deck, args.title, args.skin, args.profile, args.theme, args.stage_mode)
     if args.stage == 'rep':
-        return stage_rep(deck, args.rep_pages, taste_path, max(1, args.jobs))
-    return stage_full(deck, args.out, taste_path, args.animate, args.safe_font, max(1, args.jobs), args.skip_gate)
+        return stage_rep(deck, args.rep_pages, taste_path, max(1, args.jobs), args.theme, args.stage_mode)
+    return stage_full(deck, args.out, taste_path, args.animate, args.safe_font, max(1, args.jobs), args.skip_gate,
+                      args.theme, args.stage_mode)
 
 
 if __name__ == '__main__':

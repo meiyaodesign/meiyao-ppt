@@ -80,3 +80,15 @@
 - **Hero 自由区**：在任意页面标记 `mode: hero`（常见于封面、关键架构图或重点概念页），将手写 HTML 放入 `decks/<slug>/hero/<nn>.html`（如 `hero/01.html`）。`ds_run.py` 会直接保留该页不被模板渲染覆盖，并同样经过 `lint_pages`、`visual_qa` 和原生可编辑构建。
 - **最小可执行审美**：读取优先级为 `项目 taste.json` → `~/.meiyao-ppt-assets/taste/default.json` → 内置默认皮肤。支持锁定默认 `skin`（`l1–l6` / `d1–d4`）、边框圆角与阴影（`border`）、禁用词/视觉禁令（`forbid`）。
 - **硬软检查分离**：`visual_qa.py --fail-on hard` 仅对客观硬错（空白页、文字溢出 `text-overflow`、低对比度、证据图过小、图片拉伸畸变 `image-distorted`）返回失败；主观风格提醒仅记入警告，不阻塞出稿。
+
+## 四、已通过视觉准入的企业级组件（`verified`，`gb_components.py`）
+
+经真实 PPTX / LibreOffice 实机渲染与用户视觉验收通过的首批 3 类 GB001 反向提取组件已正式入库，可直接通过 `outline.json` / `plan.json` 的 `layout`（或 `component`）调用，并支持 4 套行业主题色（`energy-blue` / `gov-red` / `eco-green` / `tech-slate`）× 2 套明暗舞台（`dark` / `light`），**与现有模板克隆、24 种常规版式、`mode: hero` 自由设计并行共存（非封闭白名单）**：
+
+| 已准入组件（`verified`） | 适用场景 | 自适应与容错机制 |
+| :--- | :--- | :--- |
+| `gb-system-architecture` | 分层技术/业务架构图（2–5 层） | 支持双图 / 单图 / 无图用户自供保障柱 / 无图全宽色带变体；绝不擅自补充未输入的合规/保障项 |
+| `gb-capability-matrix` | 核心能力矩阵（1–8 卡） | 自动网格（1–3 / 2×2 / 3+2 / 2×3 / 4+3 / 2×4），宽卡与窄卡均支持 `metric` 业务指标展示；可选闭环流程条 |
+| `gb-product-showcase` | 产品实景界面展示（1–2 张截图） | `object-fit: contain` 适配任意截图比例（21:9 / 3:4 / 16:9），右侧扁平无阴影价值卡片 + 可选底部 KPI 指标条 |
+
+> **零静默截断铁律**：所有 `gb-*` 组件在 `plan_lite.py` 与渲染期均执行 `validate_spec()` 容量校验。若卡片/层数/窄卡指标长度超出安全容量，直接返回 `status='unfit'` 并给出拆页或切换版式建议，严禁静默丢弃业务内容；`plan_lite.py --verify-pptx` 同时执行 `原始输入 → HTML → 最终 PPTX` 逐字段内容核对。

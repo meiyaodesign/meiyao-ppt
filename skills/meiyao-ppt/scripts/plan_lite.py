@@ -169,9 +169,17 @@ def parse_sectioned_markdown(md_text: str) -> dict:
                     doc['brand_sub'] = v
                 elif k in ('year', '年份'):
                     doc['year'] = v
+                elif k in ('theme', '行业色', '主题色'):
+                    doc['theme'] = v
+                elif k in ('stage', '舞台', '明暗舞台'):
+                    doc['stage'] = v
             else:
-                if k in ('layout', '版式'):
+                if k in ('layout', '版式', 'component', '组件'):
                     cur['layout'] = v
+                elif k in ('theme', '行业色'):
+                    cur['theme'] = v
+                elif k in ('stage', '舞台'):
+                    cur['stage'] = v
                 elif k in ('relation', '关系'):
                     cur['relation'] = v
                 elif k in ('mode', '模式'):
@@ -201,7 +209,9 @@ def parse_sectioned_markdown(md_text: str) -> dict:
 
 def infer_layout(page: dict, idx: int, total: int) -> tuple[str, str]:
     """Infer best layout from explicit layout / relation / content. Preserves any explicit layout."""
-    explicit = (page.get('layout') or '').strip().lower()
+    explicit = (page.get('component') or page.get('layout') or '').strip().lower()
+    if explicit in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+        return explicit, 'verified:gb-component'
     if explicit:
         return LAYOUT_ALIASES.get(explicit, explicit), 'explicit'
     rel = (page.get('relation') or '').strip().lower()
@@ -243,7 +253,8 @@ def load_taste(deck: Path) -> dict:
     return {'skin': 'l2', 'tone': 'light'}
 
 
-def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: str = '') -> dict:
+def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: str = '',
+                   theme_override: str = '', stage_override: str = '') -> dict:
     deck.mkdir(parents=True, exist_ok=True)
     plan_dir = deck / 'plan'
     build_dir = deck / 'build'
@@ -322,8 +333,20 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
                     p['table'] = tdata
         p['mode'] = (p.get('mode') or 'golden').strip().lower()
         layout, how = infer_layout(p, idx, total)
-        # Capacity safety: never silently truncate; downgrade overloaded cards to bullets with warning
-        if layout == 'cards' and len(norm_items) > 8:
+        # Capacity safety: never silently truncate
+        if layout in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+            import gb_components
+            chk = gb_components.validate_spec(layout, p)
+            if not chk['fit']:
+                for iss in chk['issues']:
+                    cap_issues.append({
+                        'no': idx,
+                        'page_id': p['page_id'],
+                        'kind': 'gb-unfit',
+                        'status': 'unfit',
+                        'detail': f"{layout} 容量不适配：{iss}（建议：{chk['suggested_action']}）",
+                    })
+        elif layout == 'cards' and len(norm_items) > 8:
             cap_issues.append({'no': idx, 'page_id': p['page_id'], 'kind': 'cards-overflow',
                                'detail': f'{len(norm_items)} 条要点超过 cards 容量，已降级为 bullets（建议拆页）'})
             layout = 'bullets'
@@ -331,15 +354,18 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
         elif layout not in ('cover', 'section', 'closing', 'quote') and not norm_items and not p.get('images') and not p.get('table') and not p.get('chart') and not p.get('lead'):
             cap_issues.append({'no': idx, 'page_id': p['page_id'], 'kind': 'empty-content',
                                'detail': '非封面/章节页缺少正文与素材'})
-        char_count = sum(len(it['text']) for it in norm_items) + len(p.get('lead') or '')
-        if char_count > 220 and layout not in ('table', 'bullets'):
-            cap_issues.append({'no': idx, 'page_id': p['page_id'], 'kind': 'dense-copy',
-                               'detail': f'单页正文 {char_count} 字（建议 ≤180 字或拆页）'})
+        if layout not in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+            char_count = sum(len(it['text']) for it in norm_items) + len(p.get('lead') or '')
+            if char_count > 220 and layout not in ('table', 'bullets'):
+                cap_issues.append({'no': idx, 'page_id': p['page_id'], 'kind': 'dense-copy',
+                                   'detail': f'单页正文 {char_count} 字（建议 ≤180 字或拆页）'})
         p['layout'] = layout
         p['layout_source'] = how
         pages.append(p)
         report_rows.append((idx, p['page_id'], layout, p['mode'], how, p['title']))
 
+    theme_val = (theme_override or raw.get('theme') or '').strip()
+    stage_val = (stage_override or raw.get('stage') or '').strip()
     plan = {
         'schema_version': 1,
         'title': raw.get('title') or pages[0]['title'],
@@ -352,6 +378,10 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
         'source': {'file': str(src.name), 'generator': 'plan_lite.py'},
         'pages': pages,
     }
+    if theme_val:
+        plan['theme'] = theme_val
+    if stage_val:
+        plan['stage'] = stage_val
     plan_out = plan_dir / 'plan.json'
     plan_out.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
@@ -425,9 +455,26 @@ def verify_plan_vs_pptx(plan_path: Path, pptx_path: Path) -> list[str]:
                     for cell in row.cells:
                         blob.append(cell.text)
         joined = re.sub(r'\s+', '', ' '.join(blob))
-        title_clean = re.sub(r'\s+', '', pg.get('title') or '')
+        layout = (pg.get('layout') or '').strip().lower()
+        gb_display_title = (pg.get('title_hl') or '') + (pg.get('title_rest') or '')
+        if layout in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase') and gb_display_title.strip():
+            title_clean = re.sub(r'\s+', '', gb_display_title)
+        else:
+            title_clean = re.sub(r'\s+', '', pg.get('title') or '') or re.sub(r'\s+', '', gb_display_title)
         if title_clean and title_clean not in joined:
-            errors.append(f"第 {idx+1} 页标题缺失：{pg.get('title')}")
+            errors.append(f"第 {idx+1} 页标题缺失：{gb_display_title or pg.get('title') or title_clean}")
+        # Deep Raw Spec -> HTML -> Final PPTX fidelity check for verified GB components
+        if layout in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+            import gb_components
+            slides_dir = plan_path.parent.parent / 'slides'
+            cand_html = slides_dir / f'{idx+1:02d}.html'
+            if cand_html.is_file():
+                fid = gb_components.verify_content_fidelity(layout, pg, cand_html, pptx_path, slide_index=idx)
+                if not fid['ok']:
+                    if fid['missing_in_html']:
+                        errors.append(f"第 {idx+1} 页 ({layout}) HTML 漏内容：{fid['missing_in_html']}")
+                    if fid['missing_in_pptx']:
+                        errors.append(f"第 {idx+1} 页 ({layout}) PPTX 漏内容：{fid['missing_in_pptx']}")
     return errors
 
 
@@ -436,6 +483,8 @@ def main(argv=None):
     ap.add_argument('--deck', required=True)
     ap.add_argument('--input', default='', help='Optional explicit outline.md / outline.json / plan.json')
     ap.add_argument('--skin', default='', help='Optional skin override (l1-l6 / d1-d4)')
+    ap.add_argument('--theme', default='', help='Optional GB component theme override (energy-blue/gov-red/eco-green/tech-slate)')
+    ap.add_argument('--stage-mode', default='', help='Optional GB component stage mode override (dark/light)')
     ap.add_argument('--verify-pptx', default='', help='Verify plan.json titles & page count against built PPTX')
     args = ap.parse_args(argv)
 
@@ -447,11 +496,17 @@ def main(argv=None):
             for e in errs:
                 print('  - ' + e)
             return 1
-        print('PASS plan->PPTX 内容核对（0 处标题缺失，页数一致）')
+        print('PASS plan->PPTX 内容核对（0 处标题与组件内容缺失，页数一致）')
         return 0
 
     inp = Path(args.input).resolve() if args.input else None
-    normalize_deck(deck, input_path=inp, skin_override=args.skin)
+    normalize_deck(
+        deck,
+        input_path=inp,
+        skin_override=args.skin,
+        theme_override=args.theme,
+        stage_override=args.stage_mode,
+    )
     return 0
 
 

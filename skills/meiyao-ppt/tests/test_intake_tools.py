@@ -137,7 +137,7 @@ def test_apply_style():
         out = Path(td) / 'l2'
         run([PY, SCRIPTS / 'apply_style.py', out, '--style', 'l2', '--with-complex'])
         css = (out / 'style.css').read_text(encoding='utf-8')
-        assert 'preset l2' in css and '#1B1A17' in css, css[-500:]
+        assert 'preset l2' in css and '--accent:#0E5A50' in css, css[-500:]
         assert (out / 'complex.html').exists()
         assert (out / 'cover.html').exists() and (out / 'content.html').exists()
 

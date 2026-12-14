@@ -16,7 +16,7 @@
 | 6. 构建与一键质检 | `build_deck.py` / `quick_build.py` | 严格原生可编辑构建（支持 `--animate`、`--safe-font`、`data-anim`、`data-arrow`、`__native` 图表/表格）；`quick_build.py` 并行跑完 lint+QA+构建+严格检查 |
 | 7. 实机验证 | `validate_representative.py` / `inspect_deck.py` / `real_render.py` | 代表页全量校验、PPTX 结构严格检查与 LibreOffice 实机渲染（支持 `--pages 4,6` 局部快渲） |
 | 8. 一键交付 | `deliver_bundle.py` | 一键打包高颜动画版 PPTX + 微软雅黑外发版 PPTX + 高清 PDF + Markdown 演讲逐字稿 |
-| 9. 结构化轻量路线 | `plan_lite.py` / `ds_run.py` / `render_plan.py` | 分节 `outline.md` / 浅层 JSON 转计划并自动派生内部记账，`ds_run.py --stage init/rep/full` 一条命令完成渲染、硬质检、构建、源码对账与实机九宫格 |
+| 9. 结构化轻量路线 | `plan_lite.py` / `ds_run.py` / `render_plan.py` / `gb_components.py` | 分节 `outline.md` / 浅层 JSON 转计划并自动派生内部记账，`ds_run.py --stage init/rep/full` 一条命令完成渲染、硬质检、构建、源码对账与实机九宫格；`gb_components.py` 提供首批 3 类已通过视觉准入（`verified`）的 GB001 企业级组件 |
 
 ## 二、动画、质量闭环与多宿主维护
 
