@@ -354,8 +354,11 @@ class Planner(object):
                 chunks = list(range(0, max(1, len(body)), step))
                 if self.compact and len(chunks) > 2:
                     for ci in chunks[2:]:
-                        dropped.append({'text': '表格其余行（%s 起）见原文' % body[ci][0],
-                                        'block': b['id'], 'why': 'overflow'})
+                        dropped.append({'text': '表格其余行（%s 起，共 %d 行）未上屏，请拆页或关 compact'
+                                                % (body[ci][0] if body[ci] else '续', len(body[ci:ci + step])),
+                                        'block': b['id'], 'why': 'table-overflow'})
+                    print('[plan_deck][warn] 表格 %s 超过 2 页被 compact 截断，剩余 %d 段已记入 dropped'
+                          % (b['id'], len(chunks) - 2), file=sys.stderr)
                     chunks = chunks[:2]
                 for ci, i in enumerate(chunks):
                     chunk = head + body[i:i + step]

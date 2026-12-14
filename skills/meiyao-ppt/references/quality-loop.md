@@ -53,22 +53,24 @@ python3 "$SKILL/scripts/quality_loop.py" positive-list
 
 正例文件复制到 `assets/quality/examples/`， registry 只存相对路径与哈希，不依赖机器绝对路径。用户未认可、只通过技术检查或代理自评的页面不得进入。
 
-## 空白与 icon 默认规则
+## 整套金标案例
 
-美化与生成都默认执行以下顺序：
+`GB001` 是获用户整套认可的 24 页林业防灭火企业方案。登记在 `assets/quality/positive-examples.json` 的 `benchmarks` 分区，整套原件、24 张实渲图、章节节奏和逐页设计笔记在 `assets/quality/benchmarks/GB001/`。这是本机私有设计参考，不外传、不在新稿中复用项目事实、品牌、图片或客户信息。案例原话仅指整套；`GB001-Pxx` 是分析索引，不是逐页单独批准，也不给新项目自动加分或免审。
 
-1. 先检查空白是否来自主次失衡、证据过小或垂直节奏断裂；能通过重排、缩放、分组解决时先改版面。
-2. 仍有合理空白且空白能承担语义强调、导航或节奏作用时，优先添加与内容匹配的 icon。
-3. 没有语义匹配时保留留白，不用无关图标、3D 或装饰硬填。
+```bash
+python3 "$SKILL/scripts/quality_loop.py" positive-list
+python3 "$SKILL/scripts/quality_loop.py" benchmark --case GB001 --verify
+python3 "$SKILL/scripts/quality_loop.py" benchmark --query '平台架构'
+python3 "$SKILL/scripts/quality_loop.py" benchmark --query GB001-P23
+```
 
-硬规则：
+`reference_map.py` 对已记录 `auto` 的 custom/reference 项目，按标题、引导语和页型关键词最多推荐一条金标，保留其他普通参考名额；`--no-benchmarks` 可单独关闭。模板、明确不查库、独立映射、指定外部索引或指定研究库时不注入。若内容关系不同，弃用候选。命中时先看 `source_path` 原图，读 `structure / borrow / avoid`；决定采用后将页 ID 写入构图契约 `positive_examples`，参考审阅仍须按实际情况填写 `source / opened / borrow / adapt / implementation`。不得把命中当成已观察或已批准。
 
-- 使用 `assets/elements/icon-library.json` 的同一线框家族；一套 deck 不混线宽、圆角或透视。
-- 1600×900 画布常用 56–88px；一页通常 1–3 个，不给每个短句都配图标。
-- icon 放在卡片标题前、流程节点、侧栏或底部证据带，替代无意义的装饰框。
-- icon 不能虚构业务含义，不能替代真实截图、数据、表格或结论。
-- 美化时 icon 是独立新增视觉，不修改原 PPT 图片像素，也不遮挡原文与证据。
-- 外部 SVG 由构建管线转成独立 PNG；文字、卡片、表格和图表仍保持原生可编辑。
+可按问题配对看：P05 / P23 问题与回答，P08 / P10 架构与界面，P09 / P11 总览与证据，P15 / P18 多指标与单指标，P16 / P19 对比图与效益，P01 / P24 首尾呼应。四条审美观察是可修订的分析，不是跨项目强制规则。
+
+## 空白与 icon 建议
+
+按[图标与留白](visual-design.md#图标与留白)判断，`icon-plan` 只提供候选，不能替代视觉检查。默认读取 `design-entry.json`，也可用 `--style standard|editorial|template` 指定。编辑风或模板模式不自动追加图标。外部 SVG 由构建管线转为独立 PNG，文字和数据对象保持原生可编辑。
 
 ```bash
 python3 "$SKILL/scripts/quality_loop.py" icon-plan --deck decks/<slug> \
@@ -77,4 +79,4 @@ python3 "$SKILL/scripts/quality_loop.py" icon-plan --deck decks/<slug> \
   --out decks/<slug>/build/icon-plan.json
 ```
 
-把建议落实到真实 HTML 后重新渲染、QA 和评分；只有实际画面成立才算完成。
+只采纳能改善阅读的建议；修改 HTML 后重新渲染、QA 和评分；只有实际画面成立才算完成。

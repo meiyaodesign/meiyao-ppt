@@ -89,7 +89,7 @@ def save_payload(payload, deck, authority='user-choice', evidence='', task_type=
                             task_type=task_type)
         print('已记录模板与设计入口：%s；后续按一版到底执行。' % payload['template']['name'])
     else:
-        print('已记录自定义方向；大纲后先自动检索内置参考库并完成审阅，再询问三版 / 一版与图片生成。')
+        print('已记录不套用模板。任务明确后按实际需求记录自由设计入口和任务类型。')
     print(target)
 
 

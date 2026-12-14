@@ -99,7 +99,14 @@ def probe_fonts(fonts, out, chrome, soffice, cjk):
         aliases = {normalized(requested)}
         for face in matching_faces(requested, font_faces):
             aliases.update(normalized(n) for n in face['names'])
-        if not any(normalized(name) in aliases for name in actual):
+        def _matches_alias(actual_name):
+            n = normalized(actual_name)
+            if n in aliases:
+                return True
+            # LibreOffice PDF subsets occasionally truncate long PostScript names (e.g. AlibabaPuHuiTi_3_55_Regu)
+            return any(len(n) >= 12 and (a.startswith(n) or n.startswith(a)) for a in aliases)
+
+        if not any(_matches_alias(name) for name in actual):
             substitutions.append({'requested': requested, 'actual': actual})
         page.get_pixmap(matrix=fitz.Matrix(1.2, 1.2)).save(out / ('font-%02d.png' % (i+1)))
     doc.close()

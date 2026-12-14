@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from lxml import etree
 from PIL import Image
@@ -647,16 +648,6 @@ def _replace_image_in_place(part_owner, blip_el, img_path, box_emu=None, recompu
         _fit_cover_src_rect(blip_el, img_path, box_emu)
 
 
-def _match_sha1_map(sha1, sha1_map):
-    if not sha1 or not sha1_map:
-        return None
-    low = sha1.lower()
-    for key, val in sha1_map.items():
-        if low.startswith(str(key).strip().lower()):
-            return val
-    return None
-
-
 def _delete_slide_by_index(prs, idx):
     sld_id_lst = prs.slides._sldIdLst
     sld_id = sld_id_lst[idx]
@@ -666,13 +657,100 @@ def _delete_slide_by_index(prs, idx):
     sld_id_lst.remove(sld_id)
 
 
+def _unique_fields(pairs):
+    obj = {}
+    for key, val in pairs:
+        if key in obj:
+            raise SystemExit(f'回填清单含重复字段或槽位：{key}')
+        obj[key] = val
+    return obj
+
+
+# Only reject clear template prompts. Unchanged brand labels require human review.
+_PLACEHOLDER = re.compile(
+    r'^(?:(?:单击|点击|双击)?(?:此处|这里|在此处?|在这里)?(?:添加|输入|填写|插入|替换)'
+    r'(?:您的?|你的?|本页)?(?:主标题|副标题|小标题|标题|正文|文本|内容|文字|说明|文案|公司名称)'
+    r'(?:文字|内容|文本|描述)?(?:$|[，。,.！!：:…/、])|(?:clickto(?:add|edit)|your(?:title|text)here|loremipsum))', re.I)
+
+
+def _check_saved(path, expected, count):
+    """Check the serialized PPTX by object position, including cleared text slots."""
+    deck = Presentation(str(path))
+    if len(deck.slides) != count:
+        raise SystemExit('回读页数与回填清单不符')
+    placeholders = []
+    for page, checks in expected.items():
+        slide = deck.slides[page - 1]
+        shapes = _iter_shapes(slide.shapes)
+        images = _sorted_image_elements(slide)
+        tables = [sh.table for sh in shapes if sh.has_table]
+        def inspect_label(location, text):
+            if _PLACEHOLDER.match(''.join(text.split())):
+                placeholders.append(f'第 {page} 页 {location}')
+        for sh in shapes:
+            if sh.has_text_frame:
+                inspect_label(f'shape_id={sh.shape_id}', sh.text)
+        for ti, tbl in enumerate(tables):
+            for ri, row in enumerate(tbl.rows):
+                for ci, cell in enumerate(row.cells):
+                    inspect_label(f'tables[{ti}][{ri}][{ci}]', cell.text)
+        for kind, key, value in checks:
+            if kind == 'notes':
+                actual = slide.notes_slide.notes_text_frame.text
+            elif kind == 'text':
+                actual = shapes[key].text_frame.text
+            elif kind == 'image':
+                rid = images[key].get(qn('r:embed'))
+                actual = hashlib.sha256(slide.part.related_part(rid).blob).hexdigest()
+            else:
+                ti, row, col = key
+                actual = tables[ti].cell(row, col).text
+            if actual != value:
+                raise SystemExit(f'第 {page} 页 {kind} {key} 回读与清单不符，未发布')
+
+
+    if placeholders:
+        raise SystemExit('模板占位文案未替换：' + '；'.join(placeholders))
+
+
+def _save_report(deck, data):
+    folder = Path(deck).resolve() / 'build'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ('template-adherence.json', 'final-template-adherence.json'):
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=folder, delete=False) as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(f.name, folder / name)
+
+
 def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe_font=False,
                         deck_dir='', theme_colors_cli=None, color_map_cli=None,
                         background_image_cli=''):
+    try:
+        return _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
+                      theme_colors_cli, color_map_cli, background_image_cli)
+    except (Exception, SystemExit) as exc:
+        if deck_dir:
+            _save_report(deck_dir, {'status': 'failed', 'fill_verified': False,
+                                    'mode': 'ooxml-clone', 'scope': 'final', 'error': str(exc)})
+        raise
+
+
+def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
+           theme_colors_cli, color_map_cli, background_image_cli):
+    if deck_dir:
+        # A failed rerun must never leave the previous success usable as approval.
+        _save_report(deck_dir, {'status': 'unverified', 'mode': 'ooxml-clone', 'scope': 'final'})
     prs = Presentation(str(template_pptx))
     spec_file = Path(spec_path).resolve()
     spec_dir = spec_file.parent
-    spec = json.loads(spec_file.read_text(encoding='utf-8'))
+    spec_bytes = spec_file.read_bytes()
+    spec = json.loads(spec_bytes.decode('utf-8'), object_pairs_hook=_unique_fields)
+    if not isinstance(spec, dict) or not isinstance(spec.get('slides'), list) or not spec['slides']:
+        raise SystemExit('回填清单必须包含非空 slides 数组')
+    if Path(out_pptx).resolve() in (spec_file, Path(template_pptx).resolve()):
+        raise SystemExit('输出不能覆盖原模板或回填清单')
+    expected = {}
+    residual = []
     orig_count = len(prs.slides)
     orig_slides = list(prs.slides)
     slide_w, slide_h = prs.slide_width, prs.slide_height
@@ -686,6 +764,20 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
     if color_map_cli:
         color_map.update(color_map_cli)
 
+    if not isinstance(sha1_map, dict) or any(not re.fullmatch(r'[a-fA-F0-9]{1,40}', k) for k in sha1_map):
+        raise SystemExit('replace_images_by_sha1 须为非空 SHA-1 前缀与图片路径的映射')
+    matched = set()
+    def lookup(sha):
+        keys = [k for k in sha1_map if sha.lower().startswith(k.lower())]
+        if len(keys) > 1:
+            raise SystemExit(f'图片 SHA-1 前缀重复匹配：{keys}')
+        if keys:
+            matched.add(keys[0])
+            return sha1_map[keys[0]]
+    for img in list(sha1_map.values()) + ([global_bg] if global_bg else []):
+        if not img or not _resolve_img_path(img, spec_dir).is_file():
+            raise SystemExit(f'替换图片无效：{img}')
+    global_hits = 0
     bg_swapped_count = 0
     cloned_count = 0
     external_count = 0
@@ -693,9 +785,19 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
     ext_part_cache = {}
     clean_layout = _pick_clean_layout(prs)
 
-    for entry in spec.get('slides') or []:
+    for page, entry in enumerate(spec['slides'], 1):
+        if not isinstance(entry, dict):
+            raise SystemExit(f'第 {page} 页不是对象')
+        for field in ('texts', 'images', 'tables'):
+            if not isinstance(entry.get(field, {}), dict):
+                raise SystemExit(f'第 {page} 页 {field} 应是槽位映射')
+        checks = expected[page] = []
+        if entry.get('notes'):
+            checks.append(('notes', 0, str(entry['notes'])))
         ext_spec = entry.get('external_slide')
         if ext_spec:
+            if any(entry.get(field) for field in ('texts', 'images', 'tables', 'background_image')):
+                raise SystemExit(f'第 {page} 页 external_slide 不支持附加回填，请修改外部源页')
             if isinstance(ext_spec, str):
                 ext_pptx_ref, ext_slide_no = ext_spec, 1
             elif isinstance(ext_spec, dict):
@@ -725,28 +827,30 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
         # Fill texts by slot index ("0", "1") or substring match
         texts = entry.get('texts') or {}
         tshapes = _sorted_text_shapes(dst)
-        filled_ids = set()
+        originals = [sh.text_frame.text for sh in tshapes]
+        positions = {sh._element: i for i, sh in enumerate(_iter_shapes(dst.shapes))}
+        filled = set()
         for k, val in texts.items():
-            if str(k).isdigit():
-                si = int(k)
-                if 0 <= si < len(tshapes):
-                    _replace_text_preserve_style(tshapes[si], val)
-                    filled_ids.add(tshapes[si].shape_id)
+            if k.isdecimal():
+                matches = [int(k)] if int(k) < len(tshapes) else []
             else:
-                for sh in tshapes:
-                    if str(k) in sh.text_frame.text:
-                        _replace_text_preserve_style(sh, val)
-                        filled_ids.add(sh.shape_id)
-                        break
-
-        # Auto-clear leftover dummy Lorem ipsum / placeholder logo text unless explicitly filled
-        if entry.get('clear_placeholders', spec.get('clear_placeholders', True)):
-            for sh in tshapes:
-                if sh.shape_id in filled_ids:
-                    continue
-                role = _slot_role(sh, sh.text_frame.text)
-                if role in ('lorem', 'logo'):
-                    _replace_text_preserve_style(sh, '')
+                matches = [i for i, text in enumerate(originals) if k.strip() and k in text]
+            if len(matches) != 1 or matches[0] in filled:
+                raise SystemExit(f'第 {page} 页 texts[{k!r}] 匹配 {len(matches)} 个槽位或重复指定，请用唯一编号')
+            si = matches[0]
+            sh = tshapes[si]
+            _replace_text_preserve_style(sh, val)
+            checks.append(('text', positions[sh._element], str(val)))
+            filled.add(si)
+        for si, sh in enumerate(tshapes):
+            if si in filled:
+                continue
+            role = _slot_role(sh, originals[si])
+            if entry.get('clear_placeholders', spec.get('clear_placeholders', True)) and role in ('lorem', 'logo'):
+                _replace_text_preserve_style(sh, '')
+            else:
+                # Unchanged labels can be intentional. Report their locations for review.
+                residual.append({'page': page, 'slot': si, 'role': role})
 
         # Replace images in-place: explicit slot index > per-slide background_image > sha1 map > global background_image
         images = entry.get('images') or {}
@@ -754,19 +858,20 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
         blip_metas = [_blip_metadata(dst, b, slide_w, slide_h) for b in blips]
         replaced_indices = set()
         for k, img_file in images.items():
-            if str(k).isdigit():
-                ii = int(k)
-                if 0 <= ii < len(blips):
-                    resolved = _resolve_img_path(img_file, spec_dir)
-                    meta = blip_metas[ii]
-                    _replace_image_in_place(dst, blips[ii], resolved,
-                                            box_emu=meta['box_emu'],
-                                            recompute_cover=meta['is_background'])
-                    replaced_indices.add(ii)
-                    if meta['is_background']:
-                        bg_swapped_count += 1
+            if not k.isdecimal() or int(k) >= len(blips) or int(k) in replaced_indices:
+                raise SystemExit(f'第 {page} 页 images[{k!r}] 无效或重复')
+            ii = int(k)
+            resolved = _resolve_img_path(img_file, spec_dir)
+            meta = blip_metas[ii]
+            _replace_image_in_place(dst, blips[ii], resolved, box_emu=meta['box_emu'],
+                                    recompute_cover=meta['is_background'])
+            checks.append(('image', ii, hashlib.sha256(Path(resolved).read_bytes()).hexdigest()))
+            replaced_indices.add(ii)
+            if meta['is_background']:
+                bg_swapped_count += 1
 
         slide_bg = entry.get('background_image') or ''
+        slide_hits = 0
         for ii, blip_el in enumerate(blips):
             if ii in replaced_indices:
                 continue
@@ -774,14 +879,16 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
             target_img = ''
             recompute = False
             if meta['is_background'] and slide_bg:
+                slide_hits += 1
                 target_img = slide_bg
                 recompute = True
             else:
-                mapped = _match_sha1_map(meta['sha1'], sha1_map)
+                mapped = lookup(meta['sha1'])
                 if mapped:
                     target_img = mapped
                     recompute = meta['is_background']
                 elif meta['is_background'] and global_bg:
+                    global_hits += 1
                     target_img = global_bg
                     recompute = True
             if target_img:
@@ -789,26 +896,35 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
                 _replace_image_in_place(dst, blip_el, resolved,
                                         box_emu=meta['box_emu'],
                                         recompute_cover=recompute)
+                checks.append(('image', ii, hashlib.sha256(Path(resolved).read_bytes()).hexdigest()))
                 replaced_indices.add(ii)
                 if meta['is_background']:
                     bg_swapped_count += 1
+
+        if slide_bg and not slide_hits:
+            raise SystemExit(f'第 {page} 页 background_image 没有可替换的背景槽位')
 
         # Replace native table cells in-place (preserving original table borders/fills/fonts)
         tables_spec = entry.get('tables') or {}
         if tables_spec:
             tbl_shapes = [sh.table for sh in _iter_shapes(dst.shapes) if sh.has_table]
+            used_tables = set()
             for k, rows_data in tables_spec.items():
-                if str(k).isdigit() and isinstance(rows_data, list):
-                    ti = int(k)
-                    if 0 <= ti < len(tbl_shapes):
-                        tbl = tbl_shapes[ti]
-                        for r_idx, row_vals in enumerate(rows_data):
-                            if r_idx >= len(tbl.rows) or not isinstance(row_vals, list):
-                                continue
-                            for c_idx, cell_val in enumerate(row_vals):
-                                if c_idx >= len(tbl.columns):
-                                    continue
-                                _replace_text_preserve_style(tbl.cell(r_idx, c_idx), cell_val)
+                if (not k.isdecimal() or int(k) >= len(tbl_shapes) or int(k) in used_tables
+                        or not isinstance(rows_data, list) or not rows_data):
+                    raise SystemExit(f'第 {page} 页 tables[{k!r}] 表格不存在、重复或数据无效')
+                ti = int(k)
+                used_tables.add(ti)
+                tbl = tbl_shapes[ti]
+                for row, values in enumerate(rows_data):
+                    if row >= len(tbl.rows) or not isinstance(values, list) or len(values) > len(tbl.columns):
+                        raise SystemExit(f'第 {page} 页 tables[{ti}] 第 {row + 1} 行越界或格式错误')
+                    for col, value in enumerate(values):
+                        cell = tbl.cell(row, col)
+                        if cell.is_spanned and str(value):
+                            raise SystemExit(f'第 {page} 页 tables[{ti}] ({row},{col}) 被合并，内容不可见')
+                        _replace_text_preserve_style(cell, value)
+                        checks.append(('cell', (ti, row, col), str(value)))
 
         # Speaker notes
         if entry.get('notes'):
@@ -827,8 +943,9 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
             seen_owners.add(id(owner))
             for blip_el in owner._element.findall(f'.//{{{A_NS}}}blip[@{{{R_NS}}}embed]'):
                 meta = _blip_metadata(owner, blip_el, slide_w, slide_h)
-                target_img = _match_sha1_map(meta['sha1'], sha1_map)
+                target_img = lookup(meta['sha1'])
                 if not target_img and meta['is_background'] and global_bg:
+                    global_hits += 1
                     target_img = global_bg
                 if target_img:
                     resolved = _resolve_img_path(target_img, spec_dir)
@@ -837,6 +954,11 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
                                             recompute_cover=meta['is_background'])
                     if meta['is_background']:
                         bg_swapped_count += 1
+
+    if global_bg and not global_hits:
+        raise SystemExit('background_image 没有匹配到背景槽位')
+    if set(sha1_map) - matched:
+        raise SystemExit('没有匹配的图片 SHA-1：' + ', '.join(sorted(set(sha1_map) - matched)))
 
     # Apply theme & hardcoded color skinning across themes, slides, layouts, masters, and charts
     recolor_stats = _apply_recolor(prs, theme_colors=theme_colors, color_map=color_map)
@@ -852,7 +974,16 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
 
     out_path = Path(out_pptx).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    prs.save(str(out_path))
+    with tempfile.TemporaryDirectory(dir=out_path.parent) as tmp:
+        candidate = Path(tmp) / out_path.name
+        prs.save(str(candidate))
+        if animate and animate != 'none':
+            import add_animations
+            add_animations.apply_preset(str(candidate), preset=animate)
+        _check_saved(candidate, expected, len(spec['slides']))
+        os.replace(candidate, out_path)
+    if residual:
+        print(f'待复核：{len(residual)} 个未替换的原模板文字槽位；请核对是否应保留。')
     extras = []
     if external_count:
         extras.append(f'hybrid cloned={cloned_count} external={external_count}')
@@ -867,20 +998,18 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
         print(f'⚠️ 模板混编自绘页占比偏高（{external_count}/{total_slides} = {external_count / total_slides:.0%} > 40%）；'
               '若大多数页都与模板不契合，建议改选更匹配的模板或与用户确认切换风格借鉴模式。')
 
-    if animate and animate != 'none':
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import add_animations
-        add_animations.apply_preset(str(out_path), preset=animate)
-
     if deck_dir:
-        deck_root = Path(deck_dir).resolve()
-        build_dir = deck_root / 'build'
-        build_dir.mkdir(parents=True, exist_ok=True)
         pptx_sha = hashlib.sha256(out_path.read_bytes()).hexdigest()
         adherence = {
             'status': 'passed',
             'scope': 'final',
             'mode': 'ooxml-clone',
+            'fill_verified': True,
+            'spec': str(spec_file),
+            'template_sha256': hashlib.sha256(Path(template_pptx).read_bytes()).hexdigest(),
+            'spec_sha256': hashlib.sha256(spec_bytes).hexdigest(),
+            'verified_items': sum(map(len, expected.values())),
+            'unmodified_text_slots': residual,
             'template': str(Path(template_pptx).resolve()),
             'pptx': str(out_path),
             'pptx_sha256': pptx_sha,
@@ -892,9 +1021,8 @@ def build_from_template(template_pptx, spec_path, out_pptx, animate='none', safe
             'color_map': recolor_stats['effective_color_map'],
             'background_swapped': bg_swapped_count > 0,
         }
-        for fname in ('template-adherence.json', 'final-template-adherence.json'):
-            (build_dir / fname).write_text(json.dumps(adherence, ensure_ascii=False, indent=2), encoding='utf-8')
-        print(f'wrote gate-compatible ooxml-clone adherence -> {build_dir / "final-template-adherence.json"}')
+        _save_report(deck_dir, adherence)
+        print('回填已回读验证，报告已写入 build/')
 
 
 def main():

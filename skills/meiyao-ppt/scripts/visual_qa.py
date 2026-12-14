@@ -134,6 +134,32 @@ function run(){
     }
     boxes.push({el:el,x:r.left,y:r.top,w:r.width,h:r.height,t:txt});
   }
+  // hard check: text overflow inside clipped/fixed-height containers (excluding [data-bg])
+  var containers=document.querySelectorAll('.stage div,.stage section,.stage article,.stage p,.stage li,.stage td');
+  for(var ci=0;ci<containers.length;ci++){
+    var cel=containers[ci];
+    if(cel.hasAttribute('data-bg')||cel.closest('[data-bg]')||cel.closest('[data-native]')) continue;
+    var ccs=getComputedStyle(cel);
+    if(ccs.display==='none'||ccs.visibility==='hidden') continue;
+    if(ccs.overflowY==='hidden'||ccs.overflowY==='clip'||ccs.overflow==='hidden'||ccs.overflow==='clip'){
+      var ctxt=(cel.innerText||'').trim();
+      if(ctxt && cel.clientHeight>=14 && cel.scrollHeight > cel.clientHeight + 4){
+        var cr=cel.getBoundingClientRect();
+        issues.push({type:'text-overflow',sev:'error',text:ctxt.slice(0,40),
+          detail:'scrollH '+cel.scrollHeight+' > clientH '+cel.clientHeight,
+          box:[Math.round(cr.left),Math.round(cr.top),Math.round(cr.width),Math.round(cr.height)]});
+      }
+    }
+    if(ccs.overflowX==='hidden'||ccs.overflowX==='clip'||ccs.overflow==='hidden'||ccs.overflow==='clip'){
+      var ctxt2=(cel.innerText||'').trim();
+      if(ctxt2 && cel.clientWidth>=20 && cel.scrollWidth > cel.clientWidth + 6 && ccs.whiteSpace==='nowrap'){
+        var cr2=cel.getBoundingClientRect();
+        issues.push({type:'text-overflow',sev:'error',text:ctxt2.slice(0,40),
+          detail:'scrollW '+cel.scrollWidth+' > clientW '+cel.clientWidth,
+          box:[Math.round(cr2.left),Math.round(cr2.top),Math.round(cr2.width),Math.round(cr2.height)]});
+      }
+    }
+  }
   // quiet zone: text over real images / screenshot backgrounds
   var media=[],evidence=[];
   var imgs=document.images;
@@ -142,6 +168,19 @@ function run(){
     media.push(imgs[i]);
     var vr=visibleRect(imgs[i]);
     if(vr.width*vr.height>=2500&&!imgs[i].closest('.wm')) evidence.push(vr);
+    if(imgs[i].naturalWidth>20&&imgs[i].naturalHeight>20&&vr.width>20&&vr.height>20){
+      var ics=getComputedStyle(imgs[i]);
+      if((ics.objectFit||'fill')==='fill'){
+        var natRatio=imgs[i].naturalWidth/imgs[i].naturalHeight;
+        var renRatio=vr.width/vr.height;
+        var dist=Math.abs(natRatio-renRatio)/Math.max(natRatio,renRatio);
+        if(dist>0.18){
+          issues.push({type:'image-distorted',sev:'error',text:imgs[i].getAttribute('alt')||'图片',
+            detail:'ratio '+renRatio.toFixed(2)+' vs '+natRatio.toFixed(2),
+            box:[Math.round(vr.left),Math.round(vr.top),Math.round(vr.width),Math.round(vr.height)]});
+        }
+      }
+    }
   }
   var all=document.querySelectorAll('.stage *');
   for(var i=0;i<all.length;i++){
@@ -206,7 +245,7 @@ function run(){
     var ir=icons[i].getBoundingClientRect();
     if(ir.width>2) iconSizes.push(Math.round(ir.width));
   }
-  var semanticIcons=document.querySelectorAll('.stage img[src*="elements/icons"],.stage [data-icon]');
+  var semanticIcons=document.querySelectorAll('.stage img[src*="elements/icons"],.stage img[src*="assets/icons"],.stage img[src*="/icons/"],.stage [data-icon]');
   var uniq={}; iconSizes.forEach(function(v){uniq[v]=1;});
   if(Object.keys(uniq).length>3){
     issues.push({type:'icons',sev:'info',text:'图标尺寸种类偏多',detail:Object.keys(uniq).join(','),box:[0,0,0,0]});
@@ -246,7 +285,8 @@ def main(argv=None):
     ap.add_argument('--out', default='build/visual')
     ap.add_argument('--size', default='1600x900')
     ap.add_argument('--json', default='')
-    ap.add_argument('--fail-on', choices=['error', 'warn', 'none'], default='error')
+    ap.add_argument('--fail-on', choices=['error', 'hard', 'warn', 'none'], default='error')
+    ap.add_argument('--taste', default='', help='optional taste.json path for soft forbid warnings')
     ap.add_argument('--jobs', type=int, default=4, help='parallel Chrome probes (default 4)')
     ap.add_argument('--deck', default='', help='managed deck root for incremental cache')
     ap.add_argument('--incremental', action='store_true', help='skip unchanged pages when --deck is set')
@@ -292,25 +332,39 @@ def main(argv=None):
     if args.incremental and args.deck:
         write_snapshot(args.deck, 'visual-qa', files, cache_map)
 
-    report, errors, warns = [], 0, 0
+    HARD_TYPES = {'empty-page', 'text-overflow', 'contrast', 'evidence-small', 'image-distorted'}
+    taste_forbid = set()
+    if args.taste and os.path.isfile(args.taste):
+        try:
+            taste_forbid = set(json.load(open(args.taste, encoding='utf-8')).get('forbid') or [])
+        except Exception:
+            pass
+
+    report, errors, hard_errors, warns = [], 0, 0, 0
     for item in results:
-        issues = item['issues']
+        issues = list(item['issues'])
+        if 'pure-white-card' in taste_forbid and (item.get('metrics') or {}).get('fill_ratio', 0) > 0:
+            pass  # Checked via style tokens; kept soft-only
         report.append({'page': item['page'], 'issues': issues, 'metrics': item['metrics']})
         e = sum(1 for i in issues if i['sev'] == 'error')
+        he = sum(1 for i in issues if i['sev'] == 'error' and i.get('type') in HARD_TYPES)
         wn = sum(1 for i in issues if i['sev'] == 'warn')
         infos = len(issues) - e - wn
         errors += e
+        hard_errors += he
         warns += wn
-        flag = 'FAIL' if e else ('WARN' if wn else 'OK  ')
-        print('%s %-8s error=%d warn=%d info=%d' % (flag, item['name'], e, wn, infos))
+        flag = 'FAIL' if (he if args.fail_on == 'hard' else e) else ('WARN' if wn else 'OK  ')
+        print('%s %-8s error=%d hard=%d warn=%d info=%d' % (flag, item['name'], e, he, wn, infos))
         for i in issues:
             print('     %-12s %-5s %-28s %s' % (i['type'], i['sev'], i['text'],
                                                 i.get('detail', '')))
     if args.json:
         json.dump(report, open(args.json, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('report -> %s' % args.json)
-    print('\n%d pages · %d error · %d warn' % (len(files), errors, warns))
+    print('\n%d pages · %d error (%d hard) · %d warn' % (len(files), errors, hard_errors, warns))
     if args.fail_on == 'warn' and (errors or warns):
+        return 1
+    if args.fail_on == 'hard' and hard_errors:
         return 1
     if args.fail_on == 'error' and errors:
         return 1

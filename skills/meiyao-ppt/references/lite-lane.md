@@ -1,0 +1,82 @@
+# 结构化轻量路线（lite lane）
+
+与 `full` 路线共享同一套设计标准、原生可编辑引擎、图标库、模板库与 3 个用户确认节点（大纲、生图策略、代表页），**不按模型名称硬分流，也不与 `quick / standard / deep` 制作深度绑定**。模型只需专注业务理解与结构决策，把排版计算、8 类内部记账、渲染、质检和实机验证交给程序一次执行。
+
+## 一、三步极简执行（统一入口 `ds_run.py`）
+
+1. **写一份分节大纲 `outline.md`（或浅层 `outline.json`）**，放在项目根目录：
+   ```markdown
+   skin: l2
+   tone: light
+   brand: 能源数智平台
+   meta: 2026 年度汇报
+
+   ## 1. 封面标题
+   relation: cover
+   mode: hero
+   lead: 副标题说明
+
+   ## 2. 目录总览
+   relation: agenda
+   - 01 战略背景与趋势
+   - 02 平台核心架构
+   - 03 落地成效与规划
+
+   ## 3. 核心能力矩阵
+   relation: parallel
+   variant: 2x2
+   icons: smart_grid, wind_turbine, energy_storage, solar_panel
+   - 智能感知：全网实时遥测与边缘告警
+   - 风电预测：分钟级功率预测与调度协同
+   - 储能优化：峰谷套利与毫秒级一次调频
+   - 光伏并网：逆变器群控与消纳率提升
+
+   ## 4. 平台实景界面
+   relation: showcase
+   variant: img-right
+   image: ingest/media/dashboard.png
+   - 全景态势：一屏掌控省地县三级运行状态
+   - 智能预警：异常事件自动派单与闭环追踪
+   ```
+   > 禁止使用单行 Markdown 表格（容易因正文逗号/竖线/换行出错）；用 `## N. 标题` 分节，或直接写浅层 `outline.json`（`{"skin":"l2","pages":[...]}`）。
+
+2. **阶段一：派生计划 + 校验**（自动生成 `plan/plan.json`、`capacity-check.json`、`design-spec.md`、`style.md`、`tone.txt`、`asset-map.md`，绝不伪造用户审批）：
+   ```bash
+   python3 "$SKILL/scripts/ds_run.py" --deck decks/<slug> --stage init
+   ```
+   向用户展示大纲并确认图片策略后，用 `project_decisions.py` 记录真实授权。
+
+3. **阶段二：代表页实机渲染并停下等确认**：
+   ```bash
+   python3 "$SKILL/scripts/ds_run.py" --deck decks/<slug> --stage rep --rep-pages 1,3,4
+   ```
+   返回码 `2` 表示代表页已实机渲染完成，展示 `build/rep-real/pages/` 中的实机截图并停下等用户确认；确认后再记录 `representative-approval.json`。
+
+4. **阶段三：全套出稿 + 实机九宫格 + 门禁校验**：
+   ```bash
+   python3 "$SKILL/scripts/ds_run.py" --deck decks/<slug> --stage full
+   ```
+   产出 `<slug>.pptx` 与 `build/sheets/` 3×3 拼图墙。返回码约定：`0` 通过、`1` 硬错（缺字/溢出/畸变/门禁失败）、`2` 等待用户审批、`3` 缺少输入文件。
+
+## 二、10 个黄金结构族（优先推荐集合，非封闭白名单）
+
+`plan_lite.py` 根据 `relation` 自动映射至以下 10 类高频结构族（同时完全保留原有 24 种版式与自定义 `hero` 构图）：
+
+| 黄金结构族 | 触发 `relation` | 推荐 `variant` | 典型场景 |
+| :--- | :--- | :--- | :--- |
+| `cover` | `cover` | — | 封面主视觉（支持 `mode: hero` 自由 HTML） |
+| `agenda` | `agenda` | — | 目录导航 |
+| `section` | `section` | — | 章节过渡 |
+| `cards` | `parallel` / `grid` | `3col` / `2x2` / `2x3` / `2x4` | 3–8 张并列要点卡片，自动配语义图标 |
+| `feature-split` | `showcase` / `evidence` | `img-right` / `img-left` / `top-visual` | **必选**：产品界面/架构大截图 + 解读栏 |
+| `steps` | `sequence` / `process` | — | 3–6 步横向流程/演进路线，配语义图标 |
+| `compare` | `contrast` / `compare` | — | 左右双栏对比 / 改造前后对照 |
+| `hierarchy` | `hierarchy` / `layers` | — | 2–5 层分层技术/业务架构栈 |
+| `table` / `chart` | `table` / `data` / `trend` | `column` / `stacked_column` / `combo` / `line` / `pie` | 原生可编辑表格或原生 PPTX 图表 |
+| `statement` / `closing` | `statement` / `insight` / `closing` | — | 核心数字洞察页 / 简洁收尾页 |
+
+## 三、Hero 自由构图区与个人审美（`taste.json`）
+
+- **Hero 自由区**：在任意页面标记 `mode: hero`（常见于封面、关键架构图或重点概念页），将手写 HTML 放入 `decks/<slug>/hero/<nn>.html`（如 `hero/01.html`）。`ds_run.py` 会直接保留该页不被模板渲染覆盖，并同样经过 `lint_pages`、`visual_qa` 和原生可编辑构建。
+- **最小可执行审美**：读取优先级为 `项目 taste.json` → `~/.meiyao-ppt-assets/taste/default.json` → 内置默认皮肤。支持锁定默认 `skin`（`l1–l6` / `d1–d4`）、边框圆角与阴影（`border`）、禁用词/视觉禁令（`forbid`）。
+- **硬软检查分离**：`visual_qa.py --fail-on hard` 仅对客观硬错（空白页、文字溢出 `text-overflow`、低对比度、证据图过小、图片拉伸畸变 `image-distorted`）返回失败；主观风格提醒仅记入警告，不阻塞出稿。

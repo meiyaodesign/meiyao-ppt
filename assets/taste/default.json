@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "priority": "user > template/brand > taste > code-default",
+  "skin": "l2",
+  "tone": "light",
+  "border": {
+    "width": 1,
+    "radius": 8,
+    "shadow": "none"
+  },
+  "icons": {
+    "policy": "semantic",
+    "size": 36,
+    "variant": "48"
+  },
+  "density": "medium",
+  "forbid": [
+    "pure-white-card",
+    "centered-title-three-icons"
+  ]
+}

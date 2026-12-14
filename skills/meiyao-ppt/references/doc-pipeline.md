@@ -266,7 +266,7 @@ python3 $SKILL/scripts/render_plan.py decks/report/plan/plan.json --out decks/re
 
 - 内置模板模式：自动提取 `template.json/css/lock/assets` 和全部页面骨架，运行 `map_template_pages.py` 逐页映射；HTML 使用每页槽位、图片和装饰位置，构建校验源文件哈希、锁定版式、page-map 与母版；跳过 A/B/C，但仍做代表页转换验证和 `check_template.py` 遵循度检查。外部模板不启用严格模式。
 - 自定义模式：记录 `mode=custom` 后才问「三版 / 一版」；三版必须有实质差异。
-- 图片策略：生成时先出 1–3 张代表页样张，记录 `image-samples.json`；`batch_generation_allowed` 默认为 `false`。不生成时提取并沿用模板图片，写版权与替换提醒。
+- 图片策略：生成时先出 1 张最高风险代表页样张，记录 `image-samples.json`；`batch_generation_allowed` 默认为 `false`。不生成时提取并沿用模板图片，写版权与替换提醒。
 
 代表页必须实际导出 PPTX，运行 `validate_representative.py` 检查原生对象、图表数据工作簿、编辑回写与真实渲染；内置模板项目还必须运行 `check_template.py`，校验模板 CSS、主题、版式、母版、逐页映射与素材链路，并记录模板参考页和代表页的并排目检结论。代表页只验证转换质量，其他页仍按 `page-map.json` 使用各自模板骨架。无法原生还原的元素在代表页阶段就确定 PNG 或降级；用户在一次评审中同时确认代表页画面、图片样张和可编辑性，记录 `representative-approval.json`。只有样张批准后才批量生成图片，只有代表页批准后才全量渲染。全量阶段只处理新出现的例外。
 

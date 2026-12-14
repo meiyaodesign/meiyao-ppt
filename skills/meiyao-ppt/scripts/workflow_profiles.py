@@ -74,14 +74,17 @@ def recommend(deck):
     return 'standard', '存在内容或证据复杂度，但不需要机械展开三版方向。'
 
 
-def set_profile(deck, profile, reason):
+def set_profile(deck, profile, reason, lane='full'):
     if profile not in PROFILES:
         raise SystemExit('profile 只能是 quick / standard / deep')
+    if lane not in ('full', 'lite'):
+        raise SystemExit('lane 只能是 full / lite')
     if not reason.strip():
         raise SystemExit('需记录选择该分层的原因')
     payload = {
         'schema_version': 1,
         'profile': profile,
+        'lane': lane,
         'reason': reason.strip(),
         'rules': PROFILES[profile],
         'selected_at': datetime.now(timezone.utc).isoformat(),
@@ -100,6 +103,7 @@ def main(argv=None):
     choose = sub.add_parser('set')
     choose.add_argument('--deck', required=True)
     choose.add_argument('--profile', choices=sorted(PROFILES), required=True)
+    choose.add_argument('--lane', choices=('full', 'lite'), default='full')
     choose.add_argument('--reason', required=True)
     args = ap.parse_args(argv)
     if args.command == 'show':
@@ -113,8 +117,8 @@ def main(argv=None):
         profile, reason = recommend(args.deck)
         print('%s：%s' % (profile, reason))
         return 0
-    payload = set_profile(args.deck, args.profile, args.reason)
-    print('已选择 %s 流程：%s' % (payload['profile'], payload['reason']))
+    payload = set_profile(args.deck, args.profile, args.reason, lane=args.lane)
+    print('已选择 %s 流程（lane=%s）：%s' % (payload['profile'], payload['lane'], payload['reason']))
     print(profile_path(args.deck))
     return 0
 

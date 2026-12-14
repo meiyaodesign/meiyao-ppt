@@ -11,13 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--level', choices=['quick', 'template', 'export'], default='quick')
+    ap.add_argument('--level', choices=['quick', 'template', 'export', 'all'], default='quick')
     ap.add_argument('--test', action='append', default=[])
     ap.add_argument('--timeout', type=float, default=120)
     args = ap.parse_args(argv)
     if args.timeout <= 0:
         ap.error('timeout 必须大于 0')
-    files = ['tests/test_design_entry.py', 'tests/test_reference_workflow.py',
+    files = ['tests/test_release_integrity.py', 'tests/test_design_entry.py', 'tests/test_reference_workflow.py',
              'tests/test_layout_quality.py', 'tests/test_workflow_edges.py',
              'tests/test_optimizations.py', 'tests/test_workflow_profiles.py',
              'tests/test_quality_loop.py', 'tests/test_template_diff.py',
@@ -28,6 +28,10 @@ def main(argv=None):
         files += ['tests/test_project_decisions.py', 'tests/test_template_selector.py']
     if args.level == 'export':
         files += ['tests/test_template_adherence.py']
+    if args.level == 'all':
+        files = [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'tests').glob('test_*.py'))]
+    if not files:
+        ap.error('无可用测试')
     files = args.test or files
     failed = []
     for name in files:

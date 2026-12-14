@@ -10,7 +10,7 @@
 
 ## Codex
 
-使用当前会话的提问工具、文件预览及可用展示工具。可按分类展示模板候选；用户需要交互浏览时，用宿主浏览器面板打开本地 `assets/templates/index.html`。点击封面或“预览整套”打开详情：左侧滚动全部页面及跳页，右侧模板说明、提示词和“使用此模板”。预览不等于选择，只有实际确认或明确原话才记录。模板入口配置在 `assets/templates/config.json`；使用 `template_selector.py choose` 记录选择。Codex 无 Qoder Canvas 时不调用其工具或生成假 Canvas 批准。宿主无法展示时才回退 `template_selector.py open`。
+优先使用已打开的没药 PPT 工作台。选择自由设计或具体模板只确定视觉入口，收到材料和需求再记录任务。也可直接在聊天中提供资料。使用当前会话的提问工具、文件预览及可用展示工具。可按分类展示模板候选；用户需要交互浏览时，用宿主浏览器面板打开本地 `assets/templates/index.html`。点击封面或“预览整套”打开详情：左侧滚动全部页面及跳页，右侧模板说明、提示词和“使用此模板”。预览不等于选择，只有实际确认或明确原话才记录。模板入口配置在 `assets/templates/config.json`；使用 `template_selector.py choose` 记录选择。Codex 无 Qoder Canvas 时不调用其工具或生成假 Canvas 批准。宿主无法展示时才回退 `template_selector.py open`。
 
 ## Qoder Desktop
 
@@ -19,13 +19,13 @@
 1. 调用 `get_canvas_directories` 取得 `artifactDirectory`。
 2. `python3 "$SKILL/scripts/template_selector.py" canvas --out "<artifactDirectory>" --deck decks/<slug>`。
 3. 展示生成的 `.canvas.tsx`；点击封面或“预览整套”查看全部页面详情，预览不改变选择。只有“使用此模板”按钮回填聊天，不直接批准项目。
-4. `python3 "$SKILL/scripts/template_selector.py" choose t10 --deck decks/<slug>`；内置模板选择会同时写入 `template-selection.json` 与 `design-entry.json`。自定义方向用 custom；大纲后默认先完成内置参考库自动检索与审阅，再比较方向。
+4. `python3 "$SKILL/scripts/template_selector.py" choose t10 --deck decks/<slug> --task-type <generate或beautify>`；内置模板选择会同时写入 `template-selection.json` 与 `design-entry.json`。自由设计按参考对象使用 reference 或 custom；大纲后默认先完成内置参考库自动检索与审阅，再比较方向。
 
 Canvas 不可用时用当前提问工具按分类给候选；用户接受浏览器回退时才调用 open。不能因 Canvas 展示成功自动记录用户已选。
 
 ## Antigravity
 
-需要浏览内置 36 套模板或选择视觉入口时，优先引导用户点击 Antigravity 左侧边栏（或对话右侧 `+` 菜单）中的 **「没药 PPT 制作」** MCP App 工作台（支持制作新 PPT / 美化已有 PPT 双模式、36 套模板逐页预览、借鉴参考/自定义方向与一键发起新对话）。生图阶段优先调用 `image-generator` 子代理；交付与代表页评审时可将真实渲染 PNG 复制到 artifact 目录并用 Carousel 轮播展示。
+需要浏览内置 36 套模板或选择视觉入口时，优先引导用户点击 Antigravity 左侧边栏（或对话右侧 `+` 菜单）中的 **「没药 PPT 制作」** MCP App 工作台（提供自由设计、36 套模板逐页预览及折叠的高级选项；收到需求再区分新建和美化）。生图阶段优先调用 `image-generator` 子代理；交付与代表页评审时可将真实渲染 PNG 复制到 artifact 目录并用 Carousel 轮播展示。
 
 ## DeepSeekRuntime（DSH）
 
@@ -39,7 +39,9 @@ Canvas 不可用时用当前提问工具按分类给候选；用户接受浏览�
 
 ## 版本维护
 
-以 Codex 下当前 meiyao-ppt 作为共享基线；验证共享脚本和规则后同步至 Qoder 的 `.qoder-cn/skills/meiyao-ppt`。同步前比较双方文件，发现独立变更先合并，不能用旧副本覆盖新工作。平台差异集中在本文件，通用脚本使用相对资源路径。
+唯一维护基线是反重力**已安装插件** `~/.gemini/config/plugins/meiyao-ppt/skills/meiyao-ppt`，不是开发仓库。更新 `SKILL_VERSION` 后，在任一安装端运行 `python3 scripts/sync_hosts.py` 只预览；`--test` 对独立快照接入共享素材跑全量测试；`--apply` 通过相同测试后单向发布到 Codex、Qoder CN、Qoder、DeepSeek。基线不可用时停止，不能反向覆盖。
+
+范围：`SKILL.md`、`SKILL_VERSION`、`scripts/`、`references/`、`tests/`、`bin/`。不分发缓存，不删除宿主独有文件，不动素材、项目或工作台。`.meiyao-sync.json` 保存上次 SHA-256 清单。存在独立修改时先审阅合并，再用 `--apply --approve-plan <预览摘要>` 确认指定冲突计划。每端覆盖前留存 `.meiyao-backups/<UTC时间>/`，`prior.json` 的空值代表此前没有该文件。恢复前核对后续编辑，不可盲目回滚。
 
 ## 完整模板预览维护
 

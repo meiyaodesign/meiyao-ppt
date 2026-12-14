@@ -94,6 +94,10 @@ class QualityLoopTests(unittest.TestCase):
         ids = {row['icon'] for row in payload['icons']}
         self.assertIn('chart', ids)
         self.assertIn('shield', ids)
+        self.assertTrue(all(28 <= row['size_px'] <= 48 for row in payload['icons']))
+        for style in ('template', 'editorial'):
+            suggestion = quality_loop.icon_plan(self.deck, self.page, self.report, self.root / 'icons.json', style)
+            self.assertEqual(suggestion['icons'], [])
         self.assertTrue(all(row['zone'] == 'bottom-band' for row in payload['icons']))
 
     def test_positive_example_requires_explicit_approval_and_is_portable(self):

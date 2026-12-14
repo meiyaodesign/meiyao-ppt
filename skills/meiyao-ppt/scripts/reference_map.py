@@ -215,6 +215,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='per-page reference map')
     ap.add_argument('plan')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--no-benchmarks', action='store_true', help='跳过已认可整套案例，不影响普通参考库')
     ap.add_argument('--index', default='', help='additional _refs/references.json')
     ap.add_argument('--no-builtin', action='store_true',
                     help='low-level opt-out; managed auto-reference projects reject this map')
@@ -270,6 +271,9 @@ def main(argv=None):
             row['sha256'] = ''
         refs.append(row)
     rows = build(plan, patterns, refs, args.tone, args.top)
+    if not (args.no_benchmarks or args.no_builtin or args.no_studies or args.studies or args.index):
+        from benchmarks import augment
+        augment(rows, ASSETS, args.plan, args.top)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(markdown(plan, rows, args.plan), encoding='utf-8')
@@ -288,7 +292,9 @@ def main(argv=None):
                        'source_path': x['ref'].get('path') or x['ref']['relative'],
                        'score': x['score'], 'sha256': x['ref'].get('sha256', ''),
                        'study_id': x['ref'].get('study_id'),
-                       'analysis_path': x['ref'].get('analysis_path')}
+                       'analysis_path': x['ref'].get('analysis_path'),
+                       **({k:x['ref'][k] for k in ('benchmark_id','approval_scope','structure','borrow','avoid')}
+                          if x['ref'].get('benchmark_id') else {})}
                       for x in r['refs']]}
             for r in rows]}, ensure_ascii=False, indent=1), encoding='utf-8')
 

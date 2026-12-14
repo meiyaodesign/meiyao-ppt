@@ -129,7 +129,45 @@ def visual_for(report, page_file):
     return {}
 
 
-def score_page(row, visual, examples):
+FILL_BANDS = {
+    'cover': (0.14, 0.78),
+    'cover-hero': (0.14, 0.78),
+    'section': (0.12, 0.72),
+    'navigation-section': (0.12, 0.72),
+    'closing': (0.12, 0.75),
+    'closing-cta': (0.12, 0.75),
+    'quote': (0.10, 0.68),
+    'statement': (0.15, 0.75),
+    'statement-big-number': (0.15, 0.78),
+    'agenda': (0.28, 0.85),
+    'navigation-agenda': (0.28, 0.85),
+    'table': (0.42, 0.92),
+    'comparison-table': (0.42, 0.92),
+    'chart': (0.40, 0.90),
+    'data-chart': (0.40, 0.90),
+}
+
+
+def _match_plan_page(plan, path, index):
+    """Match an HTML slide file to its exact plan page by leading slide number or page_id."""
+    pages = plan.get('pages') or [] if isinstance(plan, dict) else (plan or [])
+    stem = Path(path).stem
+    m = re.match(r'^(?:p|page[-_]?)?(\d+)', stem, re.I)
+    if m:
+        no = int(m.group(1))
+        for pg in pages:
+            if isinstance(pg, dict) and pg.get('no') == no:
+                return pg
+    for pg in pages:
+        if not isinstance(pg, dict):
+            continue
+        pid = str(pg.get('page_id') or '')
+        if pid and pid in stem:
+            return pg
+    return pages[index] if index < len(pages) else {'title': stem}
+
+
+def score_page(row, visual, examples, layout_hint=''):
     issues = contract_issues(row)
     contract_score = max(0, 100 - 12 * len(issues))
     page_issues = visual.get('issues') or []
@@ -139,13 +177,14 @@ def score_page(row, visual, examples):
     technical = max(0, 100 - errors * 20 - warns * 8 - infos * 2)
     metrics = visual.get('metrics') or {}
     fill = float(metrics.get('fill_ratio') or 0)
-    if fill < 0.45:
-        fill_score = 35
-    elif fill < 0.55:
-        fill_score = 65
-    elif fill <= 0.84:
+    lo, hi = FILL_BANDS.get((layout_hint or '').strip().lower(), (0.38, 0.88))
+    if fill < lo * 0.75:
+        fill_score = 45
+    elif fill < lo:
+        fill_score = 72
+    elif fill <= hi:
         fill_score = 100
-    elif fill <= 0.9:
+    elif fill <= min(0.95, hi + 0.06):
         fill_score = 82
     else:
         fill_score = 55
@@ -158,8 +197,8 @@ def score_page(row, visual, examples):
     evidence_score = 40 if evidence_count and evidence_ratio < 0.08 else 100
     icon_plan = row.get('icon_plan') or []
     semantic_icon_count = int(metrics.get('semantic_icon_count', len(metrics.get('icon_sizes') or [])) or 0)
-    if fill < 0.55:
-        icon_score = 100 if icon_plan and semantic_icon_count else 45
+    if fill < lo and lo >= 0.35:
+        icon_score = 100 if icon_plan and semantic_icon_count else 60
     else:
         icon_score = 100
     layout = round((fill_score + hierarchy_score + evidence_score + icon_score) / 4)
@@ -169,6 +208,7 @@ def score_page(row, visual, examples):
     overall = round(technical * 0.35 + contract_score * 0.35 + layout * 0.25 + positive_score * 0.05)
     return {
         'page_id': row.get('page_id'), 'title': row.get('title'),
+        'layout': layout_hint,
         'score': overall, 'technical_score': technical,
         'contract_score': contract_score, 'layout_score': layout,
         'positive_score': positive_score, 'errors': errors, 'warns': warns,
@@ -176,32 +216,41 @@ def score_page(row, visual, examples):
     }
 
 
-def score(deck, pages, visual_report, out_json, out_md):
+def score(deck, pages, visual_report, out_json, out_md, lane='full'):
     contracts = load_json(contract_path(deck), {'pages': []}).get('pages') or []
     by_id = {row.get('page_id'): row for row in contracts}
     plan = load_json(Path(deck) / 'plan' / 'plan.json', {'pages': []}).get('pages') or []
     report = read_visual_report(visual_report)
-    examples = load_json(REGISTRY, {'examples': []}).get('examples') or []
+    examples = positive_list()
+    if any(str(item).startswith('GB') for c in contracts for item in c.get('positive_examples') or []):
+        from benchmarks import load_cases
+        examples += [row for case in load_cases(QUALITY_DIR) for row in case['pages']]
     files = []
     for pattern in pages:
         files.extend(sorted(glob.glob(pattern)) or [pattern])
     rows = []
     for index, path in enumerate(files):
-        page = plan[index] if index < len(plan) else {'title': Path(path).stem}
+        page = _match_plan_page(plan, path, index)
         row = by_id.get(page.get('page_id')) or {
             'page_id': page.get('page_id'), 'title': page.get('title'),
             'icon_plan': [], 'positive_examples': [],
         }
-        result = score_page(row, visual_for(report, path), examples)
+        layout_hint = page.get('layout') or ''
+        result = score_page(row, visual_for(report, path), examples, layout_hint=layout_hint)
         result['page'] = str(path)
         rows.append(result)
     if not rows:
         raise SystemExit('没有可评分页面')
     from workflow_profiles import get_profile, PROFILES
-    profile = get_profile(deck).get('profile', 'standard')
-    threshold = PROFILES[profile]['quality_threshold']
+    prof_rec = get_profile(deck)
+    profile = prof_rec.get('profile', 'standard')
+    eff_lane = lane if lane != 'auto' else prof_rec.get('lane', 'full')
+    threshold = PROFILES.get(profile, PROFILES['standard'])['quality_threshold']
     for row in rows:
-        if row['errors'] or row['score'] < threshold or row['contract_score'] < 80:
+        if eff_lane == 'lite':
+            if row['errors']:
+                row['status'] = 'needs-revision'
+        elif row['errors'] or row['score'] < threshold or row['contract_score'] < 80:
             row['status'] = 'needs-revision'
     overall = round(sum(row['score'] for row in rows) / len(rows))
     payload = {
@@ -234,7 +283,7 @@ def icon_candidates(text, library):
     return found[:3]
 
 
-def icon_plan(deck, page_file, visual_report, out_json):
+def icon_plan(deck, page_file, visual_report, out_json, style='auto'):
     plan = load_json(Path(deck) / 'plan' / 'plan.json', {'pages': []}).get('pages') or []
     name = Path(page_file).stem
     page = next((item for item in plan if str(item.get('no', '')).zfill(2) == name
@@ -245,7 +294,15 @@ def icon_plan(deck, page_file, visual_report, out_json):
     underfilled = any(item.get('type') == 'underfilled-layout' for item in visual.get('issues') or [])
     library = load_json(ICON_LIBRARY, {'icons': []})
     candidates = icon_candidates(page_text(page) + ' ' + html_text(page_file), library)
-    if not underfilled and fill >= 0.6:
+    entry = load_json(Path(deck) / 'design-entry.json', {})
+    if style == 'auto':
+        if entry.get('mode') == 'template':
+            style = 'template'
+        elif any(term in str(entry.get('target', '')).lower() for term in ('claude', '编辑风', '极简', 'editorial', 'minimal')):
+            style = 'editorial'
+        else:
+            style = 'standard'
+    if style in ('template', 'editorial') or (not underfilled and fill >= 0.6):
         candidates = []
     bottom = float(metrics.get('content_bottom') or 0)
     height = float(metrics.get('h') or 900)
@@ -256,12 +313,12 @@ def icon_plan(deck, page_file, visual_report, out_json):
             'icon': icon['id'],
             'src': 'assets/elements/' + icon['file'],
             'zone': zone,
-            'size_px': 64 if len(candidates) > 1 else 80,
+            'size_px': 36 if len(candidates) > 1 else 48,
             'reason': '补充合理空白并强化语义；不替代正文、证据或数据。',
         })
     payload = {
         'schema_version': 1, 'page': str(page_file), 'fill_ratio': fill,
-        'underfilled': underfilled, 'icons': rows,
+        'underfilled': underfilled, 'icons': rows, 'style': style,
         'note': '没有语义匹配时保留留白，不为填满页面硬加图标。',
     }
     save_json(out_json, payload)
@@ -293,7 +350,8 @@ def positive_add(path, page, reason, tags, evidence):
 
 
 def positive_list():
-    return load_json(REGISTRY, {'examples': []}).get('examples') or []
+    registry = load_json(REGISTRY, {})
+    return (registry.get('examples') or []) + (registry.get('benchmarks') or [])
 
 
 def main(argv=None):
@@ -309,11 +367,13 @@ def main(argv=None):
     sc.add_argument('--visual-report', default='')
     sc.add_argument('--out-json', default='')
     sc.add_argument('--out-md', default='')
+    sc.add_argument('--lane', choices=['auto', 'full', 'lite'], default='auto')
     ip = sub.add_parser('icon-plan')
     ip.add_argument('--deck', required=True)
     ip.add_argument('--page', required=True)
     ip.add_argument('--visual-report', default='')
     ip.add_argument('--out', default='')
+    ip.add_argument('--style', choices=['auto','standard','editorial','template'], default='auto')
     pa = sub.add_parser('positive-add')
     pa.add_argument('--path', required=True)
     pa.add_argument('--page', required=True)
@@ -322,6 +382,11 @@ def main(argv=None):
     pa.add_argument('--evidence', required=True)
     pa.add_argument('--user-approved', action='store_true')
     sub.add_parser('positive-list')
+    gold = sub.add_parser('benchmark', help='检索整套获认可案例的逐页方法，不代表单页单独获批')
+    gold.add_argument('--query', default='', help='如 平台架构、产品参数 或 GB001-P10')
+    gold.add_argument('--case', default='', help='如 GB001')
+    gold.add_argument('--top', type=int, default=3)
+    gold.add_argument('--verify', action='store_true')
     args = ap.parse_args(argv)
     if args.command == 'init-contract':
         payload = init_contract(args.deck)
@@ -337,13 +402,13 @@ def main(argv=None):
     if args.command == 'score':
         out_json = args.out_json or str(Path(args.deck) / 'build' / 'quality-score.json')
         out_md = args.out_md or str(Path(args.deck) / 'build' / 'quality-score.md')
-        payload = score(args.deck, args.pages, args.visual_report, out_json, out_md)
+        payload = score(args.deck, args.pages, args.visual_report, out_json, out_md, lane=args.lane)
         print('总分 %d · %s' % (payload['overall_score'], payload['status']))
         print(out_json)
         return 0 if payload['status'] == 'ready-for-review' else 1
     if args.command == 'icon-plan':
         out = args.out or str(Path(args.deck) / 'build' / 'icon-plan.json')
-        payload = icon_plan(args.deck, args.page, args.visual_report, out)
+        payload = icon_plan(args.deck, args.page, args.visual_report, out, args.style)
         print('图标建议 %d 个 · %s' % (len(payload['icons']), payload['note']))
         print(out)
         return 0
@@ -352,6 +417,16 @@ def main(argv=None):
             raise SystemExit('只有用户明确认可的页面才能加入正例库')
         row = positive_add(args.path, args.page, args.reason, args.tags, args.evidence)
         print(json.dumps(row, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == 'benchmark':
+        from benchmarks import load_cases, rank
+        cases = load_cases(QUALITY_DIR, strict=args.verify)
+        if args.case:
+            cases = [c for c in cases if c['id'].casefold() == args.case.casefold()]
+        if not cases and (args.case or args.verify):
+            raise SystemExit('未找到已登记的金标案例')
+        result = rank(cases, args.query, limit=max(1,args.top)) if args.query else cases
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     for row in positive_list():
         print('%s · %s · %s' % (row['id'], row.get('page') or '', row.get('reason') or ''))

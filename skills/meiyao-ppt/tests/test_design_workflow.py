@@ -13,10 +13,11 @@ S = Path(__file__).resolve().parents[1] / 'scripts'
 
 def main():
     skill = (Path(__file__).resolve().parents[1] / 'SKILL.md').read_text(encoding='utf-8')
-    assert '这一步要不要出三版不同风格供选择？' in skill
-    assert '是否为 PPT 封面、过渡页等生成图片？' in skill
-    assert '授权范围覆盖整套 PPT' in skill and '内容页插图' in skill
-    assert 'brief.md' in skill and 'direction-approved.md' in skill
+    # Current contract: optional directions, scoped image approval, one sample first.
+    assert '一版或三版' in skill and '不机械做三版' in skill
+    assert 'visuals_evidence' in skill and 'image-policy' in skill and '全程不生图' in skill
+    assert '图片样张和代表页均获确认后才能批量生图' in skill and '1 张最高风险页面' in skill
+    assert 'brief.md' in skill and 'design-entry.json' in skill
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         # A default invocation must not overwrite existing work with presets.

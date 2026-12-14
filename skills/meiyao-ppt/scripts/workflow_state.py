@@ -195,7 +195,7 @@ def design_entry_issues(deck):
     root = Path(deck)
     path = root / 'design-entry.json'
     if not path.exists():
-        return ['尚未选择设计入口：请让用户选择套用模板、参考借鉴或自定义；已有明确选择/委托可据实继承并记录']
+        return ['尚未选择设计入口：先核对自由设计或套用模板及文件用途，按实际需求记录；仅在有歧义时询问']
     entry = load(path)
     if entry.get('status') != 'selected':
         return ['设计入口已失效或待选择；不能直接进入代表页制作']

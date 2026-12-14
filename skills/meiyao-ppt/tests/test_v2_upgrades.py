@@ -394,9 +394,10 @@ def test_template_reskin_and_chrome_shim():
             'color_map': {'#1ABE67': '#FF6A1A'},
             'background_image': str(bg_img),
             'slides': [
-                {'source_slide': 1, 'texts': {'Natural.': '林火防线'}},
+                {'source_slide': 1, 'texts': {'Natural.': '林火防线', '8': '林区巡护与预警'}},
                 {'external_slide': {'pptx': str(custom_pptx), 'slide': 1}, 'reason': '模板缺自定义图表页型'},
-                {'source_slide': 5, 'texts': {'此处添加标题': '林区治理难题'}},
+                {'source_slide': 5, 'texts': {'此处添加标题': '林区治理难题',
+                 '3': '巡护、识别、告警与联动', **{str(i): '巡护环节 ' + str(i) for i in range(8, 20)}}},
             ],
         }, ensure_ascii=False), encoding='utf-8')
         out_pptx = deck / 'reskinned.pptx'

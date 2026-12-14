@@ -47,6 +47,19 @@ def exists(root, name, parts):
     return True
 
 
+def _verified_inputs(report):
+    if report.get('fill_verified') is not True:
+        return False
+    for key in ('spec', 'template'):
+        try:
+            path = Path(report.get(key) or '')
+            if not path.is_file() or file_sha256(path) != report.get(key + '_sha256'):
+                return False
+        except (OSError, TypeError, ValueError):
+            return False
+    return True
+
+
 def final_template_adherence_issues(root):
     root = Path(root)
     selection_path = root / 'template-selection.json'
@@ -73,6 +86,8 @@ def final_template_adherence_issues(root):
     if report.get('scope') != 'final':
         issues.append('最终模板遵循度报告不是 --final scope')
 
+    if report.get('mode') == 'ooxml-clone' and not _verified_inputs(report):
+        issues.append('模板克隆未回读或清单/模板已变更，请重新构建')
     if report.get('mode') != 'ooxml-clone':
         expected_src = (root / 'slides').resolve()
         try:
@@ -130,7 +145,7 @@ def _valid_ooxml_clone(root, report_name='final-template-adherence.json'):
         report = json.loads(report_path.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return False
-    if report.get('status') != 'passed' or report.get('mode') != 'ooxml-clone':
+    if report.get('status') != 'passed' or report.get('mode') != 'ooxml-clone' or not _verified_inputs(report):
         return False
     try:
         pptx = Path(report.get('pptx') or '')
@@ -190,12 +205,17 @@ def main(argv=None):
                     help='默认 deep=3，其他=1；可用已有 profile 或显式参数覆盖')
     ap.add_argument('--has-template', action='store_true',
                     help='brand/template is fixed; skip A/B/C but still require direction approval')
+    ap.add_argument('--lane', choices=['auto', 'full', 'lite'], default='auto',
+                    help='full=完整13阶段门禁；lite=精简执行道（保留真实用户授权、代表页与硬错验收）')
     ap.add_argument('--out', default='')
     args = ap.parse_args(argv)
 
     root = Path(args.deck)
     profile = get_profile(root)
     mode = args.mode or profile.get('profile') or 'standard'
+    lane = profile.get('lane', 'full') if args.lane == 'auto' else args.lane
+    if lane == 'lite':
+        return _run_lite_gate(root, mode, args.out)
     variants = args.variants if args.variants is not None else (3 if mode == 'deep' else 1)
     selection_path = root / 'template-selection.json'
     template_fixed = args.has_template
@@ -285,7 +305,8 @@ def main(argv=None):
                     missing.append((stage, ('build/template-adherence.json', [])))
                 else:
                     adherence = json.loads(adherence_path.read_text(encoding='utf-8'))
-                    if adherence.get('status') != 'passed':
+                    if (adherence.get('status') != 'passed' or
+                            (adherence.get('mode') == 'ooxml-clone' and not _valid_ooxml_clone(root, 'template-adherence.json'))):
                         missing.append((stage, ('build/template-adherence.json', ['status=passed'])))
         if stage == '4-style' and strict_template_fixed and not _valid_ooxml_clone(root, 'template-adherence.json'):
             map_file = root / 'template/page-map.json'
@@ -316,6 +337,47 @@ def main(argv=None):
             lines.append('- %s：`%s%s`' % (stage, (item[0] + '/') if item[0] else '',
                                            ', '.join(item[1])))
     out = Path(args.out) if args.out else root / 'gate.md'
+    out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    print('\n'.join(lines))
+    print('saved %s' % out)
+    return 1 if missing else 0
+
+
+def _run_lite_gate(root, mode, out_arg=''):
+    """Lite lane gate: enforces real user approvals, representative validation, and objective deliverable checks."""
+    checks = [
+        ('plan', 'plan/plan.json', (root / 'plan' / 'plan.json').is_file()),
+        ('outline-approval', 'outline-approval.json', (root / 'outline-approval.json').is_file()),
+        ('image-policy', 'image-policy.json', (root / 'image-policy.json').is_file()),
+        ('representative-pptx', 'build/representative.pptx', (root / 'build' / 'representative.pptx').is_file()),
+        ('representative-approval', 'representative-approval.json', (root / 'representative-approval.json').is_file()),
+        ('slides', 'slides/*.html', bool(list((root / 'slides').glob('*.html'))) if (root / 'slides').is_dir() else False),
+        ('final-pptx', '*.pptx', bool([p for p in root.glob('*.pptx') if 'representative' not in p.name])),
+        ('real-render', 'build/real/pages/*.png', bool(list((root / 'build' / 'real' / 'pages').glob('*.png'))) if (root / 'build' / 'real' / 'pages').is_dir() else False),
+    ]
+    missing = []
+    lines = ['# 阶段门禁 · %s（%s / lane=lite）' % (root, mode), '',
+             '| 检查项 | 产物 | 结果 |', '| --- | --- | --- |']
+    for label, rel, ok in checks:
+        lines.append('| %s | `%s` | %s |' % (label, rel, 'OK' if ok else 'MISSING'))
+        if not ok:
+            missing.append((label, rel))
+    # Verify real user approval status inside approval JSONs
+    for fname, field in (('outline-approval.json', 'status'), ('representative-approval.json', 'status')):
+        fp = root / fname
+        if fp.is_file():
+            try:
+                data = json.loads(fp.read_text(encoding='utf-8'))
+                if data.get(field) not in ('approved', 'confirmed', 'passed'):
+                    missing.append((fname, f'{field}!=approved'))
+                    lines.append('| %s | `%s` | INVALID(%s) |' % (fname, field, data.get(field)))
+            except Exception:
+                missing.append((fname, 'invalid-json'))
+    if missing:
+        lines += ['', '## 缺少或未通过', '']
+        for label, rel in missing:
+            lines.append('- %s：`%s`' % (label, rel))
+    out = Path(out_arg) if out_arg else root / 'gate.md'
     out.write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print('\n'.join(lines))
     print('saved %s' % out)

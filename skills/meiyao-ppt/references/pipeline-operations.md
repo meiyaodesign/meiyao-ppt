@@ -201,3 +201,10 @@ python3 "$SKILL/scripts/template_assets.py" /absolute/selected-template.pptx \
 内置模板已经按此策略规范化。外部模板需要替换时，使用 `normalize_template_fonts.py INPUT.pptx --out PROJECT/template-normalized.pptx` 生成副本，再选择和提取该副本；它只修改字体声明及对应嵌入字体引用，不重建页面对象。未覆盖的专用字体由代理判断衬线类别后传入 `--policy`，不把未知字体伪报为已安装。
 
 LibreOffice 导出使用 `real_render.py`：独立进程配置、明确字体配置、包含隐藏页，核对本次输出文件和总页数；字体配置变化后旧渲染缓存失效。字体预检检查实际页面的文字字体，不能只看 PDF 共享资源池。模板文件变更后重新提取主题、映射和预览，不复用旧模板哈希或旧批准。
+
+
+## 模板回填验收
+
+先用 `template_clone_fill.py inspect` 获取槽位，再用 `build ... --spec fill-spec.json --out <项目内文件.pptx> --deck <项目>`。`fill-spec.json` 使用 `slides`，与大纲 `plan.json` 的 `pages` 区分。文字可用唯一子串或 0 起始编号；有重名时只用编号。未匹配、重复指定、越界、缺图、无效表格或已知占位假文会阻断导出。需要清空一个指定文字槽位时显式写 `""`。原模板无改动文字位置列入 `unmodified_text_slots`，逐项确认是否保留。引擎回读实际 PPTX 的指定文字、图片、表格单元格及备注；成功后才替换旧文件。失败时查看 `build/final-template-adherence.json` 的 `error`，旧成品不代表本轮通过。
+
+报告绑定当前模板、清单与 PPTX，三者需保留供本地验收。内容回读不证明版式、语义或视觉正确；仍需核对原始材料并真实渲染。旧版未记录回读结果的克隆报告须重新构建。

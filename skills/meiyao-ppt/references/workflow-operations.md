@@ -4,7 +4,9 @@
 
 ## 设计入口选择
 
-第一步先核对实际用户选择，在详细读取正文和编制大纲之前完成。设计入口和模板选择不依赖 intake、plan 或大纲确认。未指定入口时用提问工具展示：套用模板（内置或自带 PPTX）、借鉴参考风格、自定义方向；等待选择后继续。仅“不生图”“一版到底”“简洁商务”不等于入口选择。已有明确选择或明确委托可直接继承，不新增确认轮次。不能用默认值、代理假设、旧 direction-approved.md 或批量创建记录冒充用户选择。
+工作台只选择自由设计或具体模板，不确定文件用途时不创建正式项目记录。不要把启动指令里的“新建或美化”当作用户选择。直接上传同样有效，先结合真实需求识别文件角色，再详细摄取。保留原稿排版优化为 `beautify`，从主题、Word、PDF 或旧 PPT 重新组织为 `generate`；仅有用途不明的 PPTX 时只问它是原稿、内容来源还是模板。局部修改已存在的项目时沿用原决策，不重置入口。
+
+确定任务后显式传 `--task-type generate` 或 `--task-type beautify`，不要依赖旧命令缺省值。严格套用内置模板走 `template_selector.py choose <ID>`，自带模板走 `external`。自由设计有明确参考对象时 `design-entry --mode reference`，否则 `--mode custom`；不另问这两个内部标签。没有指定套版的普通请求按自由设计执行，依据记录实际原话与文件角色，未主动点击入口的直接请求用 `--authority inherited`，不冒充用户点击。只借风格不锁槽位。明确指令优于旧选择，变更已确认项目仍按修订流程处理。
 
 “不套模板、不指定参考”对应自定义入口，不等于不查参考库。所有新建和美化任务在自定义/参考借鉴模式下默认使用内置分类库；只有用户明确说“完全原创、不查参考库”才用 `--reference-policy none`。**模板入口默认 `--reference-policy template`，所选模板即主参考，不自动生成自动参考短名单；只有缺页型或用户明确要求补充参考时才显式用 `--reference-policy auto`。**
 
@@ -159,7 +161,13 @@ python3 "$SKILL/scripts/quality_loop.py" score --deck decks/<slug> \
 - 局部反馈只重建受影响页面；大纲、模板、字体、全局样式或素材变化时让相关缓存与批准失效。
 - `workflow_control.py run` 写入 `build/workflow-timings.json`；用实际耗时决定优化顺序。
 - 机器评分 `ready-for-review` 不等于用户批准；只有用户明确认可的页面才能进入正例库。
-- 空白优先通过重排解决；仍有合理空白时优先加语义 icon，规则见 [quality-loop.md](quality-loop.md)。
+- 空白与语义图标按[风格优先级](visual-design.md#图标与留白)处理。
+
+## 轻量初始化
+
+`quick_init.py --deck <项目> --focus <重点> --audience <受众> --purpose <用途>` 用于读完材料后的简单任务。已经选过入口就直接继承原记录；禁止用新参数覆盖它。首次记录还需 `--mode custom|reference|template --target <方向> --evidence <用户实际原话>`，模板要先选定；明确委托用 `--authority delegated`。不得代拟或用占位词，程序只能过滤已知占位符，不能证明对话真实性。
+
+默认 `--rewrite preserve`。若明确允许润色或重组，用 `--rewrite polish|restructure --rewrite-evidence <改写授权原话>`。美化不改原文。初始化不写容量通过；完成表达单元与分页后再执行 `project_decisions.py capacity`。修改已有摄取记录时回到正式决策流程。
 
 ## 测试分层
 
@@ -167,6 +175,7 @@ python3 "$SKILL/scripts/quality_loop.py" score --deck decks/<slug> \
 python3 "$SKILL/scripts/test_skill.py" --level quick
 python3 "$SKILL/scripts/test_skill.py" --level template
 python3 "$SKILL/scripts/test_skill.py" --level export
+python3 "$SKILL/scripts/test_skill.py" --level all --timeout 240  # 全部 test_*.py
 ```
 
 quick 检查批准失效、页面绑定、重试、自动参考、美化审计、版面质量、空页/容量/媒体哈希等边界、诊断优化与模块适配；template 增加模板选择与决策记录；export 增加实际严格模板导出回归。修改其他脚本时按需显式指定 `--test tests/test_xxx.py`。每个测试实时输出开始、结束和耗时，默认单项超时 120 秒；无相关改变时不反复跑全套。

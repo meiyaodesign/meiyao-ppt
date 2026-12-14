@@ -40,7 +40,8 @@ class StudyDiscoveryTest(unittest.TestCase):
         self.out = self.root / 'map.md'
 
     def run_cli(self, extra=()):
-        with patch.object(reference_map, 'SKILL', self.root):
+        # Both values are bound at module import; never mix the real library into fixtures.
+        with patch.multiple(reference_map, SKILL=self.root, ASSETS=self.root / 'assets'):
             with contextlib.redirect_stdout(io.StringIO()):
                 result = reference_map.main([str(self.plan), '--out', str(self.out),
                     '--patterns', str(self.patterns), '--top', '20', *extra])

@@ -600,7 +600,9 @@ def add_text(slide, item, px_per_in, canvas_w=1600):
         else:
             w += pad
     else:
-        w += max(4, int(item['w'] * 0.02)) if item['w'] < 360 else max(6, int(item['w'] * 0.025))
+        # Keep 10 px slack including the initial 3 px; don't push wrapping past the edge.
+        extra = max(7, int(item['w'] * (0.02 if item['w'] < 360 else 0.025)))
+        w = min(w + extra, max(item['w'], canvas_w - x))
     box = slide.shapes.add_textbox(Inches(x * s), Inches(item['y'] * s),
                                    Inches(w * s),
                                    Inches(max(item['h'], item['s'] * 1.2) * s))

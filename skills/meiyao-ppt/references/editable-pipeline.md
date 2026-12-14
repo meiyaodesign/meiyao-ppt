@@ -147,7 +147,7 @@ python3 build_deck.py --src slides --out deck.pptx \
 ### 模板图片重用 / 重做
 
 - 模板选定后单独记录图片策略；大纲阶段的“是否插图”不等于生成授权。
-- 生成图片时先出 1–3 张代表页样张，确认主体位置、裁切、留白、色调与版式关系后才批量生成；`image-policy.json` 的 `batch_generation_allowed` 控制批量门禁。
+- 生成图片时先出 1 张最高风险代表页样张，确认主体位置、裁切、留白、色调与版式关系后才批量生成；`image-policy.json` 的 `batch_generation_allowed` 控制批量门禁。
 - 不生成新图片时，用 `template_assets.py` 提取模板图片，按 `manifest.json` 的 `reusable` 与 `role` 分配到已确认页码；只把 `reusable: true` 的图片作为内容素材。
 - 生成新图片时，以确认内容和模板视觉为参考重新制作；原模板图不原样冒充本项目素材。
 - 模板图片可以是独立 picture，但不得把标题、正文、数据、logo、按钮或内容模块底烧进图片；关键信息继续走原生对象。

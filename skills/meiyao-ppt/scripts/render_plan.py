@@ -313,10 +313,11 @@ class Renderer(object):
     def __init__(self, plan, tone='light', style='', brand='', brand_sub='', meta='', year='',
                  media_dir=None, plan_dir=None, charts='auto', chart_type='auto',
                  template_profile=None, template_css_path=None, template_assets_dir=None,
-                 template_page_map=None):
+                 template_page_map=None, taste=None):
         self.plan = plan
         self.tone = tone
         self.style = style
+        self.taste = taste or {}
         self.template_profile = template_profile
         self.template_css_path = Path(template_css_path) if template_css_path else None
         self.template_assets_dir = Path(template_assets_dir) if template_assets_dir else None
@@ -325,16 +326,26 @@ class Renderer(object):
         emu_width = slide_size.get('emu', [None])[0]
         self.template_px_per_pt = (slide_size.get('design_space') or {}).get('px_per_pt') or (
             1600.0 / (float(emu_width) / 914400.0 * 72.0) if emu_width else 2.0)
-        self.brand = brand or (plan['source'].get('title') or '演示文稿')[:14]
-        self.brand_sub = brand_sub
-        self.meta = meta or 'DOCUMENT / DECK'
-        self.year = year or (plan['source'].get('created') or '')[:4] or '2026'
+        self.brand = brand or plan.get('brand') or (plan['source'].get('title') or '演示文稿')[:14]
+        self.brand_sub = brand_sub or plan.get('brand_sub') or ''
+        self.meta = meta or plan.get('meta') or 'DOCUMENT / DECK'
+        self.year = year or plan.get('year') or (plan['source'].get('created') or '')[:4] or '2026'
         self.media_dir = Path(media_dir) if media_dir else None
         self.plan_dir = Path(plan_dir) if plan_dir else Path('.')
         self.total = len(plan['pages'])
         self.charts = charts
         self.chart_type = chart_type
-        self.palette = PALETTE.get(tone, PALETTE['light'])
+        self.palette = dict(PALETTE.get(tone, PALETTE['light']))
+        if style:
+            preset_css = SKILL / 'assets' / 'styles' / (style + '.css')
+            if preset_css.is_file():
+                ptxt = preset_css.read_text(encoding='utf-8')
+                for css_var, pal_key in (('--accent', 'accent'), ('--accent-2', 'accent2'),
+                                         ('--ink', 'ink'), ('--muted', 'muted'),
+                                         ('--surface', 'surface'), ('--line', 'line')):
+                    mm = re.search(rf'{re.escape(css_var)}\s*:\s*#([0-9A-Fa-f]{{6}})\b', ptxt)
+                    if mm:
+                        self.palette[pal_key] = mm.group(1).upper()
         self.native = []
         self.upgrades = []
         # 被拆成多页的表：整张表都不升级成图表，避免同一张表一半图一半表
@@ -345,6 +356,60 @@ class Renderer(object):
         self.rows = []
         self.warnings = []
         self.media_used = {}
+        self._icon_cache = {}
+
+    def semantic_icon_html(self, text, explicit_hint='', size=None):
+        """Resolve a themed SVG icon from the 2,310-icon shared library when taste enables semantic icons."""
+        ic_cfg = (self.taste.get('icons') or {})
+        policy = (ic_cfg.get('policy') or '').strip().lower()
+        if not policy and not explicit_hint:
+            return ''
+        if policy == 'none':
+            return ''
+        if self.template_profile:
+            return ''
+        q = re.sub(r'[_\s]+', ' ', (explicit_hint or '').strip())
+        if not q:
+            # Extract concise Chinese/English keyword from item title
+            t = re.sub(r'[（(].*?[)）]', '', str(text or '')).strip()
+            q = re.split(r'[：:，,。；;\s]', t)[0][:10]
+        if not q:
+            return ''
+        px = int(size or ic_cfg.get('size') or 34)
+        variant = ic_cfg.get('variant') or '48'
+        color_hex = '#' + (self.palette.get('accent') or '1E62FF').lstrip('#')
+        ckey = (q, color_hex, variant)
+        rel = self._icon_cache.get(ckey)
+        if rel is None:
+            rel = ''
+            try:
+                import icon_helper
+                hits = icon_helper.search_icons(q.replace(' ', '-'), limit=1, variant=variant) or icon_helper.search_icons(q, limit=1, variant=variant)
+                if not hits and len(q) >= 2:
+                    for tok in re.split(r'[\s\-]+', q):
+                        if len(tok) >= 2:
+                            hits = icon_helper.search_icons(tok, limit=1, variant=variant)
+                            if hits:
+                                break
+                if not hits and len(q) >= 2:
+                    for n in range(len(q) - 1):
+                        hits = icon_helper.search_icons(q[n:n + 2], limit=1, variant=variant)
+                        if hits:
+                            break
+                if hits and hits[0]['path'].is_file():
+                    svg_txt = icon_helper.recolor_svg(hits[0]['path'].read_text(encoding='utf-8'), color_hex)
+                    out_name = f"ic-{hits[0]['slug']}-{color_hex.lstrip('#')}.svg"
+                    media_out = self.out / 'media'
+                    media_out.mkdir(parents=True, exist_ok=True)
+                    (media_out / out_name).write_text(svg_txt, encoding='utf-8')
+                    rel = f'media/{out_name}'
+            except Exception:
+                rel = ''
+            self._icon_cache[ckey] = rel
+        if not rel:
+            return ''
+        return ('<img src="%s" data-icon="1" alt="" style="width:%dpx;height:%dpx;'
+                'object-fit:contain;display:block;flex-shrink:0">' % (esc(rel), px, px))
 
     # ---------- shared ----------
     def chrome(self, page):
@@ -621,32 +686,179 @@ class Renderer(object):
         lead, y = self.lead(page, y)
         out.append(lead)
         items = page.get('items') or []
-        n = len(items)
-        if n <= 3:
-            cols, cw, ch = n, 430, 240
-            rows = 1
-        elif n == 4:
-            cols, cw, ch = 2, 620, 210
+        icons_hint = page.get('icons') or []
+        variant = (page.get('variant') or '').strip().lower()
+        n = min(len(items), 8)
+        if n <= 3 or variant == '3col':
+            cols, cw, ch = max(1, min(n, 3)), 448, 280
+            rows = 1 if n <= 3 else 2
+        elif n == 4 or variant == '2x2':
+            cols, cw, ch = 2, 688, 224
+            rows = 2
+        elif n <= 6 or variant == '2x3':
+            cols, cw, ch = 3, 448, 220
             rows = 2
         else:
-            cols, cw, ch = 3, 430, 200
+            cols, cw, ch = 4, 334, 224
             rows = 2
-        gap = 28
+        gap = 24
         grid_w = cols * cw + (cols - 1) * gap
         left = MARGIN + max(0, (1408 - grid_w) // 2)
         start = max(self.content_top(y), CONTENT_BOTTOM - rows * ch - (rows - 1) * gap)
-        for i, it in enumerate(items[:6]):
+        for i, it in enumerate(items[:8]):
             c, r = i % cols, i // cols
             x = left + c * (cw + gap)
             yy = start + r * (ch + gap)
             name, desc = self.split_name(it['text'])
+            hint = icons_hint[i] if i < len(icons_hint) else ''
+            ic_html = self.semantic_icon_html(name, explicit_hint=hint, size=32)
             out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;'
-                       'padding:26px 28px"><div class="cardidx">%02d</div>'
+                       'padding:22px 24px"><div class="cardidx">%02d</div>'
                        % (x, yy, cw, ch, i + 1))
-            out.append('<div class="cardname" style="width:%dpx">%s</div>' % (cw - 56, esc(name)))
+            if ic_html:
+                out.append('<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">%s'
+                           '<div class="cardname" style="width:%dpx;font-size:%dpx">%s</div></div>'
+                           % (ic_html, cw - 110, 21 if cols >= 4 else 23, esc(name)))
+            else:
+                out.append('<div class="cardname" style="width:%dpx;font-size:%dpx">%s</div>'
+                           % (cw - 60, 21 if cols >= 4 else 24, esc(name)))
             if desc:
-                out.append('<div class="carddesc" style="width:%dpx">%s</div>' % (cw - 56, esc(desc)))
+                out.append('<div class="carddesc" style="width:%dpx;font-size:%dpx">%s</div>'
+                           % (cw - 52, 14 if cols >= 4 else 15.5, esc(desc)))
             out.append('</div>')
+        return '\n  '.join(out)
+
+    def l_feature_split(self, page):
+        """Golden Family #5: Big screenshot / product visual + structured insight sidebar (variants: img-right / img-left / top-visual)."""
+        out = [self.chrome(page)]
+        out.append(self.kicker(page))
+        title, y = self.heading(page)
+        out.append(title)
+        lead, y = self.lead(page, y)
+        out.append(lead)
+        imgs = [im for im in (page.get('images') or []) if self.find_media(im)]
+        items = page.get('items') or []
+        icons_hint = page.get('icons') or []
+        variant = (page.get('variant') or 'img-right').strip().lower()
+        top = max(self.content_top(y), 252)
+        avail_h = CONTENT_BOTTOM - top
+        if not imgs:
+            return self.l_cards(page) if 3 <= len(items) <= 6 else self.l_bullets(page)
+        im0 = imgs[0]
+        src = self.resolve_media(page, im0)
+        if variant == 'top-visual':
+            ih = int(avail_h * 0.62)
+            out.append('<div class="featimg" style="left:%dpx;top:%dpx;width:1408px;height:%dpx;padding:8px">'
+                       '<img src="%s" alt="%s" style="object-fit:contain"></div>'
+                       % (MARGIN, top, ih, esc(src), esc(im0.get('alt') or page.get('title') or '')))
+            cols = max(1, min(len(items), 3))
+            cw = int((1408 - (cols - 1) * 24) / cols)
+            by = top + ih + 20
+            bh = avail_h - ih - 20
+            for i, it in enumerate(items[:3]):
+                name, desc = self.split_name(it['text'])
+                x = MARGIN + i * (cw + 24)
+                ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=26)
+                out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:16px 20px">'
+                           % (x, by, cw, bh))
+                if ic:
+                    out.append('<div style="display:flex;align-items:center;gap:10px">%s<div class="cardname" style="font-size:18px">%s</div></div>' % (ic, esc(name)))
+                else:
+                    out.append('<div class="cardname" style="font-size:18px">%s</div>' % esc(name))
+                if desc:
+                    out.append('<div class="carddesc" style="font-size:14px;margin-top:6px">%s</div>' % esc(desc))
+                out.append('</div>')
+            return '\n  '.join(out)
+
+        img_w, txt_w, gap = 860, 512, 36
+        img_x = MARGIN if variant == 'img-left' else (MARGIN + txt_w + gap)
+        txt_x = (MARGIN + img_w + gap) if variant == 'img-left' else MARGIN
+        out.append('<div class="featimg" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:10px">'
+                   '<img src="%s" alt="%s" style="object-fit:contain"></div>'
+                   % (img_x, top, img_w, avail_h, esc(src), esc(im0.get('alt') or page.get('title') or '')))
+        n = max(1, min(len(items), 5))
+        card_gap = 16
+        ch = int((avail_h - (n - 1) * card_gap) / n)
+        for i, it in enumerate(items[:5]):
+            name, desc = self.split_name(it['text'])
+            yy = top + i * (ch + card_gap)
+            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=28)
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:16px 20px">'
+                       % (txt_x, yy, txt_w, ch))
+            if ic:
+                out.append('<div style="display:flex;align-items:center;gap:10px">%s<div class="cardname" style="font-size:19px">%s</div></div>' % (ic, esc(name)))
+            else:
+                out.append('<div class="cardname" style="font-size:19px">%02d · %s</div>' % (i + 1, esc(name)))
+            if desc:
+                out.append('<div class="carddesc" style="font-size:14.5px;margin-top:6px">%s</div>' % esc(desc))
+            out.append('</div>')
+        return '\n  '.join(out)
+
+    def l_hierarchy(self, page):
+        """Golden Family #9: Clean layered architecture stack with colored layer badges & icons."""
+        out = [self.chrome(page)]
+        out.append(self.kicker(page))
+        title, y = self.heading(page)
+        out.append(title)
+        lead, y = self.lead(page, y)
+        out.append(lead)
+        items = page.get('items') or []
+        icons_hint = page.get('icons') or []
+        n = max(1, min(len(items), 5))
+        top = max(self.content_top(y), 254)
+        gap = 18
+        rh = int((CONTENT_BOTTOM - top - (n - 1) * gap) / n)
+        badge_w = 240
+        for i, it in enumerate(items[:5]):
+            name, desc = self.split_name(it['text'])
+            yy = top + i * (rh + gap)
+            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=28)
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:0">'
+                       % (MARGIN, yy, 1408, rh))
+            out.append('<div style="position:absolute;left:0;top:0;width:%dpx;height:%dpx;'
+                       'background:var(--accent);border-radius:6px 0 0 6px;display:flex;align-items:center;'
+                       'justify-content:center;color:#fff;font-family:\'APHT Heavy\';font-size:19px;padding:0 16px">%s</div>'
+                       % (badge_w, rh, esc(name)))
+            body_txt = desc or name
+            out.append('<div style="position:absolute;left:%dpx;top:0;width:%dpx;height:%dpx;'
+                       'display:flex;align-items:center;gap:14px;padding:0 24px">%s'
+                       '<div class="rowtext" style="font-size:17px">%s</div></div>'
+                       % (badge_w, 1408 - badge_w, rh, ic, esc(body_txt)))
+            out.append('</div>')
+        return '\n  '.join(out)
+
+    def l_statement(self, page):
+        """Golden Family #10b: Editorial big-number / hero-conclusion slide."""
+        out = [self.chrome(page)]
+        out.append(self.kicker(page))
+        title, y = self.heading(page)
+        out.append(title)
+        lead, y = self.lead(page, y)
+        out.append(lead)
+        items = page.get('items') or []
+        hero_stat = page.get('stat') or ''
+        if not hero_stat and items:
+            m = re.search(r'[+-]?\d+(?:\.\d+)?\s*(?:%|倍|万|亿|天|秒|小时|GW|MW|kW)?', items[0]['text'])
+            if m:
+                hero_stat = m.group(0).strip()
+        top = max(self.content_top(y), 270)
+        if hero_stat:
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:540px;font-family:\'DDIN\';'
+                       'font-size:108px;font-weight:700;line-height:1;color:var(--accent)">%s</div>'
+                       % (MARGIN, top + 20, esc(hero_stat)))
+            right_x, right_w = 680, 824
+        else:
+            right_x, right_w = MARGIN, 1408
+        for i, it in enumerate(items[:4]):
+            name, desc = self.split_name(it['text'])
+            yy = top + i * 124
+            out.append('<div style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:2px;background:var(--line)"></div>'
+                       % (right_x, yy, right_w))
+            out.append('<div class="cardname" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:21px">%s</div>'
+                       % (right_x, yy + 14, right_w, esc(name)))
+            if desc:
+                out.append('<div class="carddesc" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;font-size:15.5px">%s</div>'
+                           % (right_x, yy + 48, right_w, esc(desc)))
         return '\n  '.join(out)
 
     def l_steps(self, page):
@@ -657,22 +869,31 @@ class Renderer(object):
         lead, y = self.lead(page, y)
         out.append(lead)
         items = page.get('items') or []
-        n = len(items)
+        icons_hint = page.get('icons') or []
+        n = max(1, len(items))
         gap = 24
         cw = int((1408 - (n - 1) * gap) / n)
-        size = 19 if cw < 300 else 21
+        size = 17.5 if cw < 300 else 19.5
         lines = max(line_count(it['text'], cw - 44, size) for it in items) if items else 1
-        ch = clamp(70 + lines * int(size * 1.55), 170, 300)
-        base = 470
+        ch = clamp(96 + lines * int(size * 1.55), 196, 330)
+        base = max(self.content_top(y) + 64, 410)
         out.append('<div class="rowline" style="top:%dpx;background:var(--rule);height:2px"></div>' % base)
         for i, it in enumerate(items):
             x = MARGIN + i * (cw + gap)
+            name, desc = self.split_name(it['text'])
+            ic = self.semantic_icon_html(name, icons_hint[i] if i < len(icons_hint) else '', size=26)
             out.append('<div class="stepnum" style="position:absolute;left:%dpx;top:%dpx">%02d</div>'
-                       % (x, base - 62, i + 1))
-            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;'
-                       'display:flex;align-items:center;padding:0 22px">'
-                       '<div class="rowtext" style="font-size:%dpx">%s</div></div>'
-                       % (x, base + 18, cw, ch, size, esc(it['text'])))
+                       % (x, base - 58, i + 1))
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:18px 20px">'
+                       % (x, base + 18, cw, ch))
+            if ic:
+                out.append('<div style="display:flex;align-items:center;gap:10px">%s<div class="cardname" style="font-size:%dpx">%s</div></div>'
+                           % (ic, int(size), esc(name)))
+            else:
+                out.append('<div class="cardname" style="font-size:%dpx">%s</div>' % (int(size), esc(name)))
+            if desc:
+                out.append('<div class="carddesc" style="font-size:14.5px;margin-top:8px">%s</div>' % esc(desc))
+            out.append('</div>')
         return '\n  '.join(out)
 
     def l_compare(self, page):
@@ -1046,45 +1267,93 @@ class Renderer(object):
         return ''.join(parts)
 
     def l_chart(self, page):
-        data = self.chart_data(page.get('table'))
+        explicit = page.get('chart') if isinstance(page.get('chart'), dict) else None
+        if explicit and explicit.get('categories') and explicit.get('series'):
+            data = {
+                'categories': list(explicit['categories']),
+                'series': list(explicit['series']),
+                'unit': explicit.get('unit') or '',
+                'type': explicit.get('type') or '',
+                'secondary_series': explicit.get('secondary_series') or [],
+            }
+        else:
+            data = self.chart_data(page.get('table'))
         if not data:
             return self.l_table(page)
         out = [self.chrome(page)]
         out.append(self.kicker(page))
         title, y = self.heading(page)
         out.append(title)
+        lead, y = self.lead(page, y)
+        out.append(lead)
         cats, series = data['categories'], data['series']
         unit = data.get('unit') or ''
-        ctype = self.pick_chart_type(data)
+        ctype = data.get('type') or self.pick_chart_type(data)
         pal = self.palette
-        y0 = max(y + 40, 380)
-        h = int(min(400, max(230, 56 * len(cats) + 46)))
-        if ctype == 'line':
-            h = int(min(400, max(260, 300)))
+        items = page.get('items') or []
+        has_side = bool(items)
+        chart_x = MARGIN if not has_side else 540
+        chart_w = 1408 if not has_side else 964
+        y0 = max(self.content_top(y), 270)
+        h = int(min(480, CONTENT_BOTTOM - y0 - 16))
+
+        if has_side:
+            n = min(len(items), 4)
+            gap = 16
+            ch = int((h - (n - 1) * gap) / max(1, n))
+            for i, it in enumerate(items[:4]):
+                name, desc = self.split_name(it['text'])
+                yy = y0 + i * (ch + gap)
+                out.append('<div class="card" style="left:%dpx;top:%dpx;width:416px;height:%dpx;padding:14px 18px">'
+                           '<div class="cardname" style="font-size:18px">%s</div>%s</div>'
+                           % (MARGIN, yy, ch, esc(name),
+                              ('<div class="carddesc" style="font-size:14px;margin-top:6px">%s</div>' % esc(desc)) if desc else ''))
+
+        if not has_side and ctype == 'line':
+            h = int(min(420, max(280, h)))
             out.append(self._chart_line(cats, series, y0, h, unit))
-        elif ctype == 'pie':
+        elif not has_side and ctype in ('pie', 'doughnut'):
             h = int(min(440, max(280, 56 * len(cats) + 40)))
             out.append(self._chart_pie(cats, series, y0, h, unit))
-        elif ctype == 'stacked':
-            out.append(self._chart_bar(cats, series, y0, h, unit, stacked=True))
+        elif not has_side and ctype in ('stacked', 'bar'):
+            out.append(self._chart_bar(cats, series, y0, h, unit, stacked=(ctype == 'stacked')))
         else:
-            out.append(self._chart_bar(cats, series, y0, h, unit))
-        if ctype == 'line':
-            axis_max = nice_max((max(max(s['values']) for s in series) or 1) * 1.02)
+            # Preview placeholder for column / stacked_column / combo / side-split charts
+            out.append('<div data-native="chart" style="position:absolute;left:%dpx;top:%dpx;width:%dpx;height:%dpx;'
+                       'background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px">'
+                       '<div style="font-size:14px;color:var(--muted);margin-bottom:16px">%s</div>'
+                       % (chart_x, y0, chart_w, h, esc(' · '.join(s.get('name') or '' for s in series))))
+            raw_max = max(max(s['values']) for s in series) or 1
+            col_w = max(36, int((chart_w - 80) / max(1, len(cats))))
+            for ci, cat in enumerate(cats):
+                bx = 40 + ci * col_w + int(col_w * 0.2)
+                bw = max(16, int(col_w * 0.6))
+                val = series[0]['values'][ci] if ci < len(series[0]['values']) else 0
+                bh = max(8, int((h - 120) * val / float(raw_max)))
+                out.append('<div style="position:absolute;left:%dpx;bottom:48px;width:%dpx;height:%dpx;'
+                           'background:var(--accent);border-radius:4px 4px 0 0"></div>' % (bx, bw, bh))
+                out.append('<div style="position:absolute;left:%dpx;bottom:16px;width:%dpx;text-align:center;'
+                           'font-size:13px;color:var(--muted)">%s</div>' % (bx - 10, bw + 20, esc(cat)))
+            out.append('</div>')
+
+        if ctype in ('stacked', 'stacked_column'):
+            raw = max(sum(s['values'][i] for s in series) for i in range(len(cats))) or 1
         else:
-            raw = (max(sum(s['values'][i] for s in series) for i in range(len(cats)))
-                   if ctype == 'stacked' else max(max(s['values']) for s in series)) or 1
-            axis_max = nice_max(raw * 1.02)
-        self.native.append({
-            'kind': 'chart', 'type': ctype, 'rect': [96, y0, 1408, h],
+            raw = max(max(s['values']) for s in series) or 1
+        axis_max = nice_max(raw * 1.05)
+        native_obj = {
+            'kind': 'chart', 'type': ctype, 'rect': [chart_x, y0, chart_w, h],
             'categories': cats, 'series': series,
-            'colors': [pal['accent'], pal['accent2']],
+            'colors': [pal['accent'], pal['accent2'], '#0EA5E9', '#F59E0B'],
             'bg': pal['surface'], 'ink': pal['ink'], 'muted': pal['muted'],
             'line': pal['line'], 'font_px': 13,
             'number_format': ('0.#' if any(v != int(v) for s in series for v in s['values'])
                               else ('#,##0' if max(v for s in series for v in s['values']) >= 1000 else '0')),
             'unit': unit, 'axis_max': axis_max,
-        })
+        }
+        if data.get('secondary_series'):
+            native_obj['secondary_series'] = data['secondary_series']
+        self.native.append(native_obj)
         return '\n  '.join(out)
 
     def chips(self, items, x, y, width):
@@ -1277,7 +1546,7 @@ class Renderer(object):
                        'color:rgba(30,98,255,.10)">%s</div>' % esc(num))
         return '\n  '.join(out)
 
-    def l_feature_split(self, page):
+    def l_feature_split_legacy(self, page):
         if page.get('variant') == 'right':
             return self.l_feature_right(page)
         return self.l_feature(page)
@@ -1638,9 +1907,9 @@ class Renderer(object):
                                   'what': '表格数值完整，升级为原生图表'})
 
         for _ in range(4):
-            if layout in ('image-text', 'image-full', 'images') and not imgs:
-                down('%s 需要图片，plan 里没有，改要点页' % layout)
-                layout = 'bullets'
+            if layout in ('image-text', 'image-full', 'images', 'feature-split') and not imgs:
+                down('%s 需要图片，plan 里没有，改卡片/要点页' % layout)
+                layout = 'cards' if (2 <= len(items) <= 8) else 'bullets'
             elif layout == 'table-2up':
                 if len(page.get('tables') or []) < 2:
                     down('双表页只有一张表，改单表页')
@@ -1649,28 +1918,34 @@ class Renderer(object):
                 down('表格页没有表格数据，改要点页')
                 layout = 'bullets'
             elif layout == 'cards':
-                if not (3 <= len(items) <= 6):
-                    down('卡片页需要 3–6 条，实际 %d 条' % len(items))
+                max_cards = 8 if (page.get('variant') or '').strip().lower() in ('2x4', '4x2') else 6
+                if not (3 <= len(items) <= max_cards):
+                    down('卡片页需要 3–%d 条，实际 %d 条' % (max_cards, len(items)))
                     layout = 'bullets'
-                elif any(wchars(it['text']) > 30 for it in items):
-                    down('卡片文字超过 30 字宽，卡片放不下')
+                elif any(wchars(it['text']) > 64 for it in items):
+                    down('卡片文字超过 64 字宽，卡片放不下')
                     layout = 'bullets'
             elif layout == 'steps':
-                if not (3 <= len(items) <= 5):
-                    down('步骤页需要 3–5 条，实际 %d 条' % len(items))
+                if not (3 <= len(items) <= 6):
+                    down('步骤页需要 3–6 条，实际 %d 条' % len(items))
+                    layout = 'cards'
+            elif layout == 'hierarchy':
+                if not (2 <= len(items) <= 5):
+                    down('分层架构页需要 2–5 层，实际 %d 条' % len(items))
                     layout = 'cards'
             elif layout == 'compare':
                 if not table and len(items) < 4:
                     down('对比页需要两列内容，实际不足')
                     layout = 'bullets'
             elif layout == 'chart':
-                if not table:
+                explicit_chart = isinstance(page.get('chart'), dict) and page['chart'].get('categories') and page['chart'].get('series')
+                if not explicit_chart and not table:
                     down('图表页没有数据，改要点页')
                     layout = 'bullets'
-                elif not self.chart_data(table):
+                elif not explicit_chart and not self.chart_data(table):
                     down('表格里有非数字单元格，图表化会失真，改回表格')
                     layout = 'table'
-            elif layout == 'closing' and len(items) < 3:
+            elif layout == 'closing' and 1 <= len(items) < 3:
                 down('收尾页要点不足 3 条')
                 layout = 'bullets'
             else:
@@ -2088,6 +2363,20 @@ class Renderer(object):
                 raise SystemExit('严格模板模式缺少 template.css')
             css += '\n\n/* ===== strict template profile ===== */\n'
             css += self.template_css_path.read_text(encoding='utf-8')
+        if self.taste:
+            border_cfg = self.taste.get('border') or {}
+            b_rad = border_cfg.get('radius')
+            b_wid = border_cfg.get('width')
+            b_shd = border_cfg.get('shadow')
+            overrides = []
+            if b_rad is not None:
+                overrides.append('border-radius:%dpx !important;' % int(b_rad))
+            if b_wid is not None:
+                overrides.append('border-width:%dpx !important;' % int(b_wid))
+            if b_shd in (False, 'none', 'off'):
+                overrides.append('box-shadow:none !important;')
+            if overrides:
+                css += '\n\n/* ===== taste.json overrides ===== */\n.card, .featimg { %s }\n' % ' '.join(overrides)
         (self.out / 'style.css').write_text(css, encoding='utf-8')
         files = []
         for page in self.plan['pages']:
@@ -2165,6 +2454,8 @@ def main(argv=None):
                     help='auto：数值表升级为原生图表；off：全部按原生表格')
     ap.add_argument('--chart-type', choices=['auto', 'bar', 'line', 'stacked', 'pie'], default='auto',
                     help='auto：时间类目走折线、其余走条形；也可强制 bar/line/stacked')
+    ap.add_argument('--taste', default='',
+                    help='可选审美约束 JSON（如 ~/.meiyao-ppt-assets/taste/default.json）')
     args = ap.parse_args(argv)
 
     plan_path = Path(args.plan)
@@ -2225,7 +2516,16 @@ def main(argv=None):
         if template_page_map.get('status') != 'mapped':
             raise SystemExit('模板逐页映射未完成；先解决 needs-custom 页')
 
-    style = '' if template_profile else (args.style or plan.get('skin') or approved_style(plan_path))
+    taste_cfg = {}
+    if args.taste and Path(args.taste).exists():
+        try:
+            taste_cfg = json.loads(Path(args.taste).read_text(encoding='utf-8'))
+        except Exception:
+            taste_cfg = {}
+
+    style = '' if template_profile else (args.style or plan.get('skin') or taste_cfg.get('skin') or approved_style(plan_path))
+    if style and style not in STYLE_TONE:
+        style = ''
     tone = args.tone or ('light' if template_profile else (STYLE_TONE[style] if style else 'light'))
     if style and tone != STYLE_TONE[style]:
         raise SystemExit('style %s 属于 %s tone，和 --tone %s 不一致'
@@ -2238,7 +2538,8 @@ def main(argv=None):
                  template_profile=template_profile,
                  template_css_path=template_css_path,
                  template_assets_dir=template_assets_dir,
-                 template_page_map=template_page_map)
+                 template_page_map=template_page_map,
+                 taste=taste_cfg)
     r.out = Path(args.out)
     files = r.render()
     print('saved %d pages -> %s' % (len(files), Path(args.out)))
