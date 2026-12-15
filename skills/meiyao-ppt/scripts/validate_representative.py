@@ -202,7 +202,7 @@ def validate(path, src='', render_dir='', manual_render_note='', fallback_policy
     for name, ok in edits.items():
         if not ok:
             issues.append('编辑回写验证失败：' + name)
-    render = render_check(path, render_dir or path.parent / 'representative-real', manual_render_note)
+    render = render_check(path, render_dir or path.parent / 'rep-real', manual_render_note)
     if render['status'] == 'missing':
         if render.get('pages') is not None and render['pages'] != render.get('expected_pages'):
             issues.append('代表页真实渲染页数与 PPTX 不一致：%d/%d' % (

@@ -23,7 +23,8 @@ def main(argv=None):
              'tests/test_quality_loop.py', 'tests/test_template_diff.py',
              'tests/test_decor_plate.py', 'tests/test_build_optimizations.py',
              'tests/test_workflow_revision.py',
-             'tests/test_template_modules.py']
+             'tests/test_template_modules.py',
+             'tests/test_beautify_v21.py']
     if args.level in ('template', 'export'):
         files += ['tests/test_project_decisions.py', 'tests/test_template_selector.py']
     if args.level == 'export':

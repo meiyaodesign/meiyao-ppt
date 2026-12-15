@@ -32,17 +32,16 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 5. **批量生产与交付**：获批后并发完成剩余已授权生图，复用已验证策略生成全套 PPTX（默认 1600×900 / 16:9），终检全文、数字、图表数据工作簿与真实渲染。交付可编辑 PPTX 与可查看预览，诚实披露限制与例外，不把内部报告堆给用户。
 6. **局部修订**：交付后收到反馈，按 [ppt-craft-review.md](references/ppt-craft-review.md) 的动作词典与最小适用范围定性修改；局部改字/换图/调间距优先用 `hotfix_slide.py --src slides/ --out deck.pptx --pages <改动页码>` 增量热修；改结构/增删页回大纲确认；换整体视觉回代表页评审。
 
-## 公开主入口（其余脚本为底层子模块，由主入口或参考文档按需调度）
+## 公开主入口（常规任务只用以下 4 个入口，禁止自行拼装或 `--help` 探索底层脚本）
 
 | 场景 | 公开主入口 | 详细文档 |
 | --- | --- | --- |
-| 稳定生产全流程（推荐） | `ds_run.py --deck ... --stage init\|rep\|full` | [lite-lane.md](references/lite-lane.md) |
-| 模板高保真克隆/换肤回填 | `template_clone_fill.py inspect\|build` | [pipeline-operations.md](references/pipeline-operations.md) |
-| 已有 PPT 美化现状盘点 | `redesign_audit.py init\|check` | [full-lane-details.md](references/full-lane-details.md) |
-| 环境与字体实机预检 | `doctor.py --deck ... --probe --strict` | [pipeline-operations.md](references/pipeline-operations.md) |
-| 代表页实机校验与评分 | `validate_representative.py` / `quality_loop.py` | [quality-loop.md](references/quality-loop.md) |
+| 稳定生产新建（默认） | `ds_run.py --deck ... --stage init\|rep\|full` | [lite-lane.md](references/lite-lane.md) |
+| 已有 PPT 套模板锁原文美化 | `ds_run.py --mode beautify --deck ... --stage intake\|prep\|compose\|build\|rep\|check\|deliver` | [full-lane-details.md](references/full-lane-details.md) |
 | 交付后单页/局部热修 | `hotfix_slide.py --src ... --out ... --pages ...` | [workflow-operations.md](references/workflow-operations.md) |
 | 打包交付 / 多宿主同步 | `deliver_bundle.py` / `sync_hosts.py` | [platform-adapters.md](references/platform-adapters.md) |
+
+> 排查附录（仅在主入口报错指向具体底层模块时按需调用）：`template_clone_fill.py` · `redesign_audit.py` · `doctor.py` · `validate_representative.py` · `quality_loop.py` · `check_template.py` · `shell_compose.py` · `real_render.py` · `contact_sheet.py`（详见 [pipeline-operations.md](references/pipeline-operations.md)）。
 
 按需参考：[ppt-craft-review.md](references/ppt-craft-review.md)（场景、去 AI 味追问、盲看评审与动作词典）· [checklist.md](references/checklist.md)（13 阶段速查）· [intake.md](references/intake.md)（文档/PDF/PPT 摄取）· [design-methods.md](references/design-methods.md)（设计方法迁移）· [template-module-adaptation.md](references/template-module-adaptation.md)（模块增减适配）· [full-lane-details.md](references/full-lane-details.md)（完整路线细则）。
 

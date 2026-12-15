@@ -20,15 +20,40 @@ from pathlib import Path
 NUM = re.compile(r'([\u4e00-\u9fa5A-Za-z]{2,10})[^\d]{0,6}(-?\d[\d,]*(?:\.\d+)?\s*%?)')
 
 
+def _flatten_text(value):
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (int, float, bool)):
+        return [str(value)]
+    if isinstance(value, list):
+        out = []
+        for item in value:
+            out.extend(_flatten_text(item))
+        return out
+    if isinstance(value, dict):
+        if 'text' in value:
+            return _flatten_text(value.get('text'))
+        out = []
+        for v in value.values():
+            out.extend(_flatten_text(v))
+        return out
+    return [str(value)]
+
+
 def pages_of(path):
     p = Path(path)
     if p.suffix.lower() == '.json':
         data = json.loads(p.read_text(encoding='utf-8'))
         for pg in data.get('pages') or []:
-            bits = [pg.get('title') or '', pg.get('lead') or '']
-            bits += [i.get('text') or '' for i in pg.get('items') or []]
+            bits = []
+            bits.extend(_flatten_text(pg.get('title')))
+            bits.extend(_flatten_text(pg.get('lead')))
+            for item in pg.get('items') or []:
+                bits.extend(_flatten_text(item))
             for row in (pg.get('table') or {}).get('rows') or []:
-                bits.append(' | '.join(str(c) for c in row))
+                bits.append(' | '.join(_flatten_text(row)))
             yield pg.get('no'), '\n'.join(bits)
     else:
         cur, buf = 1, []

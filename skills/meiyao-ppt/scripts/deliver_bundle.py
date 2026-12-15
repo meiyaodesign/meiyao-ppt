@@ -66,36 +66,42 @@ def main():
     # 3. Speaker notes Markdown
     notes_md.write_text(extract_notes_md(args.src, args.name), encoding='utf-8')
     print(f'speaker notes -> {notes_md}')
-    # 4. HD PDF via cached real_render PDF (0s) or LibreOffice fallback
+    # 4. HD PDF via shared real_render cache (build/real) or real_render.py fallback
     final_pdf = out_dir / f'{args.name}_逐页预览.pdf'
     cached_pdf = None
     src_parent = Path(args.src).resolve().parent
-    sig_path = src_parent / 'build' / 'real' / 'render-signature.json'
+    real_dir = src_parent / 'build' / 'real'
+    sig_path = real_dir / 'render-signature.json'
     if sig_path.is_file():
         try:
             import hashlib, json as _json
+            sys.path.insert(0, str(HERE))
+            import real_render
+            pptx_sha = hashlib.sha256(primary_pptx.read_bytes()).hexdigest()
+            expected_pages = real_render._expected_pptx_pages(primary_pptx)
             sig = _json.loads(sig_path.read_text(encoding='utf-8'))
-            if sig.get('source') == hashlib.sha256(primary_pptx.read_bytes()).hexdigest():
-                pdfs = list((src_parent / 'build' / 'real').glob('*.pdf'))
-                if pdfs:
-                    cached_pdf = pdfs[0]
+            sig_source = (sig.get('signature') or {}).get('source') if isinstance(sig.get('signature'), dict) else sig.get('source')
+            is_complete = sig.get('complete', True) if sig.get('version', 2) >= 3 else True
+            if sig_source == pptx_sha and is_complete:
+                cand_pdf = real_dir / f'{primary_pptx.stem}.pdf'
+                if not cand_pdf.is_file():
+                    pdfs = list(real_dir.glob('*.pdf'))
+                    cand_pdf = pdfs[0] if pdfs else cand_pdf
+                if cand_pdf.is_file() and real_render._verify_pdf_pages(cand_pdf, expected_pages):
+                    cached_pdf = cand_pdf
         except Exception:
             cached_pdf = None
     if cached_pdf:
         shutil.copy2(str(cached_pdf), str(final_pdf))
         print(f'pdf preview (cached) -> {final_pdf}')
     else:
-        sys.path.insert(0, str(HERE))
-        from platform_compat import find_soffice
-        soffice = find_soffice()
-        if soffice:
-            subprocess.run([soffice, '--headless', '--convert-to', 'pdf', '--outdir', str(out_dir), str(primary_pptx)], check=True)
-            generated_pdf = out_dir / f'{primary_pptx.stem}.pdf'
-            if generated_pdf.exists():
-                shutil.move(str(generated_pdf), str(final_pdf))
-                print(f'pdf preview -> {final_pdf}')
+        r = subprocess.run([py, str(HERE / 'real_render.py'), str(primary_pptx), '--out', str(real_dir)], check=False)
+        generated_pdf = real_dir / f'{primary_pptx.stem}.pdf'
+        if r.returncode == 0 and generated_pdf.is_file():
+            shutil.copy2(str(generated_pdf), str(final_pdf))
+            print(f'pdf preview -> {final_pdf}')
         else:
-            print('LibreOffice not found; skipped PDF preview.')
+            print('LibreOffice not found or render skipped; skipped PDF preview.')
 
     print(f'\nDelivery bundle ready in: {out_dir}')
 

@@ -198,7 +198,31 @@ def _px_per_pt(profile):
     return 1600.0 / (float(width) / 914400.0 * 72.0) if width else 2.0
 
 
-def template_slot_issues(html_files, map_rows, profile, reason, tolerance):
+def _inherited_master_font_pt(source_prs, slot):
+    """Resolve inherited font size (pt) from source template's slide master p:txStyles when slot lacks explicit font_size_pt."""
+    if source_prs is None:
+        return None
+    try:
+        tx = source_prs.slide_master._element.find(qn('p:txStyles'))
+        if tx is None:
+            return None
+        role = str(slot.get('role') or slot.get('slot_id') or '').lower()
+        order = ('titleStyle', 'bodyStyle', 'otherStyle') if 'title' in role else ('bodyStyle', 'otherStyle', 'titleStyle')
+        for tag in order:
+            node = tx.find(qn('p:' + tag))
+            if node is None:
+                continue
+            lvl1 = node.find(qn('a:lvl1pPr'))
+            defr = lvl1.find(qn('a:defRPr')) if lvl1 is not None else None
+            sz = defr.get('sz') if defr is not None else None
+            if sz and str(sz).isdigit() and int(sz) > 0:
+                return int(sz) / 100.0
+    except Exception:
+        return None
+    return None
+
+
+def template_slot_issues(html_files, map_rows, profile, reason, tolerance, source_prs=None):
     """Require every non-adapted slot, all four box declarations and a font size.
 
     Adapted modules may move/resize, but each rendered module still has to resolve
@@ -279,6 +303,8 @@ def template_slot_issues(html_files, map_rows, profile, reason, tolerance):
             sid = str(slot['slot_id'])
             source_size = slot.get('font_size_pt')
             if not isinstance(source_size, (int, float)) or source_size <= 0:
+                source_size = _inherited_master_font_pt(source_prs, slot)
+            if not isinstance(source_size, (int, float)) or source_size <= 0:
                 issues.append('%s 的模板槽位 %s 缺少有效字号，无法继续检查' % (html.name, sid))
             if adaptation and (sid in module_sources or unused_source_slot(sid)):
                 continue
@@ -320,6 +346,8 @@ def template_slot_issues(html_files, map_rows, profile, reason, tolerance):
                     continue
                 slot = next(s for s in expected if str(s['slot_id']) == sid)
             source_size = slot.get('font_size_pt')
+            if not isinstance(source_size, (int, float)) or source_size <= 0:
+                source_size = _inherited_master_font_pt(source_prs, slot)
             actual_size = css_px(style, 'font-size')
             if not isinstance(source_size, (int, float)) or source_size <= 0:
                 continue  # already reported above
@@ -430,8 +458,9 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
         issues.extend(page_map.get('ratio_issues') or [])
     checks.append(('逐页骨架一致', mapping_ok))
 
+    source_prs = Presentation(str(source))
     slot_issues, hand_authored = template_slot_issues(
-        html_files, map_rows, profile, hand_authored_reason, tolerance)
+        html_files, map_rows, profile, hand_authored_reason, tolerance, source_prs=source_prs)
     issues.extend(slot_issues)
     checks.append(('模板槽位几何与字号', not slot_issues))
     checks.append(('手写页面已声明', not hand_authored or bool(hand_authored_reason.strip())))
@@ -459,7 +488,6 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
     if not theme_ok:
         issues.append('输出 PPTX 的主题色或字体与模板不一致')
 
-    source_prs = Presentation(str(source))
     source_layout = next((item for item in source_prs.slide_layouts if item.name == expected_layout), None)
     actual_layout = prs.slides[0].slide_layout if len(prs.slides) else None
     output_colors = output_theme.get('colors') or {}
@@ -494,14 +522,48 @@ def check(deck, src, pptx, visual_note='', final=False, hand_authored_reason='',
 
     policy = load_json(deck / 'image-policy.json') if (deck / 'image-policy.json').exists() else {}
     if policy.get('template_image_policy') == 'reuse-template-images':
-        manifest_path = deck / 'template-assets/manifest.json'
-        manifest = load_json(manifest_path) if manifest_path.exists() else {}
-        names = {Path(item['path']).name for item in manifest.get('assets') or [] if item.get('reusable')}
+        manifest_path = next(
+            (p for p in (deck / 'template-assets/manifest.json', deck / 'template/assets/manifest.json') if p.exists()),
+            None,
+        )
+        manifest = load_json(manifest_path) if manifest_path else {}
+        reusable_names = set()
+        reusable_hashes = set()
+        for item in manifest.get('assets') or []:
+            if item.get('reusable', True):
+                rel = str(item.get('path') or '')
+                if rel:
+                    reusable_names.add(Path(rel).name)
+                    if manifest_path:
+                        cand = (manifest_path.parent / rel).resolve()
+                        if not cand.is_file():
+                            cand = (deck / rel).resolve()
+                        if cand.is_file():
+                            reusable_hashes.add(file_sha256(cand))
+                if item.get('sha256'):
+                    reusable_hashes.add(str(item['sha256']))
+        # Also include image blobs embedded in the source template PPTX itself
+        for part in source_prs.part.package.iter_parts():
+            if str(part.partname).startswith('/ppt/media/'):
+                reusable_hashes.add(hashlib.sha256(part.blob).hexdigest())
+        # Collect content SHA-256s actually used in output PPTX media + HTML-referenced image files
+        used_hashes = set()
+        for part in prs.part.package.iter_parts():
+            if str(part.partname).startswith('/ppt/media/'):
+                used_hashes.add(hashlib.sha256(part.blob).hexdigest())
+        for hf in html_files:
+            htxt = hf.read_text(encoding='utf-8')
+            for ref in re.findall(r'(?:src|url)\s*[=(]\s*["\']?([^"\')\s>]+)', htxt):
+                if ref.startswith(('http://', 'https://', 'data:')):
+                    continue
+                cand = (hf.parent / ref).resolve()
+                if cand.is_file():
+                    used_hashes.add(file_sha256(cand))
         media_names = {path.name for path in (src / 'media').glob('*')} if (src / 'media').exists() else set()
-        asset_ok = bool(names & media_names)
+        asset_ok = bool(reusable_hashes & used_hashes) or bool(reusable_names & media_names)
         checks.append(('沿用模板图片', asset_ok))
         if not asset_ok:
-            issues.append('图片策略为沿用模板图，但代表页没有使用 template-assets 中的可复用图片')
+            issues.append('图片策略为沿用模板图，但代表页/终稿没有复用来自模板的内容素材（按内容 SHA-256 核对）')
 
     checks.append(('模板与代表页并排目检', bool(visual_note.strip())))
     if not visual_note.strip():

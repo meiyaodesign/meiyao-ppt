@@ -285,7 +285,20 @@ def stage_full(deck: Path, out_pptx: str, taste_path: Path, animate: str, safe_f
 
 
 def main(argv=None):
+    # Thin routing: if `--mode beautify` is requested, delegate cleanly to beautify_runner.py
+    # without altering the existing `lite` generation path.
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if '--mode' in raw_argv:
+        idx = raw_argv.index('--mode')
+        if idx + 1 < len(raw_argv) and raw_argv[idx + 1] == 'beautify':
+            forwarded = raw_argv[:idx] + raw_argv[idx + 2:]
+            sys.path.insert(0, str(HERE))
+            import beautify_runner
+            return beautify_runner.main(forwarded)
+
     ap = argparse.ArgumentParser(description='Unified deterministic runner for meiyao-ppt lite lane')
+    ap.add_argument('--mode', choices=('generate', 'beautify'), default='generate',
+                    help='Task mode: generate (default lite lane) or beautify (locked-text template beautify)')
     ap.add_argument('--deck', required=True)
     ap.add_argument('--stage', choices=('init', 'rep', 'full'), required=True)
     ap.add_argument('--title', default='')

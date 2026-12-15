@@ -921,16 +921,26 @@ def add_native_table(slide, obj, px_per_in):
             table.rows[i].height = Inches(rh / px_per_in)
     header_color = rgb(obj.get('header_color'), (255, 255, 255))
     body_color = rgb(obj.get('body_color'))
+    avg_row_h_in = (h / len(rows)) if rows else 0.35
+    is_dense = bool(obj.get('compact')) or len(rows) >= 12 or avg_row_h_in < 0.26
+    col_widths_px = obj.get('col_widths') or []
+    default_ml = float(obj.get('cell_margin_h', 0.04 if is_dense else 0.13))
+    default_mr = float(obj.get('cell_margin_h', 0.03 if is_dense else 0.08))
+    default_mv = float(obj.get('cell_margin_v', 0.008 if is_dense else 0.03))
+    # Ensure font height fits dense row heights without pushing bottom total rows off-slide
+    max_dense_px = (avg_row_h_in * px_per_in * 0.68) if is_dense else None
     for r in range(len(rows)):
         is_head = bool(obj.get('header')) and r == 0
         for c in range(ncols):
             cell = table.cell(r, c)
             text = rows[r][c] if c < len(rows[r]) else ''
             _cell_borders(cell, obj.get('border_color') or 'D9E3F3')
-            cell.margin_left = Inches(0.13)
-            cell.margin_right = Inches(0.08)
-            cell.margin_top = Inches(0.03)
-            cell.margin_bottom = Inches(0.03)
+            col_w_in = (col_widths_px[c] / px_per_in) if c < len(col_widths_px) and col_widths_px[c] else (w / max(1, ncols))
+            narrow_col = is_dense and col_w_in < 0.55
+            cell.margin_left = Inches(0.02 if narrow_col else default_ml)
+            cell.margin_right = Inches(0.02 if narrow_col else default_mr)
+            cell.margin_top = Inches(default_mv)
+            cell.margin_bottom = Inches(default_mv)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             if is_head:
                 cell.fill.solid()
@@ -942,6 +952,8 @@ def add_native_table(slide, obj, px_per_in):
                 cell.fill.solid()
                 cell.fill.fore_color.rgb = rgb(obj.get('body_fill'), (255, 255, 255))
             px = obj.get('header_font_px' if is_head else 'font_px') or 16
+            if max_dense_px is not None and px > max_dense_px:
+                px = max(9.5, round(max_dense_px, 1))
             _cell_text(cell, text, px, header_color if is_head else body_color,
                        is_head, px_per_in)
             aligns = obj.get('aligns') or []
@@ -1938,6 +1950,9 @@ def main():
     ap.add_argument('--src', required=True, help='folder with the slide html files')
     ap.add_argument('--out', required=True, help='output .pptx path')
     ap.add_argument('--size', default='1600x900', help='CSS canvas, e.g. 1600x900')
+    ap.add_argument('--slide-inches', default='', help='Optional exact physical slide size in inches, e.g. 10x5.625')
+    ap.add_argument('--mixed-custom-for', default='',
+                    help='Controlled sub-build for lite mixed external_slide custom pages: matches target template physical EMU dimensions while enforcing project approvals and shell manifest')
     ap.add_argument('--title', default='')
     ap.add_argument('--author', default='')
     ap.add_argument('--subject', default='')
@@ -2025,7 +2040,25 @@ def main():
     selection_mode = ''
     if os.path.exists(selection_path):
         selection_mode = json.load(open(selection_path, encoding='utf-8')).get('mode', '')
-    if selection_mode == 'template' and not args.template:
+    mixed_target_prs = None
+    if args.mixed_custom_for:
+        if not os.path.isfile(args.mixed_custom_for):
+            sys.exit('--mixed-custom-for 目标模板不存在：' + args.mixed_custom_for)
+        # Controlled sub-build: verify every HTML in --src is declared in build/shells/manifest.json as custom
+        manifest_path = os.path.join(os.path.dirname(src), 'build', 'shells', 'manifest.json')
+        if not os.path.isfile(manifest_path):
+            sys.exit('受控混编定制页构建缺少 build/shells/manifest.json；请先运行 prep 与 compose')
+        manifest_data = json.load(open(manifest_path, encoding='utf-8'))
+        allowed_outputs = {
+            os.path.abspath(os.path.join(os.path.dirname(src), e.get('output_rel', '')))
+            for e in (manifest_data.get('entries') or [])
+            if e.get('template_custom')
+        }
+        for page in pages:
+            if os.path.abspath(page) not in allowed_outputs:
+                sys.exit('受控混编定制页未在 build/shells/manifest.json 中登记为 template_custom：' + page)
+        mixed_target_prs = Presentation(args.mixed_custom_for)
+    elif selection_mode == 'template' and not args.template:
         sys.exit('当前项目已选择严格模板，但构建未指定 --template；必须传入同一模板文件，禁止生成默认版式')
 
     build = os.path.join(src, '_build')
@@ -2094,11 +2127,29 @@ def main():
                  prs.slide_width / 914400.0, prs.slide_height / 914400.0))
         if strict_template:
             print('strict template lock verified · source sha256 %s' % template_lock['source_sha256'][:12])
+    elif mixed_target_prs is not None:
+        prs = Presentation()
+        prs.slide_width = mixed_target_prs.slide_width
+        prs.slide_height = mixed_target_prs.slide_height
+        ratio = float(prs.slide_width) / float(prs.slide_height or 1)
+        if abs(ratio - float(w) / float(h)) > 0.01:
+            sys.exit('混编目标模板比例 %.3f 与画布 %dx%d 不一致；请用 --size 匹配目标模板'
+                     % (ratio, w, h))
+        blank = prs.slide_layouts[6]
+        print('mixed custom sub-build for %s · exact physical %.3f×%.3f in (%d×%d EMU)'
+              % (os.path.basename(args.mixed_custom_for),
+                 prs.slide_width / 914400.0, prs.slide_height / 914400.0,
+                 prs.slide_width, prs.slide_height))
     else:
         prs = Presentation()
-        slide_w_in = 13.333333
-        prs.slide_width = Inches(slide_w_in)
-        prs.slide_height = Inches(h / (w / slide_w_in))
+        if args.slide_inches.strip():
+            sw, sh = [float(v) for v in args.slide_inches.lower().split('x')]
+            prs.slide_width = Inches(sw)
+            prs.slide_height = Inches(sh)
+        else:
+            slide_w_in = 13.333333
+            prs.slide_width = Inches(slide_w_in)
+            prs.slide_height = Inches(h / (w / slide_w_in))
         blank = prs.slide_layouts[6]
     px_per_in = w / (prs.slide_width / 914400.0)
     total = 0
