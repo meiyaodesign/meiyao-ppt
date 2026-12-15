@@ -10,7 +10,7 @@
 
 ## Codex
 
-优先使用已打开的没药 PPT 工作台。选择自由设计或具体模板只确定视觉入口，收到材料和需求再记录任务。也可直接在聊天中提供资料。使用当前会话的提问工具、文件预览及可用展示工具。可按分类展示模板候选；用户需要交互浏览时，用宿主浏览器面板打开本地 `assets/templates/index.html`。点击封面或“预览整套”打开详情：左侧滚动全部页面及跳页，右侧模板说明、提示词和“使用此模板”。预览不等于选择，只有实际确认或明确原话才记录。模板入口配置在 `assets/templates/config.json`；使用 `template_selector.py choose` 记录选择。Codex 无 Qoder Canvas 时不调用其工具或生成假 Canvas 批准。宿主无法展示时才回退 `template_selector.py open`。
+优先使用已打开的没药 PPT 工作台。选择自由设计或具体模板只确定视觉入口与制作模式（`稳定生产` / `创意设计`），收到材料和需求再记录任务。也可直接在聊天中提供资料。使用当前会话的提问工具、文件预览及可用展示工具。可按分类展示模板候选；用户需要交互浏览时，用宿主浏览器面板打开本地 `assets/templates/index.html`。点击封面或“预览整套”打开详情：左侧滚动全部页面及跳页，右侧模板说明、提示词和“使用此模板”。预览不等于选择，只有实际确认或明确原话才记录。模板入口配置在 `assets/templates/config.json`；使用 `template_selector.py choose` 记录选择。Codex 无 Qoder Canvas 时不调用其工具或生成假 Canvas 批准。宿主无法展示时才回退 `template_selector.py open`。
 
 ## Qoder Desktop
 
@@ -25,7 +25,7 @@ Canvas 不可用时用当前提问工具按分类给候选；用户接受浏览�
 
 ## Antigravity
 
-需要浏览内置 36 套模板或选择视觉入口时，优先引导用户点击 Antigravity 左侧边栏（或对话右侧 `+` 菜单）中的 **「没药 PPT 制作」** MCP App 工作台（提供自由设计、36 套模板逐页预览及折叠的高级选项；收到需求再区分新建和美化）。生图阶段优先调用 `image-generator` 子代理；交付与代表页评审时可将真实渲染 PNG 复制到 artifact 目录并用 Carousel 轮播展示。
+需要浏览内置 36 套模板或选择视觉入口时，优先引导用户点击 Antigravity 左侧边栏（或对话右侧 `+` 菜单）中的 **「没药 PPT 制作」** MCP App 工作台（提供稳定生产/创意设计模式切换、自由设计、36 套模板逐页预览及折叠的高级选项；收到需求再区分新建和美化）。生图阶段优先调用 `image-generator` 子代理；交付与代表页评审时可将真实渲染 PNG 复制到 artifact 目录并用 Carousel 轮播展示。
 
 ## DeepSeekRuntime（DSH）
 
