@@ -46,6 +46,7 @@ def main(argv=None):
     ap.add_argument('--font', action='append', default=[])
     ap.add_argument('--probe', action='store_true', help='实际运行浏览器与 PPTX 字体样张')
     ap.add_argument('--manual-render-note', default='', help='已在 PowerPoint/Keynote 实际核对字体的记录')
+    ap.add_argument('--safe-font', action='store_true', help='配合 build_deck --safe-font，按 Microsoft YaHei 核对预检字体')
     ap.add_argument('--force', action='store_true')
     args = ap.parse_args(argv)
 
@@ -129,7 +130,8 @@ def main(argv=None):
         print('saved %s' % args.json)
     if args.deck:
         from task_preflight import check_task
-        task = check_task(args.deck, args.template, args.font, args.probe, args.manual_render_note, args.force)
+        task = check_task(args.deck, args.template, args.font, args.probe, args.manual_render_note, args.force,
+                          safe_font=args.safe_font)
         print('任务预检：' + task['status'], flush=True)
         for issue in task['issues']:
             print('  - ' + issue, flush=True)

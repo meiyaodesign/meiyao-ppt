@@ -387,10 +387,11 @@ class TestP2P3GoldenTenSlideFixtureEndToEnd(unittest.TestCase):
                 self.assertEqual(r_dec.returncode, 0, f'decision cmd failed: {cmd}\n{r_dec.stdout}\n{r_dec.stderr}')
 
             # Stage 3: full (renders all 10 slides, preserves hero/01.html, runs lint + visual_qa hard + build_deck + verify-pptx + real_render + contact_sheet + lite gate!)
-            p_full = subprocess.run(
-                [sys.executable, str(SCRIPTS / 'ds_run.py'), '--deck', str(deck), '--stage', 'full'],
-                capture_output=True, text=True,
-            )
+            # On Windows, GDI splits multi-weight OTF families so LibreOffice cannot resolve Alibaba PuHuiTi 3.0; use --safe-font natively.
+            full_cmd = [sys.executable, str(SCRIPTS / 'ds_run.py'), '--deck', str(deck), '--stage', 'full']
+            if sys.platform == 'win32':
+                full_cmd.append('--safe-font')
+            p_full = subprocess.run(full_cmd, capture_output=True, text=True)
             self.assertEqual(p_full.returncode, 0, f'full failed ({p_full.returncode}):\nSTDOUT:\n{p_full.stdout}\nSTDERR:\n{p_full.stderr}')
             self.assertTrue((deck / f'{deck.name}.pptx').exists())
             sheets = sorted((deck / 'build' / 'sheets').glob('*.png'))

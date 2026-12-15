@@ -115,13 +115,13 @@ def probe_fonts(fonts, out, chrome, soffice, cjk):
             'note': '实际导出检测不替代画面目检；查看样张的中文、换行和缺字'}
 
 
-def check_task(deck, template='', extra_fonts=(), probe=False, manual_note='', force=False):
+def check_task(deck, template='', extra_fonts=(), probe=False, manual_note='', force=False, safe_font=False):
     from platform_compat import find_chrome, chrome_version
     from real_render import find_soffice
     root = Path(deck).resolve()
-    fonts = used_fonts(root, template, extra_fonts)
+    fonts = ['Microsoft YaHei'] if safe_font else used_fonts(root, template, extra_fonts)
     plan = root / 'plan/plan.json'
-    cjk = bool(plan.exists() and re.search(r'[\u4e00-\u9fff]', plan.read_text()))
+    cjk = bool(plan.exists() and re.search(r'[\u4e00-\u9fff]', plan.read_text(encoding='utf-8')))
     chrome, soffice = find_chrome(required=False), find_soffice()
     try:
         resolved = resolve_fonts(fonts)
@@ -129,7 +129,8 @@ def check_task(deck, template='', extra_fonts=(), probe=False, manual_note='', f
         resolved = {}
     signature = dict(fonts=fonts, cjk=cjk, chrome=chrome,
                      chrome_version=chrome_version(chrome) if chrome else '',
-                     soffice=soffice, python=sys.executable, probe=probe, manual_note=manual_note)
+                     soffice=soffice, python=sys.executable, probe=probe,
+                     manual_note=manual_note, safe_font=bool(safe_font))
     # 只认「实际用到的那几个字体文件」的 mtime，不看字体目录的 mtime：
     # macOS 与 WPS 每天都在改 /Library/Fonts、/System/Library/Fonts 的目录时间，
     # 目录级签名会让缓存天天误判失效，把每次构建都拖回 15 秒预检。

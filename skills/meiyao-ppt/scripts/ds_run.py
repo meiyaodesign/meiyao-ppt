@@ -194,7 +194,7 @@ def stage_rep(deck: Path, rep_pages: str, taste_path: Path, jobs: int, theme: st
 
 
 def stage_full(deck: Path, out_pptx: str, taste_path: Path, animate: str, safe_font: bool, jobs: int, skip_gate: bool,
-               theme: str = '', stage_mode: str = '') -> int:
+               theme: str = '', stage_mode: str = '', manual_render_note: str = '') -> int:
     try:
         _run(_plan_lite_cmd(deck, theme, stage_mode))
     except RuntimeError as exc:
@@ -227,11 +227,24 @@ def stage_full(deck: Path, out_pptx: str, taste_path: Path, animate: str, safe_f
             '--fail-on', 'hard', '--taste', str(taste_path), '--jobs', str(jobs),
         ])
         preflight_json = deck / 'build' / 'preflight.json'
-        if not preflight_json.is_file():
-            _run([
+        if not preflight_json.is_file() or safe_font or manual_render_note:
+            dcmd = [
                 sys.executable, str(HERE / 'doctor.py'),
                 '--deck', str(deck), '--probe', '--strict',
-            ])
+            ]
+            if safe_font:
+                dcmd.append('--safe-font')
+            if manual_render_note:
+                dcmd += ['--manual-render-note', manual_render_note]
+            try:
+                _run(dcmd)
+            except RuntimeError as exc:
+                if sys.platform == 'win32' and not safe_font and not manual_render_note and 'font-substitution' in str(exc):
+                    raise RuntimeError(
+                        str(exc) + '\n[Windows 提示] Windows GDI 按字重拆分 OTF 族名会导致 LibreOffice 替换随包字体；'
+                        '可追加 --safe-font（全套以系统原生 Microsoft YaHei 构建并预检）或人工核对后传 --manual-render-note "..."。'
+                    ) from exc
+                raise
         bcmd = [
             sys.executable, str(HERE / 'build_deck.py'),
             '--src', str(slides_dir), '--out', str(final_pptx),
@@ -285,6 +298,7 @@ def main(argv=None):
     ap.add_argument('--taste', default='', help='Optional custom taste.json path')
     ap.add_argument('--animate', choices=('none', 'executive', 'storytelling', 'minimal', 'morph'), default='executive')
     ap.add_argument('--safe-font', action='store_true')
+    ap.add_argument('--manual-render-note', default='', help='Optional manual font render verification note forwarded to doctor.py')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--skip-gate', action='store_true', help='For fixture/benchmark dry-runs without interactive approvals')
     args = ap.parse_args(argv)
@@ -298,7 +312,7 @@ def main(argv=None):
     if args.stage == 'rep':
         return stage_rep(deck, args.rep_pages, taste_path, max(1, args.jobs), args.theme, args.stage_mode)
     return stage_full(deck, args.out, taste_path, args.animate, args.safe_font, max(1, args.jobs), args.skip_gate,
-                      args.theme, args.stage_mode)
+                      args.theme, args.stage_mode, args.manual_render_note)
 
 
 if __name__ == '__main__':
