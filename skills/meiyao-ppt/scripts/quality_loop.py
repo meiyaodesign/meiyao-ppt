@@ -12,10 +12,13 @@ import shutil
 
 from lxml import html as lxml_html
 
+from platform_compat import find_assets_dir
+
 ROOT = Path(__file__).resolve().parents[1]
-QUALITY_DIR = ROOT / 'assets' / 'quality'
+ASSETS = find_assets_dir(ROOT)
+QUALITY_DIR = ASSETS / 'quality'
 REGISTRY = QUALITY_DIR / 'positive-examples.json'
-ICON_LIBRARY = ROOT / 'assets' / 'elements' / 'icon-library.json'
+ICON_LIBRARY = ASSETS / 'elements' / 'icon-library.json'
 REQUIRED_CONTRACT = (
     'takeaway', 'primary_evidence', 'reading_order', 'focal_ratio',
     'density_budget', 'whitespace_role', 'icon_plan', 'positive_examples', 'acceptance',

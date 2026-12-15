@@ -26,7 +26,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
+ASSETS = find_assets_dir(SKILL)
 
 TONE = {'l1': 'light', 'l2': 'light', 'l3': 'light', 'l4': 'light',
         'l5': 'light', 'l6': 'light',
@@ -173,7 +176,7 @@ COMMON_OVERRIDE = """
 
 
 def read_tokens(preset):
-    css = (SKILL / 'assets' / 'styles' / (preset + '.css')).read_text(encoding='utf-8')
+    css = (ASSETS / 'styles' / (preset + '.css')).read_text(encoding='utf-8')
     pairs = re.findall(r'(--[\w-]+)\s*:\s*([^;]+);', css)
     out = {}
     for key, value in pairs:
@@ -262,7 +265,7 @@ def make_pages(preset, out, args):
 
     # plan path copied the bare starter; starter path already has the preset.
     if not preset_applied:
-        css = (SKILL / 'assets' / 'styles' / (preset + '.css')).read_text(encoding='utf-8')
+        css = (ASSETS / 'styles' / (preset + '.css')).read_text(encoding='utf-8')
         with open(out / 'style.css', 'a', encoding='utf-8') as f:
             f.write('\n\n/* ===== direction preset %s ===== */\n' % preset)
             f.write(css)

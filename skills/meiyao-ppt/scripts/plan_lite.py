@@ -29,8 +29,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-ASSETS = Path(os.environ.get('MEIYAO_PPT_ASSETS_DIR') or (SKILL / 'assets'))
+ASSETS = find_assets_dir(SKILL)
 DEFAULT_TASTE = ASSETS / 'taste' / 'default.json'
 
 # 10 Golden Structural Families (preferred recommendation set, NOT a closed whitelist)

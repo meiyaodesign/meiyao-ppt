@@ -14,8 +14,10 @@ import shutil
 from pathlib import Path
 
 from font_paths import rewrite
+from platform_compat import find_assets_dir
 
 SKILL = Path(__file__).resolve().parent.parent
+ASSETS = find_assets_dir(SKILL)
 STYLE_TONE = {'l1': 'light', 'l2': 'light', 'l3': 'light', 'l4': 'light',
               'l5': 'light', 'l6': 'light',
               'd1': 'dark', 'd2': 'dark', 'd3': 'dark', 'd4': 'dark'}
@@ -35,7 +37,7 @@ def main(argv=None):
         raise SystemExit('style %s 属于 %s tone，和 --tone %s 不一致'
                          % (args.style, STYLE_TONE[args.style], tone))
 
-    src = SKILL / 'assets' / 'starters' / tone
+    src = ASSETS / 'starters' / tone
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     style = rewrite((src / 'style.css').read_text(encoding='utf-8'))
@@ -45,7 +47,7 @@ def main(argv=None):
     if args.with_complex and (src / 'complex.html').exists():
         shutil.copyfile(str(src / 'complex.html'), str(out / 'complex.html'))
 
-    preset = SKILL / 'assets' / 'styles' / (args.style + '.css')
+    preset = ASSETS / 'styles' / (args.style + '.css')
     with open(out / 'style.css', 'a', encoding='utf-8') as f:
         f.write('\n\n/* ===== preset %s ===== */\n' % args.style)
         f.write(preset.read_text(encoding='utf-8'))

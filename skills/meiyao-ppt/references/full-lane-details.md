@@ -1,0 +1,48 @@
+# 完整路线与高保真执行细则（full lane）
+
+本文件承接从 `SKILL.md` 下沉的操作细则。走「创意设计（`full`）」「严格模板克隆」「已有 PPT 保真美化」或处理复杂边界时按需查阅；常规「稳定生产（`lite`）」路线优先看 [lite-lane.md](lite-lane.md)。
+
+## 1. 模板按页匹配与混编细则
+
+- **内置或用户自带模板**：高保真克隆、换主色或换背景优先用 `template_clone_fill.py inspect/build`，通过 `theme_colors` / `color_map` 和 `background_image` / `replace_images_by_sha1` 原地换肤，不因换色换图放弃模板。仅缺页型或需大幅重构时采用混编或 `pptx_template.py` + HTML，详见 [pipeline-operations.md](pipeline-operations.md#模板回填验收)。
+- **只借鉴风格或参考图**：不要求套用固定槽位，检查表达、容量和视觉一致性，不冒充严格模板通过。
+- **原样复刻**：保持指定结构，设置 `template_exact: true`，不自动增减模块；放不下时报告冲突。
+- **按页匹配三档策略**：
+  1. **强匹配页（通常 60%–80%）**：封面、目录、章节、匹配卡片、对比、封底等，直接走 `template_clone_fill.py` 原页克隆或严格模板槽位。
+  2. **仅数量略差页**：同页四块内容变五块时，沿用源模块样式按 [template-module-adaptation.md](template-module-adaptation.md) 增减与重排。
+  3. **弱匹配或缺页型**：保留模板底图、页眉页脚、配色、字体与造型，内容区自由排版。克隆路线用 `external_slide` 混编；HTML 路线用 `template_custom: true`、`template_custom_reason`、`data-template-custom="true"`，保留 `template.css` 和母版。弱匹配超过 40% 时提醒换模板或改为借鉴风格。
+
+## 2. 已有 PPT 美化保真与宽表细则
+
+- 先用 `pptx_ingest.py` 读取对象清单与截图，`redesign_audit.py init` 后逐页看图记录问题、保留项与调整方向；`check` 生成的 `plan/redesign-audit.json` 须绑定当前摄取清单，之后才能检索参考与正式重排。
+- 保留文字、数字、全部表格单元格、原图像素与证据信息。可调整图片位置、尺寸、容器和层级；默认等比 `contain`，确认无信息丢失才可 `cover`。每张原图在 `image_actions` 记录角色、目标矩形与理由。授权新增图片必须独立放置，不修图、删图或替换原图。
+- 美化页必须同时通过 `visual_qa.py` 的证据面积/空白检测和 `lint_pages.py` 的宽表检测：图像证据不得缩成无法辨认的小截图；页面下半部不得因原图尺寸不敢调而大片空置。
+- 宽表先按语义拆列、拆页或改结构，保留全部单元格；序号列不超过表宽 6%；内容少时调布局，不靠拉大表格填满页面。需要改页数时回到大纲确认，不能靠缩小字号和列宽硬塞。
+
+## 3. 表达单元、大纲变更与构图契约
+
+- 先把结论、证据、必要解释及相关截图组成表达单元写入 `plan/expression-units.md`，结合已选模板容量形成 `plan/plan.json` 初步分页。段落和对应截图不因凑字数拆散；长表按比较对象与字段分组。`plan_deck.py` 会筛句、截标题或移入备注，保留原文时必须逐字核对或手工编制。
+- 深度四档：**概览易懂 / 标准说明 / 细化到测算规则 / 深度解读全流程**；改写权限明确为保留原文、允许润色或允许精简重组，缺失时按保留原文处理。
+- **大纲变更与失效规则**：`plan/plan.json` 使用 `pages`（仅克隆回填的 `fill-spec.json` 用 `slides`）。新页分配新 `page_id`；重排时保留 ID、重新连续编号。增删页、改页序或实质改变每页内容，必须展示差异并重新确认，图片范围按 `page_id` 重新核对，映射和代表页验证重新计算；只改排版、颜色或同页模块数量不触发大纲重确认。不要用整个 plan 文件哈希代替内容结构判断。
+- 大纲确认后按 [quality-loop.md](quality-loop.md) 为每页建立 `quality-contracts.json`（一句话结论、最强证据、阅读顺序、主角比例、密度预算、留白作用、icon 计划、正例与验收条件）。
+
+## 4. 环境字体、参考审阅与代表页细则
+
+- **字体替换策略**：模板缺失字体按已确认策略统一替换——衬线体用思源宋体，非衬线体用 MiSans，保留可识别字重、斜体及原有字号；已有原字体继续保留。`doctor.py --deck ... --probe --strict` 核对替换后的实际渲染字体，缺字或意外替换不能作为合格预览。无 LibreOffice 时可用 PowerPoint/Keynote 实际验证并记录。
+- **参考审阅策略**：
+  - 自定义/参考借鉴模式默认 `reference_policy: auto`，先跑 `reference_map.py`；用 `reference_sheets.py search --category <页型> --tone <深/浅> --color <主色> --query <关键词> --out <path.jpg>` 查看双库 Top-12 选型墙（可 `--page 2`），用 `lookup` 打开原图，逐页记录 `used` 或具体 `gap`（6 页以上须 ≥30% 使用），经 `project_decisions.py reference-review` 写入 `reference-review.json`。
+  - 选定模板后默认 `reference_policy: template`，不自动检索内置参考库；只有模板缺少页型或用户要求补充时才显式改为 `auto`。
+  - 企业方案优先检查 [金标案例](quality-loop.md#整套金标案例) 对应页型（如 `GB001-Pxx`），只迁移信息结构，不默认套用红橙配色或原项目素材。
+  - 仅用户明确“完全原创、不查参考库”时记录 `reference_policy: none`。
+- **代表页验收与反馈**：
+  - 运行 `validate_representative.py`、`quality_loop.py score`（套模板加跑 `check_template.py`）。机器评分仅用于排错排序，`ready-for-review` 不等于审美通过；只有用户明确认可的页面才用 `positive-add --user-approved` 入正例库。
+  - 自动参考辅助须对照 `reference-review.json` 检查落地效果，未实现则修改页面或改为有理由的 `gap`。
+  - 反馈修复：寡淡先查主角与等权，混乱先查焦点竞争与重复，参考感不足区分构图与视觉语言；被否定页面先重建表达结构，不只改色或加框。修改源文件/素材/PPTX 后，旧验证与旧确认失效。
+  - 严格模板 HTML 路线终检跑 `check_template.py --final`；克隆路线带 `--deck` 回读并人工核对 `unmodified_text_slots`。
+
+## 5. 尝试上限、增量修订与底层增强标记
+
+- **尝试上限**：按“阶段 + 具体问题 + 策略”用 `workflow_control.py` 记录预算与耗时。相同问题同一路径连续两轮无改善禁止重复，必须换策略；同一问题自动调整最多 3 轮，仍未解决则保留成果、说明阻塞和可选方案等待用户取舍。新用户意见开启新周期，禁止虚构意见或改问题名清零计数。
+- **增量缓存与热修**：HTML 渲染与 Visual QA 使用 `--deck ... --incremental`；交付后局部改字/换图/调间距优先用 `hotfix_slide.py --src slides/ --out deck.pptx --pages <改动页码>`，禁止对未改动页重复全量质检。
+- **高级增强标记**：HTML 卡片标 `data-anim="auto|1|2|3"`，细线标 `data-arrow="end|start|both"`，内联小图标标 `data-icon`（247 个线性 SVG 图标在 `assets/icons/index.json`，用 `icon_helper.py search/color` 检索着色）；`build_deck.py --animate executive|storytelling|minimal` 注入原生 OOXML 动画；`--safe-font` 导出微软雅黑外发版。
+- **分层测试**：脚本改动先跑轻量单元测试，涉及导出再跑代表页，收尾做一次集成回归，无新改动不重复跑全量。

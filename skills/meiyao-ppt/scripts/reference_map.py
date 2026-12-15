@@ -19,8 +19,10 @@ from workflow_state import file_sha256, reference_signature
 
 import os
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-ASSETS = Path(os.environ.get('MEIYAO_PPT_ASSETS_DIR') or (SKILL / 'assets'))
+ASSETS = find_assets_dir(SKILL)
 PATTERNS = ASSETS / 'reference-patterns.json'
 
 CONTENT_LAYOUTS = {'cover', 'closing', 'agenda', 'section'}

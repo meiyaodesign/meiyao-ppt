@@ -35,8 +35,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-DEFAULT_REF_ROOT = SKILL / 'assets' / 'reference-library'
+DEFAULT_REF_ROOT = find_assets_dir(SKILL) / 'reference-library'
 
 KIND_ORDER = ['diagram', 'illustration-3d', 'icon', 'data-viz',
               'decoration', 'image-treatment']

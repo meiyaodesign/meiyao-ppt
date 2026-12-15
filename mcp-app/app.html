@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>没药 PPT 制作 · 选择视觉入口</title>
+<title>没药 PPT 工作台</title>
 <style>
   :root {
     --bg: var(--color-background-primary, #ffffff);
@@ -28,59 +28,6 @@
     display: flex; align-items: center; justify-content: space-between;
     flex-wrap: wrap; gap: 12px; margin-bottom: 10px;
   }
-  .mode-switch {
-    display: inline-flex; background: var(--chip-bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 3px; gap: 4px;
-  }
-  .mode-btn {
-    border: none; background: transparent; color: var(--muted);
-    font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer;
-  }
-  .mode-btn.active { background: var(--accent); color: #fff; }
-  .beautify-bar {
-    display: none; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 16px; margin-bottom: 18px;
-    align-items: center; gap: 12px; flex-wrap: wrap;
-  }
-  .beautify-bar.show { display: flex; }
-  .beautify-bar label { font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .beautify-input {
-    flex: 1; min-width: 240px; padding: 8px 12px; border-radius: 6px;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    font-size: 13px; font-family: inherit;
-  }
-  .step-pill {
-    display: inline-block;
-    padding: 3px 10px;
-    background: var(--chip-bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
-  h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-  .lead { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
-
-  .entry-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-bottom: 26px;
-  }
-  .entry-card {
-    background: var(--surface);
-    border: 1.5px dashed var(--border-dashed);
-    border-radius: 12px;
-    padding: 18px 20px;
-    cursor: pointer;
-    transition: border-color 0.15s, transform 0.15s;
-  }
-  .entry-card:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .entry-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-  .entry-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
-
   .tabs-bar {
     display: flex;
     align-items: center;
@@ -237,119 +184,46 @@
     max-width: 90vw; text-align: center;
   }
   .toast.show { display: block; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="top-row">
-    <div class="step-pill" style="margin-bottom:0;">第一步</div>
-    <div class="mode-switch">
-      <button class="mode-btn active" id="task-generate">制作新 PPT</button>
-      <button class="mode-btn" id="task-beautify">美化已有 PPT</button>
-    </div>
-  </div>
-  <h1>选择视觉入口</h1>
-  <div class="lead" id="main-lead">套用内置模板、借鉴参考风格，或给出自定义方向。点击模板可逐页预览整套页面，确认后一键进入新对话开始制作。</div>
 
-  <div class="beautify-bar" id="beautify-bar">
-    <label for="pptx-path">待美化 PPTX 路径：</label>
-    <input class="beautify-input" id="pptx-path" type="text" placeholder="例如：~/Desktop/季度汇报.pptx（留空也可在对话里上传）">
-  </div>
+button,input,textarea{font:inherit;color:inherit} button{cursor:pointer}svg{flex:none;vertical-align:middle}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brand,.entry-title,.search,.btn-primary,.btn-secondary,.mode-btn,.modal-close{display:flex;align-items:center;gap:7px}.brand{font-size:17px;font-weight:700}.brand svg{color:var(--accent);width:23px;height:23px}.top-row{margin-bottom:24px}.mode-btn{font-size:13px;font-weight:600;justify-content:center}
+.entry-card{text-align:left;padding:15px 18px;border-radius:9px}.entry-title{margin:0}.entry-title svg:first-child{color:var(--accent)}.entry-title svg:last-child{margin-left:auto;color:var(--muted)}.entry-desc{display:block;margin:5px 0 0 24px}.entry-grid{margin-bottom:22px;grid-template-columns:1fr 1fr;gap:12px}
+.section{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}h1{font-size:18px;margin:0}.search{margin-left:auto;border:1px solid var(--border);padding:7px 11px;color:var(--muted);border-radius:8px}.search input{background:none;outline:none;font-size:13px;border:none;width:180px;color:var(--text)}.search:focus-within{border-color:var(--accent)}.tabs{gap:5px}.tab{font-size:13px}.tpl-card{border-radius:8px;padding:0}.tpl-grid{gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.empty{grid-column:1/-1;margin:40px auto;color:var(--muted);font-size:14px}.empty button{margin-left:14px;color:var(--accent);border:none;background:none}
+.modal-backdrop{border:none;background:transparent;margin:auto;padding:0;overflow:hidden;width:min(1040px,96vw);height:min(900px,92dvh);max-width:96vw;max-height:96dvh;color:inherit;border-radius:14px;position:fixed}.modal-backdrop[open]{display:flex}.modal-backdrop::backdrop{background:#080e1bb0}.modal{height:100%;min-width:0}.modal-head{gap:8px}.modal-left,.modal-right,.modal-split{min-height:0;min-width:0}.modal-left,.modal-right{overscroll-behavior:contain}.modal-close{padding:6px}.modal-close:hover{background:var(--chip-bg);border-radius:6px}.modal-title{font-size:16px}.modal-right>*{flex-shrink:0}.preview-item img{object-fit:contain}.prompt-box{min-height:110px;display:block;resize:vertical}.btn-primary,.btn-secondary{justify-content:center;font-size:14px;font-weight:600}.btn-secondary{font-size:13px}.btn-secondary:hover{border-color:var(--accent)}.preview-status{display:flex;align-items:center;justify-content:space-between;gap:6px}.preview-status select{border:1px solid var(--border);color:var(--text);background:var(--bg);border-radius:5px;padding:3px}.opt-chip{font-size:12px}.beautify-input{font-size:13px;min-width:0;width:100%}#mode-modal{width:min(640px,96vw);height:fit-content}body:has(dialog[open]){overflow:hidden}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;margin:0;border:0}
+@media(max-width:760px){body{padding:18px}.modal-split{grid-template-rows:minmax(0,45fr) minmax(0,55fr)}.modal-left,.modal-right{padding:12px;gap:10px}.modal-left{border-bottom:1px solid var(--border);border-right:0}.modal-head{padding:9px 12px}.tabs{gap:3px}.tab{padding:6px 9px}.entry-card{padding:12px}.entry-desc{margin-left:0}.tpl-grid{grid-template-columns:1fr 1fr;gap:11px}.top-row{margin-bottom:16px}.beautify-bar{display:none}.beautify-bar.show{display:grid;grid-template-columns:1fr;gap:5px}}
+@media(max-width:540px){body{padding:14px 12px}.mode-switch{width:100%}.mode-btn{flex:1;padding:7px 2px}.entry-grid{gap:8px;margin-bottom:16px}.entry-title{font-size:14px;gap:5px}.entry-desc{display:none}.entry-card{padding:12px 8px}.tpl-label{font-size:12px;padding:20px 4px 5px}.tabs-bar{margin-bottom:12px;padding-bottom:9px}.search{flex:1;min-width:100px}.search input{width:100%;min-width:0}.section{gap:6px}.tab{padding:5px 7px}.modal-title{font-size:14px}}
+@media(max-width:359px){.tpl-grid{grid-template-columns:1fr}.mode-btn svg,.entry-title svg:last-child{display:none}}
+@media(prefers-color-scheme:dark){:root{--bg:#191a1c;--surface:#222427;--text:#f3f4f7;--muted:#b1b7c0;--border:#383c41;--border-dashed:#525964;--chip-bg:#303439;--accent:#337bea;color-scheme:dark}.entry-title svg:first-child,.brand svg{color:#70afff}}
 
-  <div class="entry-grid">
-    <div class="entry-card" id="btn-reference">
-      <div class="entry-title">✦ 借鉴参考</div>
-      <div class="entry-desc">说出想借鉴的风格、品牌或参考图，只借模块造型与配色，不套固定槽位；同时默认自动检索内置参考库。</div>
-    </div>
-    <div class="entry-card" id="btn-custom">
-      <div class="entry-title">◎ 自定义方向</div>
-      <div class="entry-desc">用你自己的话描述方向。不套模板、不指定参考也可以；先自动检索内置参考库并完成逐页审阅，再出一版或三版。</div>
-    </div>
-  </div>
-
-  <div class="tabs-bar">
-    <div class="tabs" id="tabs"></div>
-    <div class="count" id="count"></div>
-  </div>
-
-  <div class="tpl-grid" id="grid"></div>
-</div>
-
-<div class="modal-backdrop" id="modal">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title" id="m-title">模板预览</div>
-      <button class="modal-close" id="m-close">×</button>
-    </div>
-    <div class="modal-split">
-      <div class="modal-left">
-        <div class="preview-status" id="m-status">正在加载逐页预览...</div>
-        <div class="preview-list" id="m-previews"></div>
-      </div>
-      <div class="modal-right">
-        <div class="tag-row" id="m-tags"></div>
-        <div class="hint" id="m-desc"></div>
-        <div>
-          <div class="field-label">可选增强（默认不选，按需点亮）</div>
-          <div class="opt-row" id="m-opts">
-            <button type="button" class="opt-chip" data-opt="editorial">+ Claude 编辑风</button>
-            <button type="button" class="opt-chip" data-opt="video_bg">+ 视频封面</button>
-            <button type="button" class="opt-chip" data-opt="model_3d">+ 3D 模型</button>
-            <button type="button" class="opt-chip" data-opt="jump">+ 交互目录</button>
-            <button type="button" class="opt-chip" data-opt="morph">+ 平滑切换 Morph</button>
-          </div>
-        </div>
-        <div>
-          <div class="field-label">发送给新对话的指令（可补充你的 PPT 主题或资料路径）</div>
-          <textarea class="prompt-box" id="m-prompt"></textarea>
-        </div>
-        <button class="btn-primary" id="m-use">使用此模板并进入新对话</button>
-        <button class="btn-secondary" id="m-copy">仅复制指令到剪贴板</button>
-        <div class="hint" id="m-result"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="mode-modal">
-  <div class="modal" style="max-width:640px;height:auto;max-height:86vh;">
-    <div class="modal-head">
-      <div class="modal-title" id="mm-title">借鉴参考</div>
-      <button class="modal-close" id="mm-close">×</button>
-    </div>
-    <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;">
-      <div class="hint" id="mm-note"></div>
-      <div>
-        <div class="field-label" id="mm-input-label">你的风格 / 方向描述</div>
-        <textarea class="prompt-box" id="mm-input" style="min-height:92px;"></textarea>
-      </div>
-      <div>
-        <div class="field-label">可选增强（默认不选，按需点亮）</div>
-        <div class="opt-row" id="mm-opts">
-          <button type="button" class="opt-chip" data-opt="editorial">+ Claude 编辑风</button>
-          <button type="button" class="opt-chip" data-opt="video_bg">+ 视频封面</button>
-          <button type="button" class="opt-chip" data-opt="model_3d">+ 3D 模型</button>
-          <button type="button" class="opt-chip" data-opt="jump">+ 交互目录</button>
-          <button type="button" class="opt-chip" data-opt="morph">+ 平滑切换 Morph</button>
-        </div>
-      </div>
-      <div>
-        <div class="field-label">将发出的请求（可编辑）</div>
-        <textarea class="prompt-box" id="mm-preview" style="min-height:118px;"></textarea>
-      </div>
-      <button class="btn-primary" id="mm-start">在新对话中开始</button>
-      <button class="btn-secondary" id="mm-copy">仅复制请求到剪贴板</button>
-      <div class="hint" id="mm-result"></div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-  const CATALOG = /* TEMPLATE_DATA */;
-  let activeCat = '全部';
-  let currentTpl = null;
+.top-row{margin-bottom:18px}.start{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 10px 5px 3px}
+.free,.tool,summary,.start-actions{display:flex;align-items:center;gap:8px}.free{flex:1;text-align:left;min-width:0;color:var(--text);font-size:15px;font-weight:650;padding:10px 12px}.free svg:first-child{color:var(--accent);width:20px;height:20px}.free svg:last-child{color:var(--muted)}
+.tool,.free{background:none;border:none;border-radius:6px}.tool,summary{font-size:13px;font-weight:500;color:var(--muted);padding:8px;cursor:pointer;list-style:none;white-space:nowrap}summary::-webkit-details-marker{display:none}.tool:hover,.free:hover,summary:hover,.tool[aria-expanded=true]{background:var(--chip-bg);color:var(--accent)}.tool[aria-expanded=true] svg:last-child,details[open] summary svg{transform:rotate(180deg)}
+.extras{padding:12px 0 0}.extras .field-label{margin-top:10px}.extras textarea{font-size:13px;min-height:86px;line-height:1.5}.start-block{margin-bottom:24px}.status{color:var(--muted);font-size:12px}.status:not(:empty){margin-top:6px}.modal-right details summary{padding:7px 0;justify-content:space-between}.modal-right details{border-block:1px solid var(--border);padding:4px 0}.modal-right .extras{padding:6px 0}.modal-right{gap:12px}.preview-status{position:sticky;top:0;background:var(--bg);z-index:1;padding:5px 0}.preview-list{flex-shrink:0}.modal-left{padding-top:0}.modal-title{overflow-wrap:anywhere}.tpl-card,.modal,.modal-backdrop{border-radius:8px}
+.lane-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.lane-card{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:11px 14px;border-radius:9px;background:var(--surface);border:1.5px solid var(--border);color:var(--text);transition:border-color .15s,background .15s,box-shadow .15s}
+.lane-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.lane-card.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent)}
+.lane-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--chip-bg);color:var(--muted);transition:background .15s,color .15s}
+.lane-card.active .lane-icon{background:var(--accent);color:#fff}
+.lane-body{min-width:0;flex:1}
+.lane-head{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3}
+.lane-badge{font-size:11px;font-weight:600;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,var(--bg));color:var(--accent)}
+.lane-desc{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.4}
+.lane-switch{display:inline-flex;align-items:center;padding:3px;border-radius:8px;background:var(--bg);border:1px solid var(--border);gap:3px}
+.lane-btn{background:transparent;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;white-space:nowrap;transition:background .14s,color .14s}
+.lane-btn:hover{color:var(--text)}
+.lane-btn.active{background:var(--accent);color:#fff}
+.lane-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border)}
+.lane-row .field-label{margin:0}
+@media(max-width:540px){.lane-bar{grid-template-columns:1fr;gap:8px}}
+@media(max-width:450px){.free{padding:9px 6px}.start{padding-right:5px}.tool{gap:4px;padding:7px 5px}.start-actions{gap:5px}.free svg:last-child{display:none}.top-row{margin-bottom:12px}.start-block{margin-bottom:18px}.modal-right{gap:8px}.start .tool{font-size:12px}.lane-switch{width:100%}.lane-btn{flex:1;text-align:center}}
+</style></head><body><main class="wrap"><div class="top-row"><div class="brand"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>没药 PPT 工作台</div></div>
+<section class="start-block"><div class="lane-bar" role="group" aria-label="制作模式"><button type="button" class="lane-card active" data-lane="stable" aria-pressed="true"><span class="lane-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span class="lane-body"><span class="lane-head">稳定生产<span class="lane-badge">推荐</span></span><span class="lane-desc">已验证组件 + 程序排版，快稳可控（关键页支持 hero）</span></span></button><button type="button" class="lane-card" data-lane="creative" aria-pressed="false"><span class="lane-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span><span class="lane-body"><span class="lane-head">创意设计</span><span class="lane-desc">模型自主构图 + 自由 HTML，高自由度视觉创作</span></span></button></div><div class="start"><button class="free" id="btn-free" title="在新对话中自由设计"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg>自由设计<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button><div class="start-actions"><button class="tool" id="free-copy" title="复制自由设计指令" aria-label="复制自由设计指令"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><button class="tool" id="more" aria-expanded="false" aria-controls="advanced">高级选项<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div id="advanced" hidden><div class="extras"><div class="opt-row" id="free-opts"></div><label for="free-input" class="field-label" style="display:block">设计要求（选填）</label><textarea class="prompt-box" id="free-input" placeholder="例如：参考我上传的品牌画册，用蓝白配色"></textarea></div></div><div id="free-result" role="status" class="status"></div></section>
+<div class="section"><h1>模板库</h1><span class="count" id="count" aria-live="polite"></span><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" aria-label="搜索模板" id="search" placeholder="搜索名称、编号或风格"></label></div>
+<div class="tabs-bar"><div class="tabs" id="tabs"></div></div><div class="tpl-grid" id="grid"></div></main>
+<dialog id="modal" aria-labelledby="m-title" class="modal-backdrop"><div class="modal"><div class="modal-head"><div class="modal-title" id="m-title"></div><button class="modal-close" id="m-close" title="关闭" aria-label="关闭"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<div class="modal-split"><div class="modal-left"><div class="preview-status" id="m-status"></div><div class="preview-list" id="m-previews"></div></div>
+<div class="modal-right"><div class="tag-row" id="m-tags"></div><div class="hint" id="m-desc"></div><div class="lane-row"><span class="field-label">制作模式</span><div class="lane-switch" role="group" aria-label="制作模式"><button type="button" class="lane-btn active" data-lane="stable" aria-pressed="true" title="优先高保真克隆/回填与已验证组件，稳快交付">稳定生产</button><button type="button" class="lane-btn" data-lane="creative" aria-pressed="false" title="保留模板视觉语言，允许突破固定槽位进行模型自主构图与自由 HTML 创作">创意设计</button></div></div><details id="m-more"><summary>高级选项<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="extras"><div class="opt-row" id="m-opts"></div><label for="m-input" class="field-label" style="display:block">设计要求（选填）</label><textarea class="prompt-box" id="m-input" placeholder="例如：参考我上传的品牌画册，用蓝白配色"></textarea></div></details><button class="btn-primary" id="m-use"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>使用此模板</button><button class="btn-secondary" id="m-copy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>复制指令</button><div class="status" role="status" id="m-result"></div></div></div></div></dialog><div id="toast" class="toast"></div><script>const CATALOG = /* TEMPLATE_DATA */;const catalog=CATALOG.templates,categories=CATALOG.categories;
   let hostCaps = {};
   let rpcId = 1;
   let loadSeq = 0;
@@ -402,12 +276,7 @@
   }).then((res) => {
     hostCaps = res?.hostCapabilities || {};
     if (res?.hostContext?.styles?.variables) applyVars(res.hostContext.styles.variables);
-    if (!hostCaps.message) {
-      const mUse = document.getElementById('m-use');
-      const mmStart = document.getElementById('mm-start');
-      if (mUse) mUse.textContent = '使用此模板（复制指令到新对话）';
-      if (mmStart) mmStart.textContent = '复制指令到新对话';
-    }
+
     window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} }, '*');
   }).catch(() => {});
 
@@ -471,191 +340,88 @@
     const copied = await copyText(promptText);
     const msg = copied
       ? '已复制到剪贴板！点左上角「+ New Conversation」按 ⌘V 粘贴即可开始（或从对话右侧「+」打开本面板支持一键直发）'
-      : '请手动复制上方文本框中的指令并粘贴到新对话';
+      : '请展开高级选项，复制指令到新对话';
     showToast(msg);
     if (statusEl) statusEl.textContent = msg;
     return false;
   }
 
-  const LAYOUT_RULE = '美化已有 PPT 时，文字、数字、表格单元格和图片像素保持不变；原图的位置、尺寸、裁切和容器可以主动调整，不要因为“保留内容”而锁死原图大小。';
-  let taskType = 'generate';
 
-  function setTaskType(next) {
-    taskType = next;
-    document.getElementById('task-generate').classList.toggle('active', next === 'generate');
-    document.getElementById('task-beautify').classList.toggle('active', next === 'beautify');
-    document.getElementById('beautify-bar').classList.toggle('show', next === 'beautify');
-    document.getElementById('main-lead').textContent = next === 'beautify'
-      ? '美化已有 PPT：保留原文、数字、表格单元格与原图像素，仅重排版式并缩放原图。先选择视觉入口或套用内置模板。'
-      : '套用内置模板、借鉴参考风格，或给出自定义方向。点击模板可逐页预览整套页面，确认后一键进入新对话开始制作。';
-  }
-  document.getElementById('task-generate').onclick = () => setTaskType('generate');
-  document.getElementById('task-beautify').onclick = () => setTaskType('beautify');
 
-  const ENHANCE_OPTS = [
+let currentTpl=null;
+let currentLane='stable';
+const $=id=>document.getElementById(id);
+function setLane(lane){
+ currentLane=lane==='creative'?'creative':'stable';
+ for(const btn of document.querySelectorAll('[data-lane]')){
+  const on=btn.dataset.lane===currentLane;
+  btn.classList.toggle('active',on);
+  btn.setAttribute('aria-pressed',String(on));
+ }
+ $('free-result').replaceChildren();
+ $('m-result').replaceChildren();
+}
+for(const btn of document.querySelectorAll('[data-lane]')){
+ btn.onclick=()=>setLane(btn.dataset.lane);
+}
+const ENHANCE_OPTS = [
     { id: 'editorial', label: '+ Claude 编辑风', text: '整体采用 Claude 编辑风（meiyao-theme.css 浅色暖纸或深色暖炭，无框细线排布 + 单点强调色）。' },
     { id: 'video_bg', label: '+ 视频封面', text: '封面/主视觉页嵌入循环无声 MP4 视频背景（kind:"video_bg"），上层文字保持 100% 原生可编辑；请先向我确认本地视频路径或按 references/interactive-media.md 选配免费视频素材。' },
     { id: 'model_3d', label: '+ 3D 模型', text: '关键展示页嵌入原生 .glb 3D 模型（kind:"model_3d"）并配静态 poster 降级图；请先向我确认本地 .glb 文件路径或按 references/interactive-media.md 推荐 CC0 开源模型。' },
     { id: 'jump', label: '+ 交互目录', text: '为目录页章节与关键返回按钮添加原生幻灯片内跳转（data-jump），支持放映时一键点击直达对应章节或返回目录。' },
     { id: 'morph', label: '+ 平滑切换 Morph', text: '整套转场采用 PowerPoint 原生平滑切换（--animate morph），相邻页面核心元素平滑过渡。' },
   ];
-  const selectedOpts = new Set();
+  
+function preferences(prefix){
+ const parent=$(prefix+'-opts'),note=$(prefix+'-input'),result=$(prefix+'-result');
+ parent.replaceChildren();note.value='';result.replaceChildren();note.oninput=()=>result.replaceChildren();
+ for(const opt of ENHANCE_OPTS){const b=document.createElement('button');b.type='button';b.className='opt-chip';b.dataset.opt=opt.id;b.textContent=opt.label;b.setAttribute('aria-pressed','false');b.onclick=()=>{const on=b.classList.toggle('active');b.setAttribute('aria-pressed',String(on));result.replaceChildren()};parent.append(b)}
+ const captions=prefix==='m'?$('m-more').querySelector('summary'):$('more');const initial=captions.innerHTML;
+ function count(){const n=parent.querySelectorAll('.active').length+(note.value.trim()?1:0);captions.innerHTML=initial.replace('高级选项',n?'高级选项 ('+n+')':'高级选项')}
+ parent.onclick=count;note.oninput=()=>{count();result.replaceChildren()};
+}
+function promptFor(prefix){
+ const lead=prefix==='m'?'我选定内置模板 '+currentTpl.id+'《'+currentTpl.name+'》，请套用这套模板。':'我选择自由设计，不套用固定模板。可按我提供的参考图或风格说明设计。';
+ const laneLine=prefix==='m'
+  ?(currentLane==='creative'
+   ?'制作模式：创意设计（保留模板视觉语言，允许突破固定槽位进行模型自主构图与自由 HTML 创作）。'
+   :'制作模式：稳定生产（优先高保真克隆/回填与已验证组件，稳快交付）。')
+  :(currentLane==='creative'
+   ?'制作模式：创意设计（走 full 路线，放开模型自主构图与自由编写 HTML，充分参考金标与参考库自由迁移视觉语言）。'
+   :'制作模式：稳定生产（默认走 lite 路线 ds_run.py，优先使用已验证组件与程序排版，仅封面/核心架构页按需使用 mode: hero）。');
+ const extra=$(prefix+'-input').value.trim();
+ const options=ENHANCE_OPTS.filter(o=>$(prefix+'-opts').querySelector('[data-opt="'+o.id+'"]').classList.contains('active')).map(o=>o.text);
+ return ['请使用 $meiyao-ppt。'+lead,laneLine,extra?'设计要求：'+extra:'',...options,'请根据我提供的材料和说明判断任务。还没有主题或资料时，只需确认视觉选择与制作模式并等我提供，不要预设任务类型。读完内容后再确认大纲、页数和生图策略。'].filter(Boolean).join('\n');
+}
+function connect(prefix,button){
+ const result=$(prefix+'-result');
+ $(prefix+'-copy').onclick=async()=>{const text=promptFor(prefix);if(await copyText(text))result.textContent='指令已复制。';else {const input=document.createElement('textarea');input.readOnly=true;input.className='prompt-box';input.value=text;result.replaceChildren(input);input.focus();input.select();try{if(document.execCommand('copy'))result.textContent='指令已复制。'}catch{}}};
+ $(button).onclick=async()=>{const btn=$(button);btn.disabled=true;try{await startNewConversation(prefix==='m'?'没药 PPT · '+currentTpl.name:'没药 PPT · 自由设计',promptFor(prefix),result)}catch{result.textContent='未能打开新对话，请复制指令。'}finally{btn.disabled=false}};
+}
+preferences('free');connect('free','btn-free');connect('m','m-use');
+$('more').onclick=()=>{const box=$('advanced');box.hidden=!box.hidden;$('more').setAttribute('aria-expanded',String(!box.hidden))};
+let cat='全部';
+for(const c of ['全部',...categories]){
+ const b=document.createElement('button');b.textContent=c;b.className='tab';b.onclick=()=>{cat=c;render()};$('tabs').append(b);
+}
+function render(){
+ for(const b of $('tabs').children){b.classList.toggle('active',b.textContent===cat);b.setAttribute('aria-pressed',b.textContent===cat)}
+ const words=$('search').value.trim().toLowerCase().split(/\s+/);
+ const list=catalog.filter(t=>(cat==='全部'||t.category===cat)&&words.every(w=>[t.name,t.id,t.description,t.category,...t.tags].join(' ').toLowerCase().includes(w)));
+ $('count').textContent=list.length+' 套';$('grid').replaceChildren();
+ for(const t of list){const b=document.createElement('button');b.className='tpl-card';b.title=t.id.toUpperCase()+' · '+t.name+' · '+t.slideCount+' 页';b.dataset.id=t.id;
+ const img=new Image();img.src=t.cover;img.alt='';const title=document.createElement('span');title.className='tpl-label';title.textContent=t.name;b.append(img,title);b.onclick=()=>openTemplate(t);$('grid').append(b)}
+ if(!list.length){$('grid').innerHTML='<div class="empty">没有匹配的模板<button>清除筛选</button></div>';$('grid').querySelector('button').onclick=()=>{cat='全部';$('search').value='';render()}}
+}
+$('search').oninput=render;render();
 
-  function renderOpts(containerId, onChange) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    el.innerHTML = ENHANCE_OPTS.map(o =>
-      `<button type="button" class="opt-chip ${selectedOpts.has(o.id) ? 'active' : ''}" data-opt="${o.id}">${o.label}</button>`
-    ).join('');
-    el.querySelectorAll('.opt-chip').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.dataset.opt;
-        if (selectedOpts.has(id)) selectedOpts.delete(id);
-        else selectedOpts.add(id);
-        renderOpts(containerId, onChange);
-        if (onChange) onChange();
-      };
-    });
-  }
+function openTemplate(t){currentTpl=t;$('m-more').open=false;$('m-more').querySelector('summary').firstChild.nodeValue='高级选项';preferences('m');$('modal').showModal();$('modal').querySelector('.modal-left').scrollTop=0;$('modal').querySelector('.modal-right').scrollTop=0;showPages(t)}
+$('m-close').onclick=()=>$('modal').close();$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').close()};$('modal').onclose=()=>{if(typeof loadSeq!=='undefined')loadSeq++;$('m-previews').replaceChildren()};
 
-  function buildPrompt(kind, data) {
-    const pptxPath = (document.getElementById('pptx-path')?.value || '').trim();
-    const isBeautify = taskType === 'beautify';
-    const header = isBeautify
-      ? `用 meiyao-ppt 技能美化这份已有 PPT（task_type=beautify${pptxPath ? '，文件路径：' + pptxPath : '，我将在对话中提供 PPTX 文件'}）`
-      : '用 meiyao-ppt 技能做一套演示文稿（task_type=generate）';
-    const tail = isBeautify
-      ? `如果我还没提供 PPTX 文件，请先简短确认并等我上传；拿到文件后先读取对象清单与页面截图完成现状盘点，再结合实际情况询问是否需要为封面/目录/章节/结束页新增生成图片。${LAYOUT_RULE}`
-      : `如果我还没上传资料或说明主题，请先简短确认并等我提供文件（Word/PDF/PPTX）或主题要点，**不要在读完内容前提前抛出选择题**；读完分析后再结合内容出逐页大纲并确认重点、页数与生图策略。大纲和代表页确认前不要批量出稿。${LAYOUT_RULE}`;
-
-    const optLines = ENHANCE_OPTS.filter(o => selectedOpts.has(o.id)).map(o => `- ${o.text}`);
-    const optBlock = optLines.length
-      ? `\n\n附加增强要求（按 references/interactive-media.md 执行）：\n${optLines.join('\n')}`
-      : '';
-
-    if (kind === 'template') {
-      return `${header}，使用内置模板 ${data.id}《${data.name}》——这是我在「没药PPT制作」面板里选定的模板。\n\n`
-        + `请先按技能流程记录这次模板选择（template_selector.py choose ${data.id} --task-type ${taskType}，authority=user-choice，用户原话：在面板中选定该模板），然后${tail}${optBlock}`;
-    }
-    const note = (data.note || '').trim() || '（待补充具体风格方向）';
-    if (kind === 'reference') {
-      return `${header}，视觉上借鉴下面的参考（我在「没药PPT制作」面板里写下）：\n\n${note}\n\n`
-        + `只借风格、模块造型与配色，不套固定槽位；按技能流程记录为 reference 入口与 reference_policy=auto，再${tail}${optBlock}`;
-    }
-    return `${header}，方向如下（我在「没药PPT制作」面板里写下）：\n\n${note}\n\n`
-      + `按技能流程记录为自定义方向与 reference_policy=auto，先跟我确认一版/三版安排，再${tail}${optBlock}`;
-  }
-
-  let activeMode = null;
-  let previewEdited = false;
-
-  function openModeModal(mode) {
-    activeMode = mode;
-    previewEdited = false;
-    const isRef = mode === 'reference';
-    document.getElementById('mm-title').textContent = isRef ? '✦ 借鉴参考' : '◎ 自定义方向';
-    document.getElementById('mm-note').textContent = isRef
-      ? '说出想借鉴的风格、品牌或参考图。只借模块造型与配色，不套固定槽位；同时默认自动检索内置参考库。'
-      : '用你自己的话描述方向。不套模板、不指定参考也可以；先自动检索内置参考库并完成逐页审阅，再出一版或三版。';
-    const inp = document.getElementById('mm-input');
-    inp.value = '';
-    inp.placeholder = isRef
-      ? '例如：苹果发布会的克制感——大字、黑白摄影、一个强调色。'
-      : '例如：设计工作室的暖调编辑风汇报，中文宋体标题，纸感底色。';
-    selectedOpts.clear();
-    renderOpts('mm-opts', () => {
-      previewEdited = false;
-      document.getElementById('mm-preview').value = buildPrompt(mode, { note: inp.value });
-    });
-    document.getElementById('mm-preview').value = buildPrompt(mode, { note: '' });
-    document.getElementById('mm-result').textContent = '';
-    document.getElementById('mode-modal').classList.add('open');
-    setTimeout(() => inp.focus(), 50);
-  }
-
-  document.getElementById('mm-input').addEventListener('input', (e) => {
-    if (!previewEdited && activeMode) {
-      document.getElementById('mm-preview').value = buildPrompt(activeMode, { note: e.target.value });
-    }
-  });
-  document.getElementById('mm-preview').addEventListener('input', () => { previewEdited = true; });
-  document.getElementById('mm-close').onclick = () => document.getElementById('mode-modal').classList.remove('open');
-  document.getElementById('mode-modal').onclick = (e) => {
-    if (e.target.id === 'mode-modal') document.getElementById('mode-modal').classList.remove('open');
-  };
-  document.getElementById('mm-start').onclick = async () => {
-    const btn = document.getElementById('mm-start');
-    const note = document.getElementById('mm-input').value.trim();
-    const prompt = document.getElementById('mm-preview').value.trim();
-    if (!prompt) return;
-    btn.disabled = true;
-    const title = activeMode === 'reference'
-      ? `借鉴参考制作 PPT${note ? '：' + note.slice(0, 12) : ''}`
-      : `自定义方向制作 PPT${note ? '：' + note.slice(0, 12) : ''}`;
-    await startNewConversation(title, prompt, document.getElementById('mm-result'));
-    btn.disabled = false;
-  };
-  document.getElementById('mm-copy').onclick = async () => {
-    const ok = await copyText(document.getElementById('mm-preview').value.trim());
-    showToast(ok ? '已复制到剪贴板' : '请手动选中复制');
-  };
-
-  document.getElementById('btn-reference').onclick = () => openModeModal('reference');
-  document.getElementById('btn-custom').onclick = () => openModeModal('custom');
-
-  function renderTabs() {
-    const tabs = document.getElementById('tabs');
-    const cats = ['全部', ...(CATALOG.categories || [])];
-    tabs.innerHTML = cats.map(c =>
-      `<button class="tab ${c === activeCat ? 'active' : ''}" data-cat="${c}">${c}</button>`
-    ).join('');
-    tabs.querySelectorAll('.tab').forEach(btn => {
-      btn.onclick = () => { activeCat = btn.dataset.cat; renderTabs(); renderGrid(); };
-    });
-  }
-
-  function renderGrid() {
-    const list = activeCat === '全部'
-      ? CATALOG.templates
-      : CATALOG.templates.filter(t => t.category === activeCat);
-    document.getElementById('count').textContent = `${list.length} 套模板`;
-    const grid = document.getElementById('grid');
-    grid.innerHTML = list.map(t => `
-      <div class="tpl-card" data-id="${t.id}">
-        <img src="${t.cover}" alt="${t.name}">
-        <div class="tpl-label">${t.name}</div>
-      </div>
-    `).join('');
-    grid.querySelectorAll('.tpl-card').forEach(card => {
-      card.onclick = () => openModal(card.dataset.id);
-    });
-  }
-
-  async function openModal(id) {
-    currentTpl = CATALOG.templates.find(t => t.id === id);
-    if (!currentTpl) return;
-    const mySeq = ++loadSeq;
-    document.getElementById('m-title').textContent = `${currentTpl.id.toUpperCase()} · ${currentTpl.name}`;
-    document.getElementById('m-tags').innerHTML = [
-      currentTpl.category,
-      `${currentTpl.slideCount} 页`,
-      currentTpl.aspectRatio,
-      ...(currentTpl.tags || []),
-    ].map(x => `<span class="tag">${x}</span>`).join('');
-    document.getElementById('m-desc').textContent = currentTpl.description;
-    selectedOpts.clear();
-    renderOpts('m-opts', () => {
-      document.getElementById('m-prompt').value = buildPrompt('template', currentTpl);
-    });
-    document.getElementById('m-prompt').value = buildPrompt('template', currentTpl);
-    document.getElementById('m-result').textContent = '';
-
-    const status = document.getElementById('m-status');
-    const box = document.getElementById('m-previews');
-    box.innerHTML = '';
-    status.textContent = `正在加载逐页预览（共 ${currentTpl.previewCount || currentTpl.slideCount} 页）...`;
-    document.getElementById('modal').classList.add('open');
-
+async function showPages(t){
+ $('m-title').textContent=t.id.toUpperCase()+' · '+t.name;$('m-desc').textContent=t.description;
+ $('m-tags').replaceChildren(...[t.category,t.slideCount+' 页',t.aspectRatio,...t.tags].map(x=>{const tag=document.createElement('span');tag.className='tag';tag.textContent=x;return tag}));
+ const status=$('m-status'),box=$('m-previews'),mySeq=++loadSeq;status.textContent='正在加载逐页预览…';box.replaceChildren();
     // Load all preview pages in batches via app-only tool
     let offset = 0;
     let loaded = 0;
@@ -693,35 +459,5 @@
       box.innerHTML = `<div class="preview-item"><img src="${currentTpl.cover}" alt="cover"><div class="preview-cap">封面预览</div></div>`;
       status.textContent = '已显示封面预览';
     }
-  }
-
-  document.getElementById('m-close').onclick = () => {
-    loadSeq++;
-    document.getElementById('modal').classList.remove('open');
-  };
-  document.getElementById('modal').onclick = (e) => {
-    if (e.target.id === 'modal') {
-      loadSeq++;
-      document.getElementById('modal').classList.remove('open');
-    }
-  };
-  document.getElementById('m-use').onclick = async () => {
-    if (!currentTpl) return;
-    const btn = document.getElementById('m-use');
-    btn.disabled = true;
-    const prompt = document.getElementById('m-prompt').value.trim();
-    const title = `用 ${currentTpl.id} 模板制作 PPT`;
-    await startNewConversation(title, prompt, document.getElementById('m-result'));
-    btn.disabled = false;
-  };
-  document.getElementById('m-copy').onclick = async () => {
-    const prompt = document.getElementById('m-prompt').value.trim();
-    const ok = await copyText(prompt);
-    showToast(ok ? '已复制到剪贴板' : '请手动选中复制');
-  };
-
-  renderTabs();
-  renderGrid();
-</script>
-</body>
-</html>
+  
+}</script></body></html>

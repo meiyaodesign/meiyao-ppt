@@ -9,8 +9,10 @@ import hashlib
 
 from build_template_selector import CATALOG, INDEX, check
 
+from platform_compat import find_assets_dir
+
 SKILL = Path(__file__).resolve().parents[1]
-TEMPLATES = SKILL / 'assets' / 'templates'
+TEMPLATES = find_assets_dir(SKILL) / 'templates'
 
 
 def load_catalog():

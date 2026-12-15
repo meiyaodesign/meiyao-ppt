@@ -12,6 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'scripts'
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+from platform_compat import file_url, find_chrome  # noqa: E402
 PY = sys.executable
 
 passed, failed = 0, 0
@@ -99,9 +102,9 @@ def make_pdf(path):
         '<!doctype html><html><body><h1>测试 PDF 标题</h1><p>第一页正文</p>'
         '<p style="page-break-before:always">第二页正文 1240</p></body></html>',
         encoding='utf-8')
-    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    chrome = find_chrome()
     run([chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
-         '--print-to-pdf=' + str(path), 'file://' + str(html)])
+         '--print-to-pdf=' + str(path), file_url(html)])
 
 
 def test_pdf_ingest():

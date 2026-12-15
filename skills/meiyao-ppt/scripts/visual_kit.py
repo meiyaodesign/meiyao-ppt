@@ -13,9 +13,12 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-ELEMENTS = SKILL / 'assets' / 'elements' / 'index.json'
-KITS = SKILL / 'assets' / 'elements' / 'kits.json'
+ASSETS = find_assets_dir(SKILL)
+ELEMENTS = ASSETS / 'elements' / 'index.json'
+KITS = ASSETS / 'elements' / 'kits.json'
 
 
 def text_of(page):

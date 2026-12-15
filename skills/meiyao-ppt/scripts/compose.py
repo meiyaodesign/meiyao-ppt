@@ -20,11 +20,13 @@ import re
 from collections import Counter
 from pathlib import Path
 from composition_contract import validate_page
+from platform_compat import find_assets_dir
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
-REGISTRY = SKILL / 'assets' / 'layouts' / 'registry.json'
-STATS = SKILL / 'assets' / 'layouts' / 'stats.json'
+ASSETS = find_assets_dir(SKILL)
+REGISTRY = ASSETS / 'layouts' / 'registry.json'
+STATS = ASSETS / 'layouts' / 'stats.json'
 
 FRAME_LAYOUTS = {'cover', 'agenda', 'section', 'closing'}
 LAYOUT_HINT = {

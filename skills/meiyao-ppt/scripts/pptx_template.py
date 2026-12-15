@@ -21,6 +21,8 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
+from platform_compat import find_assets_dir
+
 from lxml import etree
 from PIL import Image
 from pptx import Presentation
@@ -370,7 +372,7 @@ def saturation(value):
 
 def cover_info(source_path):
     source_path = Path(source_path).resolve()
-    templates = Path(__file__).resolve().parents[1] / 'assets' / 'templates'
+    templates = find_assets_dir() / 'templates'
     catalog_path = templates / 'catalog.json'
     if source_path.parent != (templates / 'decks').resolve() or not catalog_path.exists():
         return None

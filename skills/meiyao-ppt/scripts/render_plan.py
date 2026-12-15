@@ -28,10 +28,12 @@ import sys
 from pathlib import Path
 
 from font_paths import rewrite
+from platform_compat import find_assets_dir
 from template_modules import adapt_modules, ModuleFitError
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
+ASSETS = find_assets_dir(SKILL)
 sys.path.insert(0, str(HERE))
 from plan_deck import wchars  # noqa: E402
 
@@ -345,7 +347,7 @@ class Renderer(object):
         self.chart_type = chart_type
         self.palette = dict(PALETTE.get(tone, PALETTE['light']))
         if style:
-            preset_css = SKILL / 'assets' / 'styles' / (style + '.css')
+            preset_css = ASSETS / 'styles' / (style + '.css')
             if preset_css.is_file():
                 ptxt = preset_css.read_text(encoding='utf-8')
                 for css_var, pal_key in (('--accent', 'accent'), ('--accent-2', 'accent2'),
@@ -2527,10 +2529,10 @@ class Renderer(object):
         self.slides_dir = self.out
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / 'media').mkdir(exist_ok=True)
-        starter = SKILL / 'assets' / 'starters' / self.tone / 'style.css'
+        starter = ASSETS / 'starters' / self.tone / 'style.css'
         css = rewrite(starter.read_text(encoding='utf-8'))
         if self.style:
-            preset = SKILL / 'assets' / 'styles' / (self.style + '.css')
+            preset = ASSETS / 'styles' / (self.style + '.css')
             if not preset.exists():
                 raise SystemExit('未知风格 preset：%s' % self.style)
             css += '\n\n/* ===== style preset %s ===== */\n' % self.style

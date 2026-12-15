@@ -14,8 +14,10 @@ from pathlib import Path
 from PIL import Image, ImageOps
 from pptx import Presentation
 
+from platform_compat import find_assets_dir
+
 SKILL = Path(__file__).resolve().parents[1]
-TEMPLATES = SKILL / 'assets' / 'templates'
+TEMPLATES = find_assets_dir(SKILL) / 'templates'
 DECKS = TEMPLATES / 'decks'
 COVERS = TEMPLATES / 'covers'
 CATALOG = TEMPLATES / 'catalog.json'

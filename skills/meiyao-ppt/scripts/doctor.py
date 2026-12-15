@@ -17,7 +17,7 @@ from pathlib import Path
 import os as _os
 import sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from platform_compat import (find_chrome, find_soffice, chrome_version, font_dirs,
+from platform_compat import (find_assets_dir, find_chrome, find_soffice, chrome_version, font_dirs,
                              font_install_hint, is_windows, is_mac, is_linux, platform_key)
 FONTS = [
     'AlibabaPuHuiTi-3-55-Regular.otf',
@@ -39,7 +39,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='preflight check for meiyao-ppt')
     ap.add_argument('--strict', action='store_true')
     ap.add_argument('--json', default='')
-    assets_dir = Path(os.environ.get('MEIYAO_PPT_ASSETS_DIR') or (Path(__file__).resolve().parents[1] / 'assets'))
+    assets_dir = find_assets_dir()
     ap.add_argument('--library', default=str(assets_dir / 'reference-library'))
     ap.add_argument('--deck', default='', help='按实际项目字体与渲染路径检查')
     ap.add_argument('--template', default='', help='PPTX 或已提取 template.json')

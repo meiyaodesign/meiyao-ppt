@@ -24,12 +24,15 @@ from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-REF_ROOT = SKILL / 'assets' / 'reference-library'
-ELEMENTS = SKILL / 'assets' / 'elements' / 'index.json'
-KITS = SKILL / 'assets' / 'elements' / 'kits.json'
-REGISTRY = SKILL / 'assets' / 'layouts' / 'registry.json'
-STYLES = SKILL / 'assets' / 'styles'
+ASSETS = find_assets_dir(SKILL)
+REF_ROOT = ASSETS / 'reference-library'
+ELEMENTS = ASSETS / 'elements' / 'index.json'
+KITS = ASSETS / 'elements' / 'kits.json'
+REGISTRY = ASSETS / 'layouts' / 'registry.json'
+STYLES = ASSETS / 'styles'
 
 LAYOUT_PATTERNS = {
     'cover': ['cover-hero'],

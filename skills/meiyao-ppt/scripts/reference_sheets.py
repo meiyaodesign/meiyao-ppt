@@ -24,8 +24,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-ASSETS = Path(os.environ.get('MEIYAO_PPT_ASSETS_DIR') or (SKILL / 'assets'))
+ASSETS = find_assets_dir(SKILL)
 REF_DIR = ASSETS / 'reference-library'
 REF_META_PATH = REF_DIR / '_refs' / 'references.json'
 TPL_DIR = ASSETS / 'templates'

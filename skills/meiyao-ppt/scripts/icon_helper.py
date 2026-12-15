@@ -19,8 +19,10 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+from platform_compat import find_assets_dir
+
 SKILL = HERE.parent
-ASSETS = Path(os.environ.get('MEIYAO_PPT_ASSETS_DIR') or (SKILL / 'assets'))
+ASSETS = find_assets_dir(SKILL)
 ICONS_DIR = ASSETS / 'icons'
 INDEX_PATH = ICONS_DIR / 'index.json'
 ENERGY_DIR = ICONS_DIR / 'energy-icons'

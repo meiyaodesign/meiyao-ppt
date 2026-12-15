@@ -5,8 +5,9 @@ Windows/macOS/Linux differences live here so no script hardcodes
 /Applications/Google Chrome.app or file:///Users/<name>/Library/Fonts.
 
 Environment overrides:
-    MEIYAO_CHROME   full path to Chrome/Chromium/Edge
-    MEIYAO_FONT_DIR extra font directory (repeat with os.pathsep)
+    MEIYAO_CHROME         full path to Chrome/Chromium/Edge
+    MEIYAO_FONT_DIR       extra font directory (repeat with os.pathsep)
+    MEIYAO_PPT_ASSETS_DIR shared assets directory (fallback: <skill>/assets, ~/.meiyao-ppt-assets)
 """
 import os
 import shutil
@@ -163,13 +164,42 @@ def file_base_href(directory):
     return 'file://' + quote(_posix_abs(directory).rstrip('/') + '/', safe='/:@')
 
 
+def find_assets_dir(skill_root=None, required=False):
+    """Locate the shared meiyao-ppt assets directory without relying on a hardcoded symlink.
+
+    Resolution order:
+      1. MEIYAO_PPT_ASSETS_DIR / MEIYAO_ASSETS_DIR environment override
+      2. <skill_root>/assets (only if it is an existing, non-broken directory)
+      3. ~/.meiyao-ppt-assets (cross-host default shared assets location)
+    """
+    root = Path(skill_root) if skill_root else HERE.parent
+    candidates = []
+    for var in ('MEIYAO_PPT_ASSETS_DIR', 'MEIYAO_ASSETS_DIR'):
+        raw = (os.environ.get(var) or '').strip()
+        if raw:
+            candidates.append(Path(raw).expanduser())
+    candidates.append(root / 'assets')
+    candidates.append(Path.home() / '.meiyao-ppt-assets')
+    for cand in candidates:
+        try:
+            if cand.is_dir():
+                return cand.resolve()
+        except OSError:
+            continue
+    if required:
+        raise SystemExit(
+            '找不到 meiyao-ppt 素材库目录。请设置 MEIYAO_PPT_ASSETS_DIR，'
+            '或将素材库放置到 ~/.meiyao-ppt-assets（或当前技能目录的 assets/ 下）。')
+    return root / 'assets'
+
+
 def font_dirs():
     dirs = []
     for raw in (os.environ.get('MEIYAO_FONT_DIR') or '').split(os.pathsep):
         if raw:
             dirs.append(Path(raw).expanduser())
     # bundled fonts first: makes Windows work without installing anything
-    dirs.append(HERE.parent / 'assets' / 'fonts')
+    dirs.append(find_assets_dir() / 'fonts')
     if is_windows():
         local = os.environ.get('LOCALAPPDATA')
         if local:

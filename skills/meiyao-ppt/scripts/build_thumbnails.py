@@ -17,8 +17,10 @@ try:
 except ImportError:  # pragma: no cover - skill dependency
     raise SystemExit('需要 Pillow：python3 -m pip install Pillow')
 
+from platform_compat import find_assets_dir
+
 SKILL = Path(__file__).resolve().parent.parent
-DEFAULT_ROOT = SKILL / 'assets' / 'templates'
+DEFAULT_ROOT = find_assets_dir(SKILL) / 'templates'
 COVER_DIR = 'covers'
 COVER_THUMB_DIR = 'covers/thumb'
 PREVIEW_DIR = 'previews'
