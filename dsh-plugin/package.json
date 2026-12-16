@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-plugin-meiyao-ppt",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "没药 PPT 制作：把 meiyao-ppt 的出稿流程做成侧栏面板——先选模板、借鉴参考或自定义方向，再由技能产出可编辑 PPTX。",
+  "description": "没药 PPT 制作：把 meiyao-ppt 的出稿流程做成侧栏面板——先选制作模式（稳定生产/创意设计）与视觉入口，再由技能产出可编辑 PPTX。",
   "license": "MIT",
   "type": "module",
   "main": "index.js",
