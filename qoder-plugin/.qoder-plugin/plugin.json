@@ -1,0 +1,12 @@
+{
+  "name": "qoder-meiyao-ppt",
+  "displayName": "没药 PPT 工作台",
+  "version": "0.4.0",
+  "description": "通过全局与会话侧栏 MCP App 提供 PPT 美化与制作，支持严格模板、逐页预览、可编辑请求和统一视觉依据。",
+  "keywords": [
+    "qoder-plugin",
+    "ppt",
+    "presentation",
+    "meiyao"
+  ]
+}

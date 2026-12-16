@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>没药 PPT 工作台</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6f3;--surface:#fff;--surface-2:#f1efeb;--text:#20201e;--muted:#696861;--line:#ddd9d2;--accent:#b51f36;--accent-soft:#f8e9ec;--success:#26734d;--error:#a12a25;--shadow:0 18px 50px rgba(40,32,24,.08)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171716;--surface:#222220;--surface-2:#2c2b29;--text:#f3f0e9;--muted:#b6b0a6;--line:#45423d;--accent:#ff8b9d;--accent-soft:#3a252b;--success:#8bd5ae;--error:#ffb4ab;--shadow:0 18px 50px rgba(0,0,0,.22)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea{font:inherit}
+main{width:min(1080px,100%);margin:0 auto;padding:clamp(24px,5vw,56px)}
+header{display:flex;align-items:flex-start;gap:18px;margin-bottom:30px}
+.mark{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:16px;background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+h1{margin:2px 0 6px;font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.04em;font-weight:720}
+.subtitle{margin:0;max-width:720px;color:var(--muted);font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;vertical-align:middle;letter-spacing:.02em}
+.step{margin:30px 0 14px}
+.step:first-of-type{margin-top:0}
+.step-head{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.step-number{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:9px;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+.step-head h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.step-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choice-grid.visual-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice-card{position:relative;display:flex;align-items:flex-start;gap:13px;width:100%;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.03);transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.choice-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.choice-card.is-active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.choice-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:var(--surface-2);color:var(--accent)}
+.choice-card.is-active .choice-icon{background:var(--surface)}
+.choice-card strong{display:block;margin-bottom:3px;font-size:14px}
+.choice-card small{display:block;color:var(--muted);font-size:12px;line-height:1.55}
+.choice-check{position:absolute;right:13px;top:13px;display:none;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.choice-card.is-active .choice-check{display:block}
+.panel{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.label{display:block;margin:0 0 7px;color:var(--text);font-size:12px;font-weight:650}
+.help{margin:0 0 12px;color:var(--muted);font-size:12px}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text)}
+textarea{min-height:88px;resize:vertical;line-height:1.55}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+.picker{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;margin-bottom:12px;padding:11px 14px;border:1px dashed var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);text-align:left;cursor:pointer}
+.picker:hover{border-color:var(--accent);background:var(--accent-soft)}
+.picker strong{display:block;font-size:13px;font-weight:650}.picker small{display:block;color:var(--muted);font-size:11px}
+.path-row{display:flex;gap:8px;margin-bottom:12px}.path-row input{min-width:0;flex:1}
+.files{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}.files:empty{display:none}
+.file-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:11px}
+.file-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-chip button{width:20px;height:20px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.template-picker{display:flex;align-items:center;gap:12px;width:100%;padding:11px;border:1px dashed var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);text-align:left;cursor:pointer}
+.template-picker:hover{border-color:var(--accent);background:var(--accent-soft)}
+.template-picker-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:11px;background:var(--surface);color:var(--accent)}
+.template-picker strong{display:block;font-size:13px}.template-picker small{display:block;color:var(--muted);font-size:11px}
+.selected-template{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--accent);border-radius:14px;background:var(--accent-soft)}
+.selected-template img{width:96px;aspect-ratio:16/9;flex:none;border-radius:8px;object-fit:cover;background:#111}
+.selected-template-body{min-width:0;flex:1}.selected-template-body strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.selected-template-body small{color:var(--muted);font-size:11px}
+.selected-template-actions{display:flex;gap:6px}.selected-template-actions button{min-height:34px;padding:5px 10px;font-size:11px}
+.info-card{display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);color:var(--muted);font-size:13px}
+.info-card strong{display:block;margin-bottom:3px;color:var(--text);font-size:13px}
+.summary{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:24px;padding:15px 16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 16px 44px rgba(0,0,0,.12);backdrop-filter:blur(14px)}
+.summary-copy{min-width:0}.summary-copy span{display:block;color:var(--muted);font-size:11px}.summary-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+button{min-height:44px;padding:10px 17px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font-weight:620;cursor:pointer}
+button.primary{min-width:142px;border-color:var(--accent);background:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){filter:brightness(.94)}
+button.ghost{background:transparent}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.status{min-height:50px;margin-top:18px;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:13px}
+.status[data-error="true"]{color:var(--error);border-color:color-mix(in srgb,var(--error) 45%,var(--line))}
+.status[data-success="true"]{color:var(--success)}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:11px}
+.modal-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.48);backdrop-filter:blur(4px)}
+.modal{width:min(1040px,100%);max-height:min(860px,92vh);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--bg);box-shadow:0 30px 90px rgba(0,0,0,.28)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}.modal-head h2{margin:0 0 4px;font-size:19px}.modal-head p{margin:0;color:var(--muted);font-size:12px}
+.template-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.template-tab{min-height:36px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12px}
+.template-tab.is-active{border-color:var(--accent);background:var(--accent);color:#fff}
+.template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.preview-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:18px;align-items:start}
+.preview-stage{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#111;box-shadow:var(--shadow)}
+.preview-stage img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#111}
+.preview-side{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.preview-side h3{margin:0 0 6px;font-size:17px}.preview-side p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.preview-strip{display:flex;gap:8px;overflow:auto;margin-top:14px;padding-bottom:6px}
+.preview-thumb{width:96px;aspect-ratio:16/9;flex:none;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#111}
+.preview-thumb img{width:100%;height:100%;object-fit:cover;display:block}.preview-thumb.is-active{border-color:var(--accent)}
+.preview-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.preview-nav span{color:var(--muted);font-size:12px}
+.template-card{position:relative;overflow:hidden;aspect-ratio:16/9;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:#fff;text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.06);transition:transform .16s ease,box-shadow .16s ease}
+.template-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+.template-card:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)}
+.template-card img{width:100%;height:100%;object-fit:cover;display:block}
+.template-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.76))}
+.template-name{position:absolute;left:11px;right:11px;bottom:10px;z-index:1;font-size:12px;font-weight:650;line-height:1.35}
+.template-pages{position:absolute;right:8px;top:8px;z-index:1;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.56);font-size:10px;backdrop-filter:blur(6px)}
+.hidden{display:none!important}
+@media(max-width:860px){.choice-grid.visual-grid{grid-template-columns:minmax(0,1fr)}.template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.preview-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.choice-grid{grid-template-columns:minmax(0,1fr)}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.badge{display:none}.summary{align-items:stretch;flex-direction:column}.summary button{width:100%}.selected-template{align-items:flex-start;flex-wrap:wrap}.selected-template-actions{width:100%;justify-content:flex-end}}
+@media(max-width:420px){main{padding:20px 14px}.template-grid{grid-template-columns:minmax(0,1fr)}.panel{padding:15px}.modal-backdrop{padding:10px}.modal{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M7 9h6M7 12h4M9 20h6M12 16.5V20"/></svg></span>
+  <div><h1>没药 PPT <span class="badge">工作台</span></h1><p class="subtitle">先选任务，再选视觉依据，最后补充输入。美化和制作共用同一套逻辑。</p></div>
+</header>
+
+<section class="step" aria-labelledby="task-step-title">
+  <div class="step-head"><span class="step-number">01</span><div><h2 id="task-step-title">选择任务</h2><p>你要处理一份已有 PPT，还是从零制作一份新 PPT？</p></div></div>
+  <div class="choice-grid">
+    <button class="choice-card" type="button" data-task="beautify">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.5-1L19 8.5a2.8 2.8 0 0 0-4-4L4.5 15 4 20Z"/><path d="M12 20h8"/></svg></span>
+      <span><strong>美化已有 PPT</strong><small>保留原文、数字、页序、备注和图片像素，只调整视觉与版式。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="choice-card is-active" type="button" data-task="generate">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5V20H5z"/><path d="M14 4.5V10h5M8 14h8M8 17h5"/></svg></span>
+      <span><strong>制作新 PPT</strong><small>从主题或资料开始，先确认内容大纲，再完成整套可编辑演示文稿。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+  </div>
+  <div class="choice-grid" style="margin-top:10px" role="group" aria-label="制作模式">
+    <button class="choice-card is-active" type="button" data-lane="stable">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+      <span><strong>稳定生产（推荐）</strong><small>优先原生 OOXML 真克隆与已验证组件，支持一键换色，稳快交付。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="choice-card" type="button" data-lane="creative">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 14.5 8.5 20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"/></svg></span>
+      <span><strong>创意设计</strong><small>保留模板视觉语言，允许按需突破固定槽位进行自主构图与自由 HTML 创作。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="visual-step-title">
+  <div class="step-head"><span class="step-number">02</span><div><h2 id="visual-step-title">选择视觉依据</h2><p>让 AI 自行找参考、锁定一套模板，或描述你想借鉴的方向。</p></div></div>
+  <div class="choice-grid visual-grid">
+    <button class="choice-card is-active" type="button" data-visual="auto">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span>
+      <span><strong>AI 自行参考</strong><small>自动检索你的参考图与内置参考库，实际看原图后再决定视觉。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="choice-card" type="button" data-visual="template">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M7 9h6M7 12h4M9 20h6M12 16.5V20"/></svg></span>
+      <span><strong>指定模板</strong><small>从 36 套内置模板中锁定一套，作为美化目标或制作底稿。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+    <button class="choice-card" type="button" data-visual="custom">
+      <span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></span>
+      <span><strong>借鉴 / 自定义方向</strong><small>描述风格、品牌或参考图，只借造型与配色，不套固定槽位。</small></span><span class="choice-check" aria-hidden="true">✓</span>
+    </button>
+  </div>
+
+  <div class="panel" id="auto-panel">
+    <label class="label" for="auto-note">补充方向（可选）</label>
+    <p class="help">不填也可以。AI 会先检索当前工作区里的参考图，再查看内置参考库。</p>
+    <textarea id="auto-note" data-note="auto" placeholder="例如：更克制的红白企业风，强化结论与证据层级"></textarea>
+  </div>
+
+  <div class="panel" id="template-panel" hidden>
+    <span class="label">目标模板</span>
+    <button class="template-picker" type="button" data-open-templates>
+      <span class="template-picker-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M7 9h6M7 12h4M9 20h6M12 16.5V20"/></svg></span>
+      <span><strong>选择一套模板</strong><small>36 套内置模板，按分类浏览</small></span><span aria-hidden="true">＋</span>
+    </button>
+    <div class="selected-template" id="selected-template" hidden>
+      <img id="selected-template-thumb" alt="">
+      <span class="selected-template-body"><strong id="selected-template-name"></strong><small>已选为视觉依据</small></span>
+      <span class="selected-template-actions"><button type="button" data-change-template>更换</button><button type="button" data-clear-template>清除</button></span>
+    </div>
+    <div style="height:14px"></div>
+    <label class="label" for="template-note">补充要求（可选）</label>
+    <textarea id="template-note" data-note="template" placeholder="例如：保留模板结构，但降低红色面积，数据页增加留白"></textarea>
+  </div>
+
+  <div class="panel" id="custom-panel" hidden>
+    <label class="label" for="custom-note">借鉴或方向描述</label>
+    <p class="help">可以写风格、品牌、参考图路径或网页链接；AI 会只借视觉语言，不照搬内容。</p>
+    <textarea id="custom-note" data-note="custom" placeholder="例如：借鉴苹果发布会的克制感——大字、黑白摄影、一个强调色；参考图在 /Users/.../refs/"></textarea>
+  </div>
+</section>
+
+<section class="step" aria-labelledby="input-step-title">
+  <div class="step-head"><span class="step-number">03</span><div><h2 id="input-step-title">补充任务输入</h2><p id="input-step-help">制作新 PPT 不需要先填内容，AI 会在新对话里与你确认。</p></div></div>
+  <div class="panel" id="beautify-input" hidden>
+    <button class="picker" type="button" data-pick-beautify><span><strong>选择已有 PPTX</strong><small>也可以拖放、粘贴文件路径</small></span><span aria-hidden="true">＋</span></button>
+    <div class="path-row"><input data-path-beautify aria-label="PPTX 文件路径" placeholder="或粘贴 /Users/.../file.pptx" spellcheck="false"></div>
+    <div class="files" data-files-beautify aria-live="polite"></div>
+  </div>
+  <div class="panel" id="generate-input">
+    <div class="info-card"><span class="choice-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5V20H5z"/><path d="M14 4.5V10h5M8 14h8M8 17h5"/></svg></span><span><strong>直接开始即可</strong>AI 会先确认内容范围、重点、受众、用途、讲解深度与页数目标，再出逐页大纲。大纲和代表页确认前不会批量出稿。</span></div>
+  </div>
+</section>
+
+<div class="summary">
+  <div class="summary-copy"><span>当前选择</span><strong id="summary-text">制作新 PPT · AI 自行参考</strong></div>
+  <button class="primary" type="button" data-start disabled>开始制作</button>
+</div>
+<p class="status" id="status" role="status" aria-live="polite">正在连接 Qoder…</p>
+<footer><span>统一流程 · 自动参考库 · 原生可编辑</span><button type="button" id="copy-request" class="hidden">复制当前请求</button></footer>
+</main>
+
+<div class="modal-backdrop" id="template-modal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="template-modal-title">
+    <div class="modal-head"><div><h2 id="template-modal-title">选择视觉模板</h2><p>逐页预览并编辑请求；确认后严格套用模板，美化时不替换原 PPT 内容与图片像素。</p></div><button class="ghost" type="button" data-close-templates aria-label="关闭模板选择">关闭</button></div>
+    <div id="template-browser">
+      <div class="template-tabs" id="template-tabs" aria-label="模板分类"></div>
+      <div class="template-grid" id="template-grid"></div>
+    </div>
+    <div id="template-preview" hidden>
+      <div class="preview-nav"><button class="ghost" type="button" data-back-template-grid>← 全部模板</button><span id="preview-count"></span></div>
+      <div class="preview-layout">
+        <div>
+          <div class="preview-stage"><img id="preview-image" alt=""></div>
+          <div class="preview-strip" id="preview-strip" aria-label="模板页面"></div>
+        </div>
+        <aside class="preview-side">
+          <h3 id="preview-name"></h3>
+          <p id="preview-description"></p>
+          <div class="tags" id="preview-tags"></div>
+          <label class="label" for="preview-request">将发出的请求（可编辑）</label>
+          <textarea id="preview-request" data-preview-request spellcheck="false"></textarea>
+          <div class="form-actions"><button class="primary" type="button" data-use-preview-template>使用此模板</button></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>window.MEIYAO_TEMPLATES = /* TEMPLATE_DATA */;</script>
+<script>/* APP_SCRIPT */</script>
+</body>
+</html>
