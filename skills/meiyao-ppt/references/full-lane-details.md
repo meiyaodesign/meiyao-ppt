@@ -5,14 +5,15 @@
 ## 0. 已有 PPT 套模板锁原文美化：统一主入口与 HTML 骨架契约（优先走此入口）
 
 - **统一入口**：直接调用 `ds_run.py --mode beautify --deck <dir> --stage intake|prep|compose|build|rep|check|deliver`（不要自行拼接底层摄取/审计/校验命令）：
-  1. `--stage intake --source <原稿.pptx> --template <模板.pptx>`：一次完成原稿摄取、现状盘点草稿、模板槽位扫描与双表/表图共存/多图风险预判，输出第 1 次确认摘要。
+  1. `--stage intake --source <原稿.pptx> --template <模板.pptx>`：一次完成原稿摄取、现状盘点草稿、模板能力索引匹配（为每页原稿自动推荐 Top-2 模板页）、原稿拼图（`build/source-sheets/sheet_01.png`）与仅含推荐模板页的精选拼图（`build/template-sheets/sheet_01.png`），直接输出第 1 次确认摘要——无需手动全量渲染模板的 18+ 页。
+  1.5 （可选换色）用户要求更换模板主色时，在确认后直接执行 `recolor_template.py <模板.pptx> --target-color "#XXXXXX" --out build/recolored-template.pptx`，1~2 秒同步完成矢量主题色替换与弥散光晕底图色相无损迁移，严禁自建 `assets/bg-tests/` 或 `build/test-*.pptx` 反复试色。
   2. `--stage prep [--lane lite|full]`：一次汇总全部独立缺项（页数、稳定 `page_id`、现状盘点及哈希绑定、图片策略 `image_page_ids` 与路径、定制页理由、字体预检），通过后自动生成合法 HTML 外壳（`build/shells/<page_id>.shell.html`）与可编辑内容片段（`content/<page_id>.fragment.html`）。
   3. `--stage compose`：合成最终 `slides/<nn>.html`（或 `custom_html/<nn>.html`）与 `style.css`。**所有权红线**：模型只编辑 `content/<page_id>.fragment.html`，严禁直接手改合成后的 HTML，也不得在片段中私自写入模板元数据；重跑 `prep` 绝不覆盖已有片段，直接改合成文件会触发差异拦截并停止。
   4. `--stage build [--lane lite|full] [--template <模板.pptx>] [--out <输出.pptx>]`：自动先合成当前片段，再按路线构建真实 PPTX（`lite` 混编自动先从当前定制片段重建外部 PPTX 再合并克隆页；`full` 走严格 `build_deck.py --template`）。
   5. `--stage rep --rep-pages 1,3,4`：仅隔离选中代表页构建（任一片段或页集变更自动重建），渲染至共享目录 `build/rep-real`，自动生成带真实页码外置标号的代表页拼图（`build/rep-sheets/`）并记录 `rep_ready` 里程碑。
   6. `--stage check --pptx <终稿.pptx> [--template-check --src slides --visual-note "..."]`：统一执行正文主体-数值绑定、新增数值拦截、表尾渲染可见性、智能表格坐标、按审计区分的证据原图哈希、外壳与片段新鲜度、数字一致性与字体终检。
-  7. `--stage deliver --pptx <终稿.pptx> [--mark-delivered]`：校验终检报告哈希与检查范围（终稿变更或检查范围不足自动重检），复用 `build/real` 共享缓存打包交付。交付状态严格拆分为 `WAIT_MANUAL_VERIFY`（无渲染器，退出码 2，不记首交付）、`PACKAGED`（已打包待人工交付）与 `DELIVERED`（仅显式 `--mark-delivered` 后记录 `first_delivered`）。
-- **原生克隆页保持原生**：可回填页继续走 `template_clone_fill.py` 的 `fill-spec.json`，不转成 HTML；只有混编定制页与创意 HTML 页走上述外壳与片段合成。
+  7. `--stage deliver --pptx <终稿.pptx> [--mark-delivered]`：强校验已完成 `--stage rep`（存在 `rep_ready` 里程碑，防止跳过代表页视觉验收）以及终检报告哈希与检查范围（终稿变更或检查范围不足自动重检），复用 `build/real` 共享缓存打包交付。交付状态严格拆分为 `WAIT_MANUAL_VERIFY`（无渲染器，退出码 2，不记首交付）、`PACKAGED`（已打包待人工交付）与 `DELIVERED`（仅显式 `--mark-delivered` 后记录 `first_delivered`）。
+- **原生克隆页保持原生（首选策略）**：所有可克隆或可弹性扩缩卡片的页面都优先走 `template_clone_fill.py` 的 `fill-spec.json`（支持 `clone_cards` 原生 OOXML 克隆卡片保留 `<a:outerShdw>` 阴影、中文标题自动映射模板 `MiSans Heavy` 等东亚粗体 `a:ea`、照片 `fit: "cover"` 等比裁剪与安全字号缩放），**不要轻易改写为 `custom_html`**；只有模板确实缺失该页型（如双宽表、特殊多图对照）时，才走外壳与片段合成（`build_deck.py` 现已原生支持 CSS `box-shadow` 转 `<a:outerShdw>` 阴影，禁止给无边框卡片乱加 `1px` 灰描边）。
 
 ## 1. 模板按页匹配与混编细则
 

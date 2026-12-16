@@ -15,6 +15,8 @@ Usage:
     python3 template_clone_fill.py build template.pptx --spec fill-spec.json \\
         --out output.pptx [--animate executive|storytelling|minimal|morph] [--safe-font]
 """
+from __future__ import annotations
+
 import argparse
 import collections
 import copy
@@ -33,7 +35,7 @@ from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.opc.package import Part
 from pptx.opc.packuri import PackURI
 from pptx.oxml.ns import qn
-from pptx.util import Pt
+from pptx.util import Inches, Pt
 
 P_NS = 'http://schemas.openxmlformats.org/presentationml/2006/main'
 A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main'
@@ -532,8 +534,86 @@ def _clone_external_slide(dst_prs, ext_slide, clean_layout, part_cache):
     return dst_slide
 
 
-def _replace_text_preserve_style(shape, new_text):
-    """Replace text inside shape while keeping original font/color/size/alignment."""
+_LATIN_HEAVY_RE = re.compile(
+    r'(montserrat|bebas|din|impact|arial\s*black|oswald|anton|poppins|raleway|roboto\s*black|inter\s*black)',
+    re.I,
+)
+_CJK_RE = re.compile(r'[\u4e00-\u9fff]')
+
+
+def _detect_template_cjk_pair(prs) -> tuple[str, str]:
+    """Detect template's native CJK heavy & body font pair so CJK titles never fall back to thin fonts."""
+    seen: set[str] = set()
+    for sl in prs.slides:
+        for sh in _iter_shapes(sl.shapes):
+            if not sh.has_text_frame:
+                continue
+            for p in sh.text_frame.paragraphs:
+                for run in p.runs:
+                    if run.font.name:
+                        seen.add(run.font.name)
+                    ea = run._r.find(qn('a:rPr'))
+                    if ea is not None:
+                        ea_el = ea.find(qn('a:ea'))
+                        if ea_el is not None and ea_el.get('typeface'):
+                            seen.add(ea_el.get('typeface'))
+    lower_map = {f.lower(): f for f in seen}
+    heavy = ''
+    for cand in (
+        'MiSans Heavy', 'MiSans Bold', 'MiSans Demibold', 'MiSans Semibold',
+        'AlibabaPuHuiTi-3-85-Bold', 'Source Han Sans SC Heavy', 'Source Han Sans CN Heavy',
+        'Noto Sans CJK SC Bold', 'PingFang SC Semibold', 'Microsoft YaHei',
+    ):
+        if cand.lower() in lower_map:
+            heavy = lower_map[cand.lower()]
+            break
+    body = ''
+    for cand in (
+        'MiSans Light', 'MiSans Normal', 'MiSans Regular',
+        'AlibabaPuHuiTi-3-55-Regular', 'Source Han Sans SC Regular', 'Source Han Sans CN Regular',
+        'Noto Sans CJK SC Regular', 'PingFang SC Regular', 'Microsoft YaHei',
+    ):
+        if cand.lower() in lower_map:
+            body = lower_map[cand.lower()]
+            break
+    if not heavy and any('misans' in k for k in lower_map):
+        heavy = 'MiSans Heavy'
+    if not body and any('misans' in k for k in lower_map):
+        body = 'MiSans Light'
+    return heavy or 'MiSans Heavy', body or 'MiSans Light'
+
+
+def _apply_cjk_weight_fidelity(rPr, text: str, cjk_heavy_font: str, cjk_body_font: str) -> None:
+    """When CJK text fills a Latin-only bold placeholder (e.g. Montserrat ExtraBold), bind <a:ea> to CJK Heavy."""
+    if not text or not _CJK_RE.search(text):
+        return
+    latin_el = rPr.find(qn('a:latin'))
+    ea_el = rPr.find(qn('a:ea'))
+    latin_name = (latin_el.get('typeface') or '') if latin_el is not None else ''
+    ea_name = (ea_el.get('typeface') or '') if ea_el is not None else ''
+    is_bold_attr = rPr.get('b') in ('1', 'true', 'True')
+    is_latin_heavy = bool(latin_name and (
+        _LATIN_HEAVY_RE.search(latin_name)
+        or (any(k in latin_name.lower() for k in ('extrabold', 'heavy', 'black', 'bold'))
+            and not any(k in latin_name.lower() for k in ('misans', 'source han', 'noto', 'alibaba', 'pingfang', 'yahei', 'simhei', '思源', '微软')))
+    ))
+    ea_is_latin_only = bool(ea_name and _LATIN_HEAVY_RE.search(ea_name))
+
+    if is_latin_heavy or ea_is_latin_only or (is_bold_attr and not ea_name):
+        if ea_el is None:
+            ea_el = etree.SubElement(rPr, qn('a:ea'))
+        ea_el.set('typeface', cjk_heavy_font)
+        # Also align <a:latin> when the entire run is CJK-dominant so LibreOffice won't substitute a thin fallback
+        if is_latin_heavy and latin_el is not None:
+            latin_el.set('typeface', cjk_heavy_font)
+        rPr.set('b', '1')
+    elif not ea_name and latin_name and not any(k in latin_name.lower() for k in ('misans', 'source han', 'noto', 'alibaba', 'pingfang', 'yahei', 'simhei', '思源', '微软')):
+        ea_el = etree.SubElement(rPr, qn('a:ea'))
+        ea_el.set('typeface', cjk_body_font)
+
+
+def _replace_text_preserve_style(shape, new_text, cjk_heavy_font='MiSans Heavy', cjk_body_font='MiSans Light'):
+    """Replace text inside shape while keeping original font/color/size/alignment and CJK weight fidelity."""
     tf = shape.text_frame
     orig_len = max(1, len(tf.text.strip()))
     new_lines = str(new_text).split('\n')
@@ -578,9 +658,83 @@ def _replace_text_preserve_style(shape, new_text):
                     rPr.set('sz', str(new_sz))
                 except ValueError:
                     pass
+            _apply_cjk_weight_fidelity(rPr, line, cjk_heavy_font, cjk_body_font)
             r_el.append(rPr)
         t_el = etree.SubElement(r_el, qn('a:t'))
         t_el.text = line
+
+
+def _next_shape_id(slide) -> int:
+    max_id = 100
+    for el in slide._element.iter():
+        if el.tag.endswith('}cNvPr'):
+            try:
+                max_id = max(max_id, int(el.get('id', '0')))
+            except ValueError:
+                pass
+    return max_id + 1
+
+
+def _clone_top_level_shape(src_slide, dst_slide, shape_name: str, left_in: float, top_in: float,
+                           width_in: float, height_in: float, send_to_back: bool = False):
+    """Deepcopy a top-level shape (preserving <a:outerShdw> shadows & corner radii) into dst_slide."""
+    src_sp = None
+    for sh in src_slide.shapes:
+        if sh.name == shape_name:
+            src_sp = sh._element
+            break
+    if src_sp is None:
+        raise SystemExit(f'clone_shapes 未在模板页找到顶层形状：{shape_name!r}')
+    new_sp = copy.deepcopy(src_sp)
+    nid = _next_shape_id(dst_slide)
+    for cnv in new_sp.iter():
+        if cnv.tag.endswith('}cNvPr'):
+            cnv.set('id', str(nid))
+            cnv.set('name', f'{shape_name}_clone_{nid}')
+            nid += 1
+    xfrm = new_sp.find(f'.//{{{A_NS}}}xfrm')
+    if xfrm is not None:
+        xfrm.attrib.pop('rot', None)
+        off = xfrm.find(f'{{{A_NS}}}off')
+        ext = xfrm.find(f'{{{A_NS}}}ext')
+        if off is not None:
+            off.set('x', str(int(round(left_in * 914400))))
+            off.set('y', str(int(round(top_in * 914400))))
+        if ext is not None:
+            ext.set('cx', str(int(round(width_in * 914400))))
+            ext.set('cy', str(int(round(height_in * 914400))))
+    sp_tree = dst_slide.shapes._spTree
+    if send_to_back:
+        # Insert after nvGrpSpPr & grpSpPr (index 2)
+        sp_tree.insert(min(2, len(sp_tree)), new_sp)
+    else:
+        sp_tree.append(new_sp)
+    return new_sp
+
+
+def _crop_image_cover_bytes(img_path: Path, target_w_in: float, target_h_in: float) -> io.BytesIO:
+    """Center-crop image to exact target aspect ratio (fit: cover) with zero distortion."""
+    with Image.open(img_path) as im:
+        im = im.convert('RGBA' if im.mode in ('RGBA', 'LA') else 'RGB')
+        iw, ih = im.size
+        src_r = iw / float(max(1, ih))
+        dst_r = target_w_in / float(max(1e-4, target_h_in))
+        if abs(src_r - dst_r) > 0.01:
+            if src_r > dst_r:
+                nw = int(round(ih * dst_r))
+                left = max(0, (iw - nw) // 2)
+                im = im.crop((left, 0, left + nw, ih))
+            else:
+                nh = int(round(iw / dst_r))
+                top = max(0, (ih - nh) // 2)
+                im = im.crop((0, top, iw, top + nh))
+        buf = io.BytesIO()
+        if im.mode == 'RGBA':
+            im.save(buf, format='PNG')
+        else:
+            im.save(buf, format='JPEG', quality=92, subsampling=0)
+        buf.seek(0)
+        return buf
 
 
 def _resolve_img_path(img_ref, base_dir):
@@ -754,6 +908,11 @@ def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
     orig_count = len(prs.slides)
     orig_slides = list(prs.slides)
     slide_w, slide_h = prs.slide_width, prs.slide_height
+    cjk_heavy_font, cjk_body_font = _detect_template_cjk_pair(prs)
+    if spec.get('cjk_heavy_font'):
+        cjk_heavy_font = str(spec['cjk_heavy_font'])
+    if spec.get('cjk_body_font'):
+        cjk_body_font = str(spec['cjk_body_font'])
 
     global_bg = background_image_cli or spec.get('background_image') or ''
     sha1_map = spec.get('replace_images_by_sha1') or {}
@@ -839,7 +998,7 @@ def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
                 raise SystemExit(f'第 {page} 页 texts[{k!r}] 匹配 {len(matches)} 个槽位或重复指定，请用唯一编号')
             si = matches[0]
             sh = tshapes[si]
-            _replace_text_preserve_style(sh, val)
+            _replace_text_preserve_style(sh, val, cjk_heavy_font=cjk_heavy_font, cjk_body_font=cjk_body_font)
             checks.append(('text', positions[sh._element], str(val)))
             filled.add(si)
         for si, sh in enumerate(tshapes):
@@ -847,7 +1006,7 @@ def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
                 continue
             role = _slot_role(sh, originals[si])
             if entry.get('clear_placeholders', spec.get('clear_placeholders', True)) and role in ('lorem', 'logo'):
-                _replace_text_preserve_style(sh, '')
+                _replace_text_preserve_style(sh, '', cjk_heavy_font=cjk_heavy_font, cjk_body_font=cjk_body_font)
             else:
                 # Unchanged labels can be intentional. Report their locations for review.
                 residual.append({'page': page, 'slot': si, 'role': role})
@@ -923,8 +1082,52 @@ def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
                         cell = tbl.cell(row, col)
                         if cell.is_spanned and str(value):
                             raise SystemExit(f'第 {page} 页 tables[{ti}] ({row},{col}) 被合并，内容不可见')
-                        _replace_text_preserve_style(cell, value)
+                        _replace_text_preserve_style(cell, value, cjk_heavy_font=cjk_heavy_font, cjk_body_font=cjk_body_font)
                         checks.append(('cell', (ti, row, col), str(value)))
+
+        # Declarative native OOXML shape/card cloning (preserves <a:outerShdw> floating shadows & radii)
+        for cs in (entry.get('clone_shapes') or []):
+            from_no = int(cs.get('from_slide', src_no))
+            if from_no < 1 or from_no > orig_count:
+                raise SystemExit(f'第 {page} 页 clone_shapes.from_slide={from_no} 越界')
+            _clone_top_level_shape(
+                orig_slides[from_no - 1],
+                dst,
+                str(cs['shape_name']),
+                float(cs['left']),
+                float(cs['top']),
+                float(cs['width']),
+                float(cs['height']),
+                send_to_back=bool(cs.get('send_to_back', False)),
+            )
+
+        # Declarative photo insertion with aspect-ratio-safe cover/contain fitting
+        for img_item in (entry.get('add_images') or []):
+            img_resolved = _resolve_img_path(img_item['path'], spec_dir)
+            left_in = float(img_item['left'])
+            top_in = float(img_item['top'])
+            width_in = float(img_item['width'])
+            height_in = float(img_item['height'])
+            fit_mode = str(img_item.get('fit') or 'contain').lower()
+            if fit_mode == 'cover':
+                cropped_buf = _crop_image_cover_bytes(img_resolved, width_in, height_in)
+                dst.shapes.add_picture(cropped_buf, Inches(left_in), Inches(top_in), Inches(width_in), Inches(height_in))
+            else:
+                with Image.open(img_resolved) as im:
+                    iw, ih = im.size
+                src_r = iw / float(max(1, ih))
+                box_r = width_in / float(max(1e-4, height_in))
+                if src_r > box_r:
+                    rw = width_in
+                    rh = width_in / src_r
+                    rl = left_in
+                    rt = top_in + (height_in - rh) / 2.0
+                else:
+                    rh = height_in
+                    rw = height_in * src_r
+                    rl = left_in + (width_in - rw) / 2.0
+                    rt = top_in
+                dst.shapes.add_picture(str(img_resolved), Inches(rl), Inches(rt), Inches(rw), Inches(rh))
 
         # Speaker notes
         if entry.get('notes'):

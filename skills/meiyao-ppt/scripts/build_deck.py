@@ -23,6 +23,7 @@ import base64
 import glob
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -295,6 +296,7 @@ function auditVisuals(stage,issues,warnings){
       fill:fill,line:lc,bw:bw,radius:radius,opacity:px(cs.opacity),
       arrow:el.getAttribute('data-arrow')||'',
       dash:el.getAttribute('data-dash')||cs.borderTopStyle||'',
+      shadow:(cs.boxShadow&&cs.boxShadow!=='none')?cs.boxShadow:'',
       jump:sjEl?sjEl.getAttribute('data-jump')||'' : '',
       grad:(bi!=='none'&&bi.indexOf('url(')<0)?bi:null,
       z:domIndex(el),sel:selOf(el),rid:domIndex(el)});
@@ -489,6 +491,63 @@ def _apply_line_dash(line_obj, dash_val):
         line_obj.dash_style = MSO_LINE_DASH_STYLE.DASH_DOT
 
 
+def _apply_outer_shadow(shape, shadow_css, px_per_in):
+    """Translate CSS box-shadow into native OOXML <a:effectLst><a:outerShdw>."""
+    if not shadow_css or not isinstance(shadow_css, str):
+        return
+    layers = re.split(r',(?![^()]*\))', shadow_css)
+    chosen = None
+    for layer in layers:
+        l = layer.strip()
+        if not l or 'inset' in l.lower():
+            continue
+        chosen = l
+        break
+    if not chosen:
+        return
+    r, g, b, a = 0, 0, 0, 0.14
+    cm = re.search(r'rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)', chosen)
+    if cm:
+        r = max(0, min(255, int(round(float(cm.group(1))))))
+        g = max(0, min(255, int(round(float(cm.group(2))))))
+        b = max(0, min(255, int(round(float(cm.group(3))))))
+        a = float(cm.group(4)) if cm.group(4) is not None else 1.0
+        rest = (chosen[:cm.start()] + ' ' + chosen[cm.end():]).strip()
+    else:
+        rest = chosen
+    if a <= 0.005:
+        return
+    nums = [float(x) for x in re.findall(r'-?[\d.]+(?=px)', rest)]
+    if len(nums) < 2:
+        return
+    ox, oy = nums[0], nums[1]
+    blur = max(0.0, nums[2]) if len(nums) >= 3 else 0.0
+    if blur <= 0.1 and abs(ox) <= 0.1 and abs(oy) <= 0.1:
+        return
+    emu_per_px = 914400.0 / max(1.0, float(px_per_in))
+    blur_emu = int(round(blur * emu_per_px))
+    dist_emu = int(round(math.hypot(ox, oy) * emu_per_px))
+    angle_deg = (math.degrees(math.atan2(oy, ox)) + 360.0) % 360.0
+    dir_val = int(round(angle_deg * 60000.0))
+    alpha_val = max(1000, min(100000, int(round(a * 100000.0))))
+
+    spPr = shape._element.spPr
+    old_eff = spPr.find(qn('a:effectLst'))
+    if old_eff is not None:
+        spPr.remove(old_eff)
+    eff_lst = etree.SubElement(spPr, qn('a:effectLst'))
+    shdw = etree.SubElement(eff_lst, qn('a:outerShdw'))
+    shdw.set('blurRad', str(blur_emu))
+    shdw.set('dist', str(dist_emu))
+    shdw.set('dir', str(dir_val))
+    shdw.set('algn', 'ctr')
+    shdw.set('rotWithShape', '0')
+    srgb = etree.SubElement(shdw, qn('a:srgbClr'))
+    srgb.set('val', f'{r:02X}{g:02X}{b:02X}')
+    alp = etree.SubElement(srgb, qn('a:alpha'))
+    alp.set('val', str(alpha_val))
+
+
 def add_native_shape(slide, item, px_per_in):
     """Turn a painted HTML block / rule into a native PowerPoint shape."""
     s = 1.0 / px_per_in
@@ -572,6 +631,7 @@ def add_native_shape(slide, item, px_per_in):
                 shape.adjustments[0] = min(0.5, radius / max(1.0, min(w, h)))
         except Exception:  # noqa: BLE001
             pass
+    _apply_outer_shadow(shape, item.get('shadow'), px_per_in)
     return shape
 
 

@@ -242,6 +242,7 @@ class TestP04AuthFieldsAndDeliverStates(unittest.TestCase):
             root = Path(td)
             deck = root / 'del-deck'
             stage_metrics.init_task(deck, host='dsh', lane='lite', task_type='beautify')
+            stage_metrics.mark_milestone(deck, 'rep_ready')
             src_pptx = _make_single_slide_pptx(root / 'raw.pptx')
             pptx_ingest.main([str(src_pptx), '--out', str(deck / 'ingest' / 'pptx')])
             good = _make_single_slide_pptx(deck / 'final.pptx')
@@ -562,6 +563,8 @@ class TestRound2Fixes(unittest.TestCase):
             chk1 = json.loads((deck / 'build' / 'final-check-summary.json').read_text(encoding='utf-8'))
             self.assertFalse(chk1['check_scope']['render_verified'])
 
+            stage_metrics.init_task(deck, host='dsh', lane='lite', task_type='beautify')
+            stage_metrics.mark_milestone(deck, 'rep_ready')
             rc2 = ds_run.main(['--mode', 'beautify', '--deck', str(deck), '--stage', 'deliver', '--pptx', str(bad)])
             self.assertEqual(rc2, 1)
             self.assertFalse((deck / 'delivery' / 'delivery-manifest.json').exists())

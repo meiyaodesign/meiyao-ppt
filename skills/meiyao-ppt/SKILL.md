@@ -26,11 +26,16 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 ## 六步主干流程
 
 1. **入口与边界**：从本文件目录确定 `SKILL`，项目放当前工作区 `decks/<slug>/`。按用户指令与文件用途判定 `generate` 或 `beautify`（不凭后缀），任务明确后写入 `design-entry.json`，维护 `brief.md` 与 `content-ledger.md`（内部 JSON 由代理维护，不逐项要用户审批）。对外入口仅「自由设计」和「套用模板」；未给模板的普通请求直接按自由设计起草，仅存实质歧义时追问。按需读 [platform-adapters.md](references/platform-adapters.md) 或 [interactive-media.md](references/interactive-media.md)（视频/3D/跳转/Morph）。
-2. **读料、起草与第 1 次确认**：按 [intake.md](references/intake.md) 读完材料（美化先跑 `pptx_ingest.py` + `redesign_audit.py`），先提炼表达单元再结合版式容量起草分页；在 `brief.md` 顺手记录观看场景（大屏演讲/汇报决策/独立阅读）与表达目的（见 [ppt-craft-review.md](references/ppt-craft-review.md)）。保留原文时不删字、不改义、不把正文藏进备注。将**大纲草案 + 合理的默认设定（受众/深度/页数/改写权限）+ 图片策略 A/B/C** 打包呈现，一次性完成第 1 次用户确认。
+2. **读料、起草与第 1 次确认**：按 [intake.md](references/intake.md) 读完材料（美化直接跑 `ds_run.py --mode beautify --deck ... --stage intake`，一步产出原稿拼图、模板 Top-2 推荐页拼图与风险预判），先提炼表达单元再结合版式容量起草分页。保留原文时不删字、不改义、不把正文藏进备注。将**大纲草案 + 合理的默认设定（受众/深度/页数/改写权限）+ 图片策略 A/B/C** 打包呈现，一次性完成第 1 次用户确认。
 3. **预检与针对性参考**：运行 `doctor.py --deck ... --probe --strict` 核对真实字体、浏览器与 PPTX 渲染路径。`稳定生产` 直接复用已验证组件与 `taste.json`；`创意设计` 按 [visual-design.md](references/visual-design.md)、[content-composition.md](references/content-composition.md) 与 [ppt-reference-library.md](references/ppt-reference-library.md) 查参考库与金标案例（细则见 [full-lane-details.md](references/full-lane-details.md)）。
-4. **代表页实机渲染与第 2 次确认**：按风险选代表页（覆盖表格、原生图表、多图等），先导出真实 PPTX 并跑 `validate_representative.py` 与 `quality_loop.py score`（套模板加跑 `check_template.py`），并按 [ppt-craft-review.md](references/ppt-craft-review.md) 做一次“先盲看渲染图、再对照契约与 10 条套版追问”的视觉复核。向用户展示真实渲染画面、1 张高风险生图样张与可编辑说明，完成第 2 次用户确认。
+4. **代表页实机渲染与第 2 次确认**：按风险选代表页（覆盖表格、原生图表、多图、卡片克隆等），通过 `--stage rep` 导出真实 PPTX 并生成外置真实页码拼图，**肉眼逐页核查真实渲染图**（必查 4 项：中文标题字重是否真正加粗无回退、卡片内部是否空洞 >35%、文字/表格是否溢出裁切、照片是否等比无压扁）。向用户展示真实渲染画面、1 张高风险生图样张与可编辑说明，完成第 2 次用户确认（未过 `--stage rep` 禁止交付）。
 5. **批量生产与交付**：获批后并发完成剩余已授权生图，复用已验证策略生成全套 PPTX（默认 1600×900 / 16:9），终检全文、数字、图表数据工作簿与真实渲染。交付可编辑 PPTX 与可查看预览，诚实披露限制与例外，不把内部报告堆给用户。
-6. **局部修订**：交付后收到反馈，按 [ppt-craft-review.md](references/ppt-craft-review.md) 的动作词典与最小适用范围定性修改；局部改字/换图/调间距优先用 `hotfix_slide.py --src slides/ --out deck.pptx --pages <改动页码>` 增量热修；改结构/增删页回大纲确认；换整体视觉回代表页评审。
+6. **局部修订**：交付后收到反馈，局部改字/换图/调间距优先用 `hotfix_slide.py --src slides/ --out deck.pptx --pages <改动页码>` 增量热修；改结构/增删页回大纲确认；换整体视觉回代表页评审。
+
+## 商用模板保真与提速铁律
+
+- **原生真克隆第一**：套用内置或用户商用模板时，模板原生的悬浮阴影卡片、黑白对比块、数字水印、图标与弥散光晕底图是最高视觉权威——优先用 `template_clone_fill.py` 原页克隆（含卡片克隆扩展、中文重字重 `a:ea` 映射、照片 `cover` 裁剪）；严禁把模板卡片拆成裸文字，严禁给无描边阴影卡片强加 `1px` 灰边框。
+- **确定性一键换色，禁止私建试错目录**：需要换模板主色/底图光晕色时，直接运行 `recolor_template.py <模板.pptx> --target-color "#XXXXXX" --out <换色模板.pptx>` 一次完成，严禁在项目内自建 `assets/bg-tests/` 或 `build/test-*.pptx` 反复试验。
 
 ## 公开主入口（常规任务只用以下 4 个入口，禁止自行拼装或 `--help` 探索底层脚本）
 
@@ -38,11 +43,12 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 | --- | --- | --- |
 | 稳定生产新建（默认） | `ds_run.py --deck ... --stage init\|rep\|full` | [lite-lane.md](references/lite-lane.md) |
 | 已有 PPT 套模板锁原文美化 | `ds_run.py --mode beautify --deck ... --stage intake\|prep\|compose\|build\|rep\|check\|deliver` | [full-lane-details.md](references/full-lane-details.md) |
+| 模板无损一键换色 | `recolor_template.py <tpl.pptx> --target-color "#HEX" --out <out.pptx>` | [full-lane-details.md](references/full-lane-details.md) |
 | 交付后单页/局部热修 | `hotfix_slide.py --src ... --out ... --pages ...` | [workflow-operations.md](references/workflow-operations.md) |
 | 打包交付 / 多宿主同步 | `deliver_bundle.py` / `sync_hosts.py` | [platform-adapters.md](references/platform-adapters.md) |
 
 > 排查附录（仅在主入口报错指向具体底层模块时按需调用）：`template_clone_fill.py` · `redesign_audit.py` · `doctor.py` · `validate_representative.py` · `quality_loop.py` · `check_template.py` · `shell_compose.py` · `real_render.py` · `contact_sheet.py`（详见 [pipeline-operations.md](references/pipeline-operations.md)）。
 
-按需参考：[ppt-craft-review.md](references/ppt-craft-review.md)（场景、去 AI 味追问、盲看评审与动作词典）· [checklist.md](references/checklist.md)（13 阶段速查）· [intake.md](references/intake.md)（文档/PDF/PPT 摄取）· [design-methods.md](references/design-methods.md)（设计方法迁移）· [template-module-adaptation.md](references/template-module-adaptation.md)（模块增减适配）· [full-lane-details.md](references/full-lane-details.md)（完整路线细则）。
+按需参考：[checklist.md](references/checklist.md)（13 阶段速查）· [intake.md](references/intake.md)（文档/PDF/PPT 摄取）· [design-methods.md](references/design-methods.md)（设计方法迁移）· [template-module-adaptation.md](references/template-module-adaptation.md)（模块增减适配）· [full-lane-details.md](references/full-lane-details.md)（完整路线细则）。
 
 `gate.py` 不替代审美判断和用户同意。唯一维护基线是反重力已安装插件，按 [platform-adapters.md](references/platform-adapters.md#版本维护) 单向同步。

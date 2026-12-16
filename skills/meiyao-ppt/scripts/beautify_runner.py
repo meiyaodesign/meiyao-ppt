@@ -30,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 SKILL_ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
+import build_template_catalog  # noqa: E402
 import shell_compose  # noqa: E402
 import stage_metrics  # noqa: E402
 import workflow_state  # noqa: E402
@@ -250,6 +251,108 @@ def stage_intake(
         artifacts.append(str(slots_path))
     max_tpl_tables = _analyze_template_table_capacity(slots_data)
 
+    # Smart template capability matching (Top-2 recommended template slides per source slide)
+    tpl_profile: dict[str, Any] = {}
+    recommendations: list[dict[str, Any]] = []
+    rec_by_page: dict[int, dict[str, Any]] = {}
+    recommended_tpl_pages: list[int] = []
+    tpl_resolved = Path(template_pptx).resolve() if template_pptx and Path(template_pptx).is_file() else None
+    if tpl_resolved is not None:
+        try:
+            tpl_profile = build_template_catalog.load_or_analyze_template(tpl_resolved)
+            recommendations = build_template_catalog.recommend_template_slides(slides, tpl_profile, top_k=2)
+            for rec in recommendations:
+                rec_by_page[int(rec['source_page_no'])] = rec
+                for m in rec.get('top_matches') or []:
+                    sno = int(m['template_slide_no'])
+                    if sno not in recommended_tpl_pages:
+                        recommended_tpl_pages.append(sno)
+            recommended_tpl_pages.sort()
+            completed.append(
+                f'已完成模板能力匹配（中文字体：{tpl_profile.get("cjk_heavy_font", "")} / '
+                f'{tpl_profile.get("cjk_body_font", "")}；推荐候选模板页：{recommended_tpl_pages}）'
+            )
+        except Exception as exc:
+            decisions.append(f'模板能力匹配跳过（{exc}），可人工参照 slots.json 选择模板页')
+
+    # Auto-build source contact sheet + recommended-template contact sheet (uses instant builtin previews!)
+    source_sheet_dir = ''
+    template_sheet_dir = ''
+    if not skip_ingest:
+        src_resolved = Path(source_pptx).resolve() if source_pptx and Path(source_pptx).is_file() else None
+        if src_resolved is not None:
+            try:
+                src_real = deck / 'build' / 'source-real'
+                r_src = _run_subcmd(
+                    deck, 'intake',
+                    [sys.executable, str(HERE / 'real_render.py'), str(src_resolved), '--out', str(src_real)],
+                    allow_rc=(0, 2),
+                )
+                if r_src.returncode == 0:
+                    src_pngs = sorted((src_real / 'pages').glob('*.png'))
+                    if src_pngs:
+                        s_dir = deck / 'build' / 'source-sheets'
+                        _run_subcmd(deck, 'intake', [
+                            sys.executable, str(HERE / 'contact_sheet.py'),
+                            *[str(p) for p in src_pngs], '--out', str(s_dir), '--cols', '3', '--rows', '2',
+                        ])
+                        source_sheet_dir = str(s_dir)
+                        artifacts.append(source_sheet_dir)
+                        completed.append(f'已自动生成原稿拼图：{s_dir}')
+            except Exception:
+                pass
+
+        if tpl_resolved is not None and recommended_tpl_pages:
+            try:
+                tid, builtin_previews = build_template_catalog.find_builtin_template_previews(tpl_resolved)
+                sel_imgs: list[Path] = []
+                sel_labels: list[str] = []
+                sel_nums: list[int] = []
+                if builtin_previews:
+                    for sno in recommended_tpl_pages:
+                        if sno in builtin_previews:
+                            sel_imgs.append(builtin_previews[sno])
+                            sel_nums.append(sno)
+                            sel_labels.append(f'{tid or "T"}-P{sno:02d}')
+                else:
+                    # User-supplied template: render ONLY the recommended pages on demand
+                    tpl_real = deck / 'build' / 'template-real'
+                    pages_csv = ','.join(str(x) for x in recommended_tpl_pages)
+                    r_tpl = _run_subcmd(
+                        deck, 'intake',
+                        [
+                            sys.executable, str(HERE / 'real_render.py'), str(tpl_resolved),
+                            '--out', str(tpl_real), '--pages', pages_csv,
+                        ],
+                        allow_rc=(0, 2),
+                    )
+                    if r_tpl.returncode == 0:
+                        for sno in recommended_tpl_pages:
+                            cand = tpl_real / 'pages' / f'p{sno}.png'
+                            if not cand.is_file():
+                                cand = tpl_real / 'pages' / f'p{sno:02d}.png'
+                            if cand.is_file():
+                                sel_imgs.append(cand)
+                                sel_nums.append(sno)
+                                sel_labels.append(f'TPL-P{sno:02d}')
+                if sel_imgs:
+                    t_dir = deck / 'build' / 'template-sheets'
+                    _run_subcmd(deck, 'intake', [
+                        sys.executable, str(HERE / 'contact_sheet.py'),
+                        *[str(p) for p in sel_imgs],
+                        '--out', str(t_dir),
+                        '--cols', '3', '--rows', '3',
+                        '--page-numbers', ','.join(str(x) for x in sel_nums),
+                        '--labels', ','.join(sel_labels),
+                    ])
+                    template_sheet_dir = str(t_dir)
+                    artifacts.append(template_sheet_dir)
+                    completed.append(
+                        f'已秒级生成推荐模板页精选拼图（仅 {len(sel_imgs)} 页，无需全量渲染模板）：{t_dir}'
+                    )
+            except Exception:
+                pass
+
     risk_rows = []
     for sl in slides:
         no = int(sl.get('no', 0))
@@ -271,12 +374,15 @@ def stage_intake(
         if len(images) >= 3:
             decisions.append(f'第 {no} 页包含 {len(images)} 张原始截图，需核对每张图与文字的对应关系及展示比例')
             row_risks.append('multi_image_mapping')
+        rec_entry = rec_by_page.get(no) or {}
+        top_matches = rec_entry.get('top_matches') or []
         risk_rows.append({
             'page_no': no,
             'table_count': len(tables),
             'image_count': len(images),
             'risks': row_risks,
             'recommended_mode': 'custom_html' if 'multi_table_slot_mismatch' in row_risks else ('clone' if lane == 'lite' else 'html'),
+            'top_template_matches': top_matches,
         })
 
     intake_summary_path = deck / 'build' / 'beautify-intake-summary.json'
@@ -284,6 +390,11 @@ def stage_intake(
         'slide_count': len(slides),
         'lane': lane,
         'max_template_tables': max_tpl_tables,
+        'template_cjk_heavy_font': tpl_profile.get('cjk_heavy_font', ''),
+        'template_cjk_body_font': tpl_profile.get('cjk_body_font', ''),
+        'recommended_template_pages': recommended_tpl_pages,
+        'source_sheets_dir': source_sheet_dir,
+        'template_sheets_dir': template_sheet_dir,
         'pages': risk_rows,
     })
     artifacts.append(str(intake_summary_path))
@@ -1277,6 +1388,7 @@ def stage_deliver(
     visual_note: str = '',
     hand_authored_reason: str = '',
     mark_delivered: bool = False,
+    skip_rep_gate: bool = False,
 ) -> int:
     """Fix #4: ALWAYS render FIRST -> THEN verify (including rendered PDF table tail + strict template) -> THEN package!"""
     completed: list[str] = []
@@ -1289,6 +1401,28 @@ def stage_deliver(
         issues.append({'category': '缺少前置产物', 'message': f'待交付终稿 PPTX 不存在：{target}'})
         _write_stage_report(deck, 'deliver', 'FAIL', completed, decisions, issues, ['真实渲染', '终检核验', '打包交付'], '请传入有效的 --pptx 路径', artifacts)
         return 1
+
+    # Hard quality gate: forbid delivering without completing representative slide visual check (--stage rep)
+    if not skip_rep_gate:
+        has_rep_milestone = False
+        if (deck / stage_metrics.METRICS_REL).is_file():
+            try:
+                has_rep_milestone = bool((stage_metrics.summarize(deck).get('milestones_iso') or {}).get('rep_ready'))
+            except Exception:
+                has_rep_milestone = False
+        rep_sheets = list((deck / 'build' / 'rep-sheets').glob('*.png')) if (deck / 'build' / 'rep-sheets').is_dir() else []
+        if not has_rep_milestone and not rep_sheets:
+            issues.append({
+                'category': '缺少前置产物',
+                'message': '尚未完成代表页实机渲染验收（缺少 rep_ready 里程碑与代表页拼图）。禁止跳过 --stage rep 直接交付！',
+            })
+            _write_stage_report(
+                deck, 'deliver', 'BLOCKED', completed, decisions, issues,
+                ['代表页视觉复核', '打包交付'],
+                f'请先运行 --stage rep --pptx {target} --rep-pages 1,2,3 生成代表页真实渲染拼图并肉眼核查后再交付',
+                artifacts,
+            )
+            return 3
 
     current_sha = _file_sha256(target)
     inv_path = deck / 'ingest' / 'pptx' / 'inventory.json'
@@ -1424,6 +1558,7 @@ def main(argv=None) -> int:
     ap.add_argument('--template-check', action='store_true')
     ap.add_argument('--no-template-check', action='store_true', help='Explicitly skip strict template check for non-strict diagnostics')
     ap.add_argument('--mark-delivered', action='store_true', help='Record first_delivered milestone after actual delivery')
+    ap.add_argument('--skip-rep-gate', action='store_true', help='Bypass rep_ready gate (for automated unit tests only)')
     args = ap.parse_args(argv)
 
     deck = Path(args.deck).resolve()
@@ -1479,7 +1614,7 @@ def main(argv=None) -> int:
             deck, args.pptx, out_dir=args.out_dir, src_dir=args.src,
             run_template_check=args.template_check, no_template_check=args.no_template_check,
             visual_note=args.visual_note, hand_authored_reason=args.hand_authored_reason,
-            mark_delivered=args.mark_delivered,
+            mark_delivered=args.mark_delivered, skip_rep_gate=args.skip_rep_gate,
         )
 
     if (deck / stage_metrics.METRICS_REL).is_file():
