@@ -153,6 +153,8 @@ EXTRA_CSS = """
 .kpi-num{font-family:'DDIN';font-size:72px;line-height:1;color:var(--accent);letter-spacing:.01em}
 .kpi-label{margin-top:16px;font-size:16px;line-height:1.6;color:var(--body)}
 .theme-dark .hero-el img{filter:drop-shadow(0 24px 50px rgba(0,0,0,.45))}
+.theme-dark .icon-badge{background:rgba(63,224,255,.14);border:1px solid rgba(63,224,255,.28)}
+.theme-dark .card{background:rgba(20,44,78,.82);border-color:rgba(120,180,255,.28)}
 """
 
 
@@ -710,33 +712,63 @@ class Renderer(object):
         n = min(len(items), 8)
         top_zone = self.content_top(y)
         avail_h = CONTENT_BOTTOM - top_zone
+        max_desc_len = max((len(self.split_name(it['text'])[1]) for it in items[:8]), default=0)
+        compact_copy = max_desc_len <= 32
+        gap_x, gap_y = 28, 28
+        rects = []
         if n <= 3 or variant == '3col':
-            cols, cw = max(1, min(n, 3)), 450
+            cols = max(1, min(n, 3))
+            cw = int((1408 - (cols - 1) * gap_x) / cols)
             rows = 1 if n <= 3 else 2
-            ch = min(380, avail_h - 40) if rows == 1 else min(256, (avail_h - 24) // 2)
+            ch = min(320 if compact_copy else 380, avail_h - 40) if rows == 1 else min(210 if compact_copy else 256, (avail_h - gap_y) // 2)
+            total_h = rows * ch + (rows - 1) * gap_y
+            start = top_zone + max(0, (avail_h - total_h) // 2)
+            for i in range(n):
+                r, c = i // cols, i % cols
+                rects.append((MARGIN + c * (cw + gap_x), start + r * (ch + gap_y), cw, ch, cols))
         elif n == 4 or variant == '2x2':
-            cols, cw, rows = 2, 688, 2
-            ch = min(216, (avail_h - 32) // 2)
-        elif n <= 6 or variant == '2x3':
-            cols, cw, rows = 3, 450, 2
-            ch = min(220, (avail_h - 32) // 2)
+            cols, cw, rows = 2, (1408 - gap_x) // 2, 2
+            ch = min(196 if compact_copy else 224, (avail_h - gap_y) // 2)
+            start = top_zone + max(0, (avail_h - (2 * ch + gap_y)) // 2)
+            for i in range(4):
+                rects.append((MARGIN + (i % 2) * (cw + gap_x), start + (i // 2) * (ch + gap_y), cw, ch, 2))
+        elif n == 5:
+            ch = min(200 if compact_copy else 232, (avail_h - gap_y) // 2)
+            start = top_zone + max(0, (avail_h - (2 * ch + gap_y)) // 2)
+            cw1 = (1408 - 2 * gap_x) // 3
+            for i in range(3):
+                rects.append((MARGIN + i * (cw1 + gap_x), start, cw1, ch, 3))
+            cw2 = (1408 - gap_x) // 2
+            for i in range(2):
+                rects.append((MARGIN + i * (cw2 + gap_x), start + ch + gap_y, cw2, ch, 2))
+        elif n == 6 or variant == '2x3':
+            cols, cw, rows = 3, (1408 - 2 * gap_x) // 3, 2
+            ch = min(200 if compact_copy else 228, (avail_h - gap_y) // 2)
+            start = top_zone + max(0, (avail_h - (2 * ch + gap_y)) // 2)
+            for i in range(n):
+                rects.append((MARGIN + (i % 3) * (cw + gap_x), start + (i // 3) * (ch + gap_y), cw, ch, 3))
+        elif n == 7:
+            ch = min(200 if compact_copy else 232, (avail_h - gap_y) // 2)
+            start = top_zone + max(0, (avail_h - (2 * ch + gap_y)) // 2)
+            cw1 = (1408 - 3 * gap_x) // 4
+            for i in range(4):
+                rects.append((MARGIN + i * (cw1 + gap_x), start, cw1, ch, 4))
+            cw2 = (1408 - 2 * gap_x) // 3
+            for i in range(3):
+                rects.append((MARGIN + i * (cw2 + gap_x), start + ch + gap_y, cw2, ch, 3))
         else:
-            cols, cw, rows = 4, 334, 2
-            ch = min(220, (avail_h - 32) // 2)
-        gap = 32
-        grid_w = cols * cw + (cols - 1) * gap
-        grid_h = rows * ch + (rows - 1) * gap
-        left = MARGIN + max(0, (1408 - grid_w) // 2)
-        start = top_zone + max(0, (avail_h - grid_h) // 2)
-        for i, it in enumerate(items[:8]):
-            c, r = i % cols, i // cols
-            x = left + c * (cw + gap)
-            yy = start + r * (ch + gap)
+            cols, cw, rows = 4, (1408 - 3 * gap_x) // 4, 2
+            ch = min(200 if compact_copy else 228, (avail_h - gap_y) // 2)
+            start = top_zone + max(0, (avail_h - (2 * ch + gap_y)) // 2)
+            for i in range(n):
+                rects.append((MARGIN + (i % 4) * (cw + gap_x), start + (i // 4) * (ch + gap_y), cw, ch, 4))
+        for i, it in enumerate(items[:n]):
+            x, yy, cw, ch, cols = rects[i]
             name, desc = self.split_name(it['text'])
             hint = icons_hint[i] if i < len(icons_hint) else ''
             ic_html = self.semantic_icon_html(name, explicit_hint=hint, size=26)
             stripe_col = 'var(--accent-2)' if (i == 0 and n <= 4) else 'var(--accent)'
-            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:28px 28px 24px">'
+            out.append('<div class="card" style="left:%dpx;top:%dpx;width:%dpx;height:%dpx;padding:26px 26px 22px">'
                        '<div class="card-accent" style="background:%s"></div>'
                        '<div class="cardidx">%02d</div>'
                        % (x, yy, cw, ch, stripe_col, i + 1))
@@ -744,13 +776,13 @@ class Renderer(object):
                 out.append('<div style="display:flex;align-items:center;gap:14px">'
                            '<div class="icon-badge">%s</div>'
                            '<div class="cardname" style="width:%dpx;font-size:%dpx">%s</div></div>'
-                           % (ic_html, cw - 148, 20 if cols >= 4 else 23, esc(name)))
+                           % (ic_html, cw - 148, 21 if cols >= 4 else 23, esc(name)))
             else:
                 out.append('<div class="cardname" style="width:%dpx;font-size:%dpx">%s</div>'
-                           % (cw - 88, 20 if cols >= 4 else 23, esc(name)))
+                           % (cw - 88, 21 if cols >= 4 else 23, esc(name)))
             if desc:
-                out.append('<div class="carddesc" style="width:%dpx;font-size:%dpx;margin-top:18px;line-height:1.72">%s</div>'
-                           % (cw - 56, 15.5 if cols >= 4 else 18, esc(desc)))
+                out.append('<div class="carddesc" style="width:%dpx;font-size:%dpx;margin-top:16px;line-height:1.68">%s</div>'
+                           % (cw - 52, 16 if cols >= 4 else 18, esc(desc)))
             out.append('</div>')
         return '\n  '.join(out)
 

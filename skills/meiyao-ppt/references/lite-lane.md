@@ -2,6 +2,8 @@
 
 与 `full` 路线共享同一套设计标准、原生可编辑引擎、图标库、模板库与 3 个用户确认节点（大纲、生图策略、代表页），**不按模型名称硬分流，也不与 `quick / standard / deep` 制作深度绑定**。模型只需专注业务理解与结构决策，把排版计算、8 类内部记账、渲染、质检和实机验证交给程序一次执行。
 
+> **免跑参考审阅（防空转提速）**：`lite` 路线（稳定生产）直接复用已验收 `gb-*` 黄金组件与 `taste.json`，**无需也禁止执行 `full` 路线的 `reference_map.py` / `reference-review.json` / 逐页打开参考原图凑 30% 配额**；记录 `design-entry` 时直接传 `--reference-policy none`。
+
 ## 一、三步极简执行（统一入口 `ds_run.py`）
 
 1. **写一份分节大纲 `outline.md`（或浅层 `outline.json`）**，放在项目根目录：
@@ -58,27 +60,27 @@
    ```
    产出 `<slug>.pptx` 与 `build/sheets/` 3×3 拼图墙。返回码约定：`0` 通过、`1` 硬错（缺字/溢出/畸变/门禁失败）、`2` 等待用户审批、`3` 缺少输入文件。
 
-## 二、10 个黄金结构族（优先推荐集合，非封闭白名单）
+## 二、10 个黄金结构族与自动升级规则（优先推荐集合，非封闭白名单）
 
-`plan_lite.py` 根据 `relation` 自动映射至以下 10 类高频结构族（同时完全保留原有 24 种版式与自定义 `hero` 构图）：
+`plan_lite.py` 根据 `relation` 自动映射至以下 10 类高频结构族，并**默认将架构、能力/场景矩阵、产品实景页自动升级至已验收企业级 `gb-*` 黄金组件**（同时自动把 `outline.md` 的 `- 标题：说明` 适配为组件结构，自动配语义图标、高对比度色阶与 4+3 / 3+2 均衡网格；若需强制退回基础版式，显式写 `layout: cards` / `hierarchy` / `feature-split` 即可）：
 
-| 黄金结构族 | 触发 `relation` | 推荐 `variant` | 典型场景 |
+| 黄金结构族 | 触发 `relation` | 默认落位组件 / 版式 | 典型场景 |
 | :--- | :--- | :--- | :--- |
-| `cover` | `cover` | — | 封面主视觉（支持 `mode: hero` 自由 HTML） |
-| `agenda` | `agenda` | — | 目录导航 |
-| `section` | `section` | — | 章节过渡 |
-| `cards` | `parallel` / `grid` | `3col` / `2x2` / `2x3` / `2x4` | 3–8 张并列要点卡片，自动配语义图标 |
-| `feature-split` | `showcase` / `evidence` | `img-right` / `img-left` / `top-visual` | **必选**：产品界面/架构大截图 + 解读栏 |
-| `steps` | `sequence` / `process` | — | 3–6 步横向流程/演进路线，配语义图标 |
-| `compare` | `contrast` / `compare` | — | 左右双栏对比 / 改造前后对照 |
-| `hierarchy` | `hierarchy` / `layers` | — | 2–5 层分层技术/业务架构栈 |
-| `table` / `chart` | `table` / `data` / `trend` | `column` / `stacked_column` / `combo` / `line` / `pie` | 原生可编辑表格或原生 PPTX 图表 |
-| `statement` / `closing` | `statement` / `insight` / `closing` | — | 核心数字洞察页 / 简洁收尾页 |
+| `cover` | `cover` | `cover`（可配 `mode: hero`） | 封面主视觉 |
+| `agenda` | `agenda` | `agenda` | 目录导航 |
+| `section` | `section` | `section` | 章节过渡 |
+| `cards` | `parallel` / `grid` / `capabilities` | **自动升级 `gb-capability-matrix`**（1–8 卡） | 并列要点/应用场景矩阵，自动 4+3 / 3+2 均衡网格 + 语义图标 |
+| `feature-split` | `showcase` / `evidence` | **自动升级 `gb-product-showcase`**（1–2 图） | **必选**：产品界面/架构大截图 + 解读栏 |
+| `steps` | `sequence` / `process` | `steps` | 3–6 步横向流程/演进路线，配语义图标 |
+| `compare` | `contrast` / `compare` | `compare` | 左右双栏对比 / 改造前后对照 |
+| `hierarchy` | `hierarchy` / `layers` / `architecture` | **自动升级 `gb-system-architecture`**（2–5 层） | 分层技术/业务架构栈，自动拆分子模块色带 |
+| `table` / `chart` | `table` / `data` / `trend` | `table` / `chart`（`column`/`combo`/`line`/`pie`） | 原生可编辑表格或原生 PPTX 图表 |
+| `statement` / `closing` | `statement` / `insight` / `closing` | `statement` / `closing` | 核心数字洞察页 / 简洁收尾页 |
 
-## 三、Hero 自由构图区与个人审美（`taste.json`）
+## 三、Hero 自由构图区边界与个人审美（`taste.json`）
 
-- **Hero 自由区**：在任意页面标记 `mode: hero`（常见于封面、关键架构图或重点概念页），将手写 HTML 放入 `decks/<slug>/hero/<nn>.html`（如 `hero/01.html`）。`ds_run.py` 会直接保留该页不被模板渲染覆盖，并同样经过 `lint_pages`、`visual_qa` 和原生可编辑构建。
-- **最小可执行审美**：读取优先级为 `项目 taste.json` → `~/.meiyao-ppt-assets/taste/default.json` → 内置默认皮肤。支持锁定默认 `skin`（`l1–l6` / `d1–d4`）、边框圆角与阴影（`border`）、禁用词/视觉禁令（`forbid`）。
+- **Hero 自由区严格边界**：`mode: hero` **仅用于封面（P01）或确实没有对应组件的特殊概念页**；**禁止**对分层架构、能力/场景卡片矩阵、产品实景展示页标记 `mode: hero` 手写 HTML（不仅耗时数倍，还容易产出低对比度暗盒线框稿）。确需自由构图时将手写 HTML 放入 `decks/<slug>/hero/<nn>.html`，`ds_run.py` 会直接保留并通过 `lint_pages`、`visual_qa` 与原生可编辑构建。
+- **最小可执行审美**：读取优先级为 `项目 taste.json` → `~/.meiyao-ppt-assets/taste/default.json` → 内置默认皮肤。支持锁定默认 `skin`（`l1–l6` / `d1–d4`）、`theme`（`energy-blue` / `gov-red` / `eco-green` / `tech-slate`）、`stage`（`dark` / `light`）、边框圆角与阴影（`border`）、禁用词/视觉禁令（`forbid`）。
 - **硬软检查分离**：`visual_qa.py --fail-on hard` 仅对客观硬错（空白页、文字溢出 `text-overflow`、低对比度、证据图过小、图片拉伸畸变 `image-distorted`）返回失败；主观风格提醒仅记入警告，不阻塞出稿。
 
 ## 四、已通过视觉准入的企业级组件（`verified`，`gb_components.py`）

@@ -103,6 +103,165 @@ STYLE_TONE = {
     'd1': 'dark', 'd2': 'dark', 'd3': 'dark', 'd4': 'dark',
 }
 
+SKIN_TO_THEME = {
+    'l1': 'tech-slate',
+    'l2': 'eco-green',
+    'l3': 'energy-blue',
+    'l4': 'gov-red',
+    'l5': 'energy-blue',
+    'l6': 'tech-slate',
+    'd1': 'energy-blue',
+    'd2': 'eco-green',
+    'd3': 'tech-slate',
+    'd4': 'gov-red',
+}
+
+GB_VERIFIED_LAYOUTS = ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase')
+
+
+def _split_item_title_desc(text: str) -> tuple[str, str]:
+    """Split '标题：说明' or 'Title: desc' into (name, desc) without inventing any copy."""
+    s = str(text or '').strip()
+    if not s:
+        return '', ''
+    for sep in ('：', ':'):
+        idx = s.find(sep)
+        if 0 < idx <= 28:
+            left = s[:idx].strip()
+            right = s[idx + 1:].strip()
+            if left:
+                return left, right
+    return s, ''
+
+
+def _adapt_to_gb_component(page: dict, target_layout: str) -> tuple[dict | None, list[dict]]:
+    """Adapt flat outline items/images into a verified gb-* component spec without fabricating facts.
+
+    Returns (adapted_fields_dict, issues). When adapted_fields_dict is None, the page cannot
+    safely fit the component without truncation and should keep its fallback layout.
+    """
+    import gb_components
+
+    items = page.get('items') or []
+    imgs = [im for im in (page.get('images') or []) if isinstance(im, dict) and str(im.get('path') or '').strip()]
+    icons_hint = page.get('icons') or []
+    candidate = dict(page)
+
+    if target_layout == 'gb-capability-matrix':
+        if not candidate.get('cards'):
+            if not (1 <= len(items) <= 8):
+                return None, [{'detail': f'cards count {len(items)} out of 1..8'}]
+            cards = []
+            for i, it in enumerate(items):
+                name, desc = _split_item_title_desc(it.get('text') if isinstance(it, dict) else str(it))
+                card = {'name': name, 'desc': desc}
+                if i < len(icons_hint) and str(icons_hint[i]).strip():
+                    card['icon'] = str(icons_hint[i]).strip()
+                else:
+                    card['icon'] = name
+                cards.append(card)
+            candidate['cards'] = cards
+        chk = gb_components.validate_spec('gb-capability-matrix', candidate)
+        if not chk['fit']:
+            return None, chk['issues']
+        return {'cards': candidate['cards']}, []
+
+    if target_layout == 'gb-system-architecture':
+        if not candidate.get('layers'):
+            if not (2 <= len(items) <= 5):
+                return None, [{'detail': f'layers count {len(items)} out of 2..5'}]
+            n_layers = len(items)
+            layers = []
+            for i, it in enumerate(items):
+                name, desc = _split_item_title_desc(it.get('text') if isinstance(it, dict) else str(it))
+                raw_mods = [m.strip() for m in re.split(r'[、，,;；]+', desc) if m.strip()] if desc else []
+                max_mods = 6 if (not imgs and not candidate.get('pillars')) else 5
+                if 2 <= len(raw_mods) <= max_mods and all(len(m) <= 20 for m in raw_mods):
+                    mods, role = raw_mods, ''
+                elif desc:
+                    if len(desc) <= 28:
+                        mods, role = [desc], ''
+                    else:
+                        mods, role = [], desc
+                else:
+                    mods, role = [], ''
+                layers.append({
+                    'tier': f'L{n_layers - i}',
+                    'name': name,
+                    'role': role,
+                    'modules': mods,
+                    'icon': (str(icons_hint[i]).strip() if i < len(icons_hint) and str(icons_hint[i]).strip() else name),
+                })
+            candidate['layers'] = layers
+        if imgs and not candidate.get('screens') and not candidate.get('pillars') and len(imgs) <= 2:
+            candidate['screens'] = [
+                {'file': str(im['path']).strip(), 'caption': str(im.get('alt') or '').strip()}
+                for im in imgs
+            ]
+        if page.get('lead') and not candidate.get('left_sub'):
+            candidate['left_sub'] = str(page['lead']).strip()
+        chk = gb_components.validate_spec('gb-system-architecture', candidate)
+        if not chk['fit']:
+            return None, chk['issues']
+        out = {'layers': candidate['layers']}
+        if candidate.get('screens'):
+            out['screens'] = candidate['screens']
+        if candidate.get('left_sub'):
+            out['left_sub'] = candidate['left_sub']
+        return out, []
+
+    if target_layout == 'gb-product-showcase':
+        if not candidate.get('main_screen'):
+            if not (1 <= len(imgs) <= 2):
+                return None, [{'detail': f'images count {len(imgs)} out of 1..2'}]
+            candidate['main_screen'] = {
+                'file': str(imgs[0]['path']).strip(),
+                'caption': str(imgs[0].get('alt') or '').strip(),
+            }
+            if len(imgs) == 2 and not candidate.get('side_screen'):
+                candidate['side_screen'] = {
+                    'file': str(imgs[1]['path']).strip(),
+                    'caption': str(imgs[1].get('alt') or '').strip(),
+                }
+        has_side = bool((candidate.get('side_screen') or {}).get('file'))
+        max_rc = 2 if has_side else 3
+        if items and not candidate.get('right_cards') and not candidate.get('left_callouts'):
+            if len(items) > max_rc + 2:
+                return None, [{'detail': f'items count {len(items)} exceeds showcase capacity {max_rc + 2}'}]
+            rc = []
+            lc = []
+            for i, it in enumerate(items):
+                name, desc = _split_item_title_desc(it.get('text') if isinstance(it, dict) else str(it))
+                entry = {
+                    'name': name,
+                    'desc': desc,
+                    'icon': (str(icons_hint[i]).strip() if i < len(icons_hint) and str(icons_hint[i]).strip() else name),
+                }
+                if i < max_rc:
+                    rc.append(entry)
+                else:
+                    lc.append(entry)
+            candidate['right_cards'] = rc
+            if lc:
+                candidate['left_callouts'] = lc
+        if page.get('lead') and not candidate.get('left_sub'):
+            candidate['left_sub'] = str(page['lead']).strip()
+        chk = gb_components.validate_spec('gb-product-showcase', candidate)
+        if not chk['fit']:
+            return None, chk['issues']
+        out = {'main_screen': candidate['main_screen']}
+        if candidate.get('side_screen'):
+            out['side_screen'] = candidate['side_screen']
+        if candidate.get('right_cards'):
+            out['right_cards'] = candidate['right_cards']
+        if candidate.get('left_callouts'):
+            out['left_callouts'] = candidate['left_callouts']
+        if candidate.get('left_sub'):
+            out['left_sub'] = candidate['left_sub']
+        return out, []
+
+    return None, [{'detail': f'unknown target {target_layout}'}]
+
 
 def stable_page_id(no: int, title: str) -> str:
     h = hashlib.sha256(f'{no}:{title}'.encode('utf-8')).hexdigest()[:12]
@@ -238,8 +397,8 @@ def infer_layout(page: dict, idx: int, total: int) -> tuple[str, str]:
         return 'hierarchy', 'auto:arch-title'
     if any(k in title for k in ('流程', '步骤', '路径', '实施', '演进', '阶段', '闭环')):
         return 'steps', 'auto:process-title'
-    if 3 <= len(items) <= 6 and all(len(str(it.get('text') or it)) <= 48 for it in items):
-        return 'cards', 'auto:3-6-cards'
+    if 3 <= len(items) <= 8 and all(len(str(it.get('text') or it)) <= 64 for it in items):
+        return 'cards', 'auto:3-8-cards'
     if len(items) == 0 and page.get('lead'):
         return 'section', 'auto:section-divider'
     return 'bullets', 'auto:safe-fallback'
@@ -335,8 +494,41 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
                     p['table'] = tdata
         p['mode'] = (p.get('mode') or 'golden').strip().lower()
         layout, how = infer_layout(p, idx, total)
+        explicit_raw = (p.get('component') or p.get('layout') or '').strip().lower()
+
+        # Auto-upgrade eligible standard structures to verified GB enterprise components
+        # unless the caller explicitly pinned a legacy layout name (e.g. `layout: cards`) or `legacy: true`.
+        auto_gb_map = {
+            'cards': 'gb-capability-matrix',
+            'hierarchy': 'gb-system-architecture',
+            'feature-split': 'gb-product-showcase',
+        }
+        if (
+            not explicit_raw
+            and not p.get('legacy')
+            and p['mode'] != 'hero'
+            and layout in auto_gb_map
+        ):
+            gb_target = auto_gb_map[layout]
+            adapted, _ = _adapt_to_gb_component(p, gb_target)
+            if adapted is not None:
+                p.update(adapted)
+                layout = gb_target
+                how = f'auto-gb:{gb_target}({how})'
+        elif layout in GB_VERIFIED_LAYOUTS:
+            # Also support outline.md authors who explicitly write `layout: gb-*` with flat `- item` bullets
+            needs_adapt = (
+                (layout == 'gb-capability-matrix' and not p.get('cards') and p.get('items'))
+                or (layout == 'gb-system-architecture' and not p.get('layers') and p.get('items'))
+                or (layout == 'gb-product-showcase' and not p.get('main_screen') and p.get('images'))
+            )
+            if needs_adapt:
+                adapted, _ = _adapt_to_gb_component(p, layout)
+                if adapted is not None:
+                    p.update(adapted)
+
         # Capacity safety: never silently truncate
-        if layout in ('gb-system-architecture', 'gb-capability-matrix', 'gb-product-showcase'):
+        if layout in GB_VERIFIED_LAYOUTS:
             import gb_components
             chk = gb_components.validate_spec(layout, p)
             if not chk['fit']:
@@ -346,7 +538,7 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
                         'page_id': p['page_id'],
                         'kind': 'gb-unfit',
                         'status': 'unfit',
-                        'detail': f"{layout} 容量不适配：{iss}（建议：{chk['suggested_action']}）",
+                        'detail': f"{layout} 容量不适配：{iss['detail']}（建议：{iss['suggested_action']}）",
                     })
         elif layout == 'cards' and len(norm_items) > 8:
             cap_issues.append({'no': idx, 'page_id': p['page_id'], 'kind': 'cards-overflow',
@@ -366,8 +558,8 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
         pages.append(p)
         report_rows.append((idx, p['page_id'], layout, p['mode'], how, p['title']))
 
-    theme_val = (theme_override or raw.get('theme') or '').strip()
-    stage_val = (stage_override or raw.get('stage') or '').strip()
+    theme_val = (theme_override or raw.get('theme') or SKIN_TO_THEME.get(skin, 'energy-blue')).strip()
+    stage_val = (stage_override or raw.get('stage') or ('dark' if tone == 'dark' else 'light')).strip()
     plan = {
         'schema_version': 1,
         'title': raw.get('title') or pages[0]['title'],

@@ -11,7 +11,7 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 
 执行路线（`稳定生产 lite` / `创意设计 full`）与制作深度（`quick / standard / deep`）独立，不按模型名称硬分流：
 
-- **稳定生产（默认推荐，走 `lite` 路线）**：适用于常规新建、结构清晰的工作汇报/方案，或工作台选择「稳定生产」。统一入口 `ds_run.py`（见 [lite-lane.md](references/lite-lane.md)），已验证组件与程序排版优先，保留全部 24 种版式、`mode: hero` 自由区与个人审美 `taste.json`，用户只需 **2 次确认**（大纲+图片策略 → 代表页实机图）。
+- **稳定生产（默认推荐，走 `lite` 路线）**：适用于常规新建、结构清晰的工作汇报/方案，或工作台选择「稳定生产」。统一入口 `ds_run.py`（见 [lite-lane.md](references/lite-lane.md)），已验证企业级黄金组件（`gb-system-architecture` / `gb-capability-matrix` / `gb-product-showcase`）与程序排版默认优先自动触发，保留全部 24 种版式与个人审美 `taste.json`；`mode: hero` **仅用于封面或无匹配组件的特殊视觉页，严禁在 `lite` 路线下逐页手写 HTML 替代架构/卡片/产品展示组件**。用户只需 **2 次确认**（大纲+图片策略 → 代表页实机图）。
 - **创意设计（走 `full` 路线）**：适用于工作台选择「创意设计」、复杂原创/逐页精雕、多方向比稿、严格模板克隆或已有 PPT 保真美化。允许模型自主构图与自由编写 HTML，细则见 [full-lane-details.md](references/full-lane-details.md)。
 - **制作深度**：按 [workflow-profiles.md](references/workflow-profiles.md) 自动匹配 `quick / standard / deep`（默认 `standard`），只调整方向数与参考复用，不跳过确认与验证；方向比较按未解决的问题决定（一版或三版，不机械做三版）。
 
@@ -27,7 +27,7 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 
 1. **入口与边界**：从本文件目录确定 `SKILL`，项目放当前工作区 `decks/<slug>/`。按用户指令与文件用途判定 `generate` 或 `beautify`（不凭后缀），任务明确后写入 `design-entry.json`，维护 `brief.md` 与 `content-ledger.md`（内部 JSON 由代理维护，不逐项要用户审批）。对外入口仅「自由设计」和「套用模板」；未给模板的普通请求直接按自由设计起草，仅存实质歧义时追问。按需读 [platform-adapters.md](references/platform-adapters.md) 或 [interactive-media.md](references/interactive-media.md)（视频/3D/跳转/Morph）。
 2. **读料、起草与第 1 次确认**：按 [intake.md](references/intake.md) 读完材料（美化直接跑 `ds_run.py --mode beautify --deck ... --stage intake`，一步产出原稿拼图、模板 Top-2 推荐页拼图与风险预判），先提炼表达单元再结合版式容量起草分页。保留原文时不删字、不改义、不把正文藏进备注。将**大纲草案 + 合理的默认设定（受众/深度/页数/改写权限）+ 图片策略 A/B/C** 打包呈现，一次性完成第 1 次用户确认。
-3. **预检与针对性参考**：运行 `doctor.py --deck ... --probe --strict` 核对真实字体、浏览器与 PPTX 渲染路径。`稳定生产` 直接复用已验证组件与 `taste.json`；`创意设计` 按 [visual-design.md](references/visual-design.md)、[content-composition.md](references/content-composition.md) 与 [ppt-reference-library.md](references/ppt-reference-library.md) 查参考库与金标案例（细则见 [full-lane-details.md](references/full-lane-details.md)）。
+3. **预检与针对性参考**：运行 `doctor.py --deck ... --probe --strict` 核对真实字体、浏览器与 PPTX 渲染路径。`稳定生产` 直接复用已验证 `gb-*` 黄金组件与 `taste.json`（**不跑 `reference_map.py` / `reference-review.json`，不逐页开参考图凑配额**）；`创意设计` 按 [visual-design.md](references/visual-design.md)、[content-composition.md](references/content-composition.md) 与 [ppt-reference-library.md](references/ppt-reference-library.md) 查参考库与金标案例（细则见 [full-lane-details.md](references/full-lane-details.md)）。
 4. **代表页实机渲染与第 2 次确认**：按风险选代表页（覆盖表格、原生图表、多图、卡片克隆等），通过 `--stage rep` 导出真实 PPTX 并生成外置真实页码拼图，**肉眼逐页核查真实渲染图**（必查 4 项：中文标题字重是否真正加粗无回退、卡片内部是否空洞 >35%、文字/表格是否溢出裁切、照片是否等比无压扁）。向用户展示真实渲染画面、1 张高风险生图样张与可编辑说明，完成第 2 次用户确认（未过 `--stage rep` 禁止交付）。
 5. **批量生产与交付**：获批后并发完成剩余已授权生图，复用已验证策略生成全套 PPTX（默认 1600×900 / 16:9），终检全文、数字、图表数据工作簿与真实渲染。交付可编辑 PPTX 与可查看预览，诚实披露限制与例外，不把内部报告堆给用户。
 6. **局部修订**：交付后收到反馈，局部改字/换图/调间距优先用 `hotfix_slide.py --src slides/ --out deck.pptx --pages <改动页码>` 增量热修；改结构/增删页回大纲确认；换整体视觉回代表页评审。

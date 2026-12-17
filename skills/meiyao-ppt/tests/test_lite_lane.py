@@ -137,7 +137,8 @@ icons: smart_grid, wind_turbine, energy_storage, solar_panel
             plan = plan_lite.normalize_deck(deck, deck / 'outline.md')
             self.assertEqual(len(plan['pages']), 3)
             self.assertEqual(plan['pages'][0]['mode'], 'hero')
-            self.assertEqual(plan['pages'][2]['layout'], 'cards')
+            self.assertEqual(plan['pages'][2]['layout'], 'gb-capability-matrix')
+            self.assertEqual(len(plan['pages'][2]['cards']), 4)
             self.assertEqual(plan['pages'][2]['variant'], '2x2')
             self.assertIn('| 自动重算', plan['pages'][2]['items'][1]['text'])
 
@@ -172,6 +173,67 @@ icons: smart_grid, wind_turbine, energy_storage, solar_panel
             )
             self.assertNotEqual(gate_proc.returncode, 0)
             self.assertIn('outline-approval.json', gate_proc.stdout + gate_proc.stderr)
+
+    def test_markdown_auto_upgrades_to_verified_gb_components(self):
+        md = """
+skin: d1
+brand: RobotHub
+meta: 2026 产品介绍
+
+## 1. 平台总体架构
+relation: hierarchy
+lead: 四层架构支撑七大场景与多端访问
+- 核心业务应用：通用模块、七大场景、大屏端、后台端、移动端
+- 应用支撑：电子地图、定位、视频流、消息推送、权限日志
+- 数据资源：林业数据仓、资源数据、环境数据、巡护数据
+- 基础设施：机器狗、无人机、感知终端、政务云算力
+
+## 2. 七大核心应用场景
+relation: parallel
+- 森林防灭火：烟火识别、物资运输、水炮及余火监测
+- 野生动植物保护：物种识别抓拍、盗猎告警与鸟类声纹分析
+- 森林资源本底调查：激光雷达点云采集、三维建模与变化分析
+- 资源环境监测：环境因子采集、阈值告警与统计分析
+- 日常巡护：自主巡航、隐患识别、语音警告与对讲
+- 人员入侵监管：电子围栏、越界识别与事件联动处置
+- 病虫害及林下经济监测：病虫害识别预警、健康评估与作物监测
+
+## 3. 一图统览驾驶舱
+relation: showcase
+image: ingest/media/dashboard.png
+- 态势总览：一屏汇聚全域巡护态势与在线终端
+- 实时告警：异常烟火与越界事件自动弹窗派单
+- 联动处置：远程喊话与任务轨迹闭环回溯
+
+## 4. 显式锁定传统卡片
+layout: cards
+- 要点一：显式指定 layout: cards 时不强制升级
+- 要点二：保留传统版式直出通道
+- 要点三：便于向后兼容
+"""
+        with tempfile.TemporaryDirectory() as td:
+            deck = Path(td) / 'robothub_check'
+            deck.mkdir()
+            (deck / 'outline.md').write_text(md, encoding='utf-8')
+            plan = plan_lite.normalize_deck(deck, deck / 'outline.md')
+            self.assertEqual(plan['theme'], 'energy-blue')
+            self.assertEqual(plan['stage'], 'dark')
+
+            p1, p2, p3, p4 = plan['pages']
+            self.assertEqual(p1['layout'], 'gb-system-architecture')
+            self.assertEqual(len(p1['layers']), 4)
+            self.assertEqual(p1['layers'][0]['tier'], 'L4')
+            self.assertGreaterEqual(len(p1['layers'][0]['modules']), 4)
+
+            self.assertEqual(p2['layout'], 'gb-capability-matrix')
+            self.assertEqual(len(p2['cards']), 7)
+            self.assertEqual(p2['cards'][0]['name'], '森林防灭火')
+
+            self.assertEqual(p3['layout'], 'gb-product-showcase')
+            self.assertEqual(p3['main_screen']['file'], 'ingest/media/dashboard.png')
+            self.assertEqual(len(p3['right_cards']), 3)
+
+            self.assertEqual(p4['layout'], 'cards')
 
 
 class TestP2P3GoldenTenSlideFixtureEndToEnd(unittest.TestCase):

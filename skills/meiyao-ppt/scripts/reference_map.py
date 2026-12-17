@@ -120,7 +120,7 @@ def ref_score(ref, page, pattern, tone=''):
         if kw and kw.lower() in text:
             hits += 1
     score += min(3, hits)
-    # Color/tone is metadata, never evidence of structural relevance.
+    # Color/tone is metadata, never evidence of structural relevance; tone preference is applied as a tie-breaker in build().
     if pattern:
         pid = (pattern.get('id') or '').lower()
         blob = ' '.join([ref.get('relative') or '', ref.get('note') or '']
@@ -157,9 +157,20 @@ def build(plan, patterns, refs, tone='', top=2):
         chosen = []
         if refs:
             scored = [(ref_score(r, page, pat, tone), r) for r in refs]
+            def _tone_tie(r):
+                if not tone:
+                    return 0
+                rt = (r.get('tone') or '').strip().lower()
+                if rt == tone:
+                    return 1
+                return -1 if rt in ('light', 'dark') else 0
             ranked = sorted(
                 scored,
-                key=lambda x: (x[0] - 2 * used_counts.get(x[1].get('relative', ''), 0), x[0]),
+                key=lambda x: (
+                    x[0] - 2 * used_counts.get(x[1].get('relative', ''), 0),
+                    _tone_tie(x[1]),
+                    x[0],
+                ),
                 reverse=True,
             )
             chosen = [(s, r) for s, r in ranked if s >= 3][:top]
@@ -272,7 +283,8 @@ def main(argv=None):
         except OSError:
             row['sha256'] = ''
         refs.append(row)
-    rows = build(plan, patterns, refs, args.tone, args.top)
+    eff_tone = (args.tone or plan.get('tone') or '').strip().lower()
+    rows = build(plan, patterns, refs, eff_tone, args.top)
     if not (args.no_benchmarks or args.no_builtin or args.no_studies or args.studies or args.index):
         from benchmarks import augment
         augment(rows, ASSETS, args.plan, args.top)
