@@ -81,8 +81,11 @@ def snapshot(plan):
         ids.add(pid)
         numbers.add(no)
         content = {key: value for key, value in page.items() if key not in LAYOUT_KEYS}
-        if (page.get('notes') or {}).get('script'):
-            content['script'] = page['notes']['script']
+        raw_notes = page.get('notes')
+        if isinstance(raw_notes, dict) and raw_notes.get('script'):
+            content['script'] = raw_notes['script']
+        elif isinstance(raw_notes, str) and raw_notes.strip():
+            content['script'] = raw_notes.strip()
         pages.append({'page_id': pid, 'content': content})
     return {'pages': pages}
 

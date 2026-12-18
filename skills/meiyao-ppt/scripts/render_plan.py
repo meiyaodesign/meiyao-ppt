@@ -487,15 +487,17 @@ class Renderer(object):
 
     def notes_text(self, page):
         bits = []
-        script = (page.get('notes') or {}).get('script')
+        raw_notes = page.get('notes')
+        notes_dict = raw_notes if isinstance(raw_notes, dict) else {}
+        script = raw_notes.strip() if isinstance(raw_notes, str) else notes_dict.get('script')
         if script:
-            bits.append('备注：' + script)
+            bits.append('备注：' + str(script))
         if page.get('lead'):
-            bits.append('导语：' + page['lead'])
-        dropped = page.get('notes', {}).get('dropped') or []
+            bits.append('导语：' + str(page['lead']))
+        dropped = notes_dict.get('dropped') or []
         if dropped:
             bits.append('未上屏（可作口播）：' + ' ／ '.join(dropped))
-        trace = page.get('notes', {}).get('trace') or []
+        trace = notes_dict.get('trace') or []
         if trace:
             bits.append('原文：' + '、'.join(trace))
         s = ' ｜ '.join(bits)
@@ -2105,7 +2107,11 @@ class Renderer(object):
             self.warn(page, '导语与要点重复，已保留一条要点、去掉导语')
         if dup:
             self.warn(page, '同页重复或与导语重复 %d 条，已合并' % len(dup))
-            notes = dict(page.get('notes') or {})
+            raw_notes = page.get('notes')
+            notes = (
+                dict(raw_notes) if isinstance(raw_notes, dict)
+                else ({'script': raw_notes.strip()} if isinstance(raw_notes, str) and raw_notes.strip() else {})
+            )
             notes['dropped'] = list(notes.get('dropped') or []) + dup
             p['notes'] = notes
         p['items'] = kept

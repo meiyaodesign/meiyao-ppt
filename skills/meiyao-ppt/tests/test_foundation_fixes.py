@@ -206,6 +206,32 @@ class TestFoundationBugFixes(unittest.TestCase):
             ok_issues = workflow_state.reference_review_issues(deck)
             self.assertEqual(ok_issues, [])
 
+    def test_notes_string_and_dict_do_not_crash(self):
+        import render_plan
+        plan = {
+            'pages': [
+                {'no': 1, 'page_id': 'p-1', 'title': 'A', 'notes': ''},
+                {'no': 2, 'page_id': 'p-2', 'title': 'B', 'notes': '口播备注字符串'},
+                {'no': 3, 'page_id': 'p-3', 'title': 'C', 'notes': {'script': '字典备注'}},
+            ],
+            'source': {'file': 'outline.md'},
+        }
+        payload = workflow_state.snapshot(plan)
+        self.assertEqual(payload['pages'][1]['content']['script'], '口播备注字符串')
+        self.assertEqual(payload['pages'][2]['content']['script'], '字典备注')
+        with tempfile.TemporaryDirectory() as td:
+            r = render_plan.Renderer(plan, Path(td))
+            self.assertEqual(r.notes_text(plan['pages'][0]), '')
+            self.assertIn('口播备注字符串', r.notes_text(plan['pages'][1]))
+            self.assertIn('字典备注', r.notes_text(plan['pages'][2]))
+            # Dedup branch in prepare() with string notes must not raise ValueError
+            p_dup = r.prepare({
+                'no': 2, 'title': 'B', 'lead': '重复要点', 'notes': '口播备注字符串',
+                'items': [{'text': '重复要点'}, {'text': '保留要点'}],
+            })
+            self.assertEqual(p_dup['notes']['script'], '口播备注字符串')
+            self.assertTrue(p_dup['notes']['dropped'])
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
