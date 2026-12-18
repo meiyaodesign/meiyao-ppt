@@ -178,11 +178,22 @@ class TestFoundationBugFixes(unittest.TestCase):
             bad_issues = workflow_state.reference_review_issues(deck)
             self.assertTrue(len(bad_issues) >= 2, bad_issues)
 
-            # Complete style-anchor (1 contact-sheet wall + anchors + design_tokens) must pass without reference-map.json
-            (deck / 'reference-review.json').write_text(
+            # Complete style-anchor via project_decisions.record_reference_review (end-to-end without reference-map.json)
+            (deck / 'plan').mkdir(parents=True, exist_ok=True)
+            (deck / 'plan' / 'plan.json').write_text(
+                json.dumps({'pages': [{'no': 1, 'page_id': 'p-1', 'title': 'Cover', 'layout': 'cover'}]}),
+                encoding='utf-8',
+            )
+            r_out = subprocess.run(
+                [sys.executable, str(SCRIPTS / 'project_decisions.py'), 'outline',
+                 '--deck', str(deck), '--visuals', 'no', '--visuals-evidence', 'test', '--note', 'ok'],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_out.returncode, 0, r_out.stdout + r_out.stderr)
+            inp = deck / 'style-anchor-input.json'
+            inp.write_text(
                 json.dumps({
                     'mode': 'style-anchor',
-                    'status': 'reviewed',
                     'sheet_reviewed': True,
                     'sheet_path': 'build/style-wall.jpg',
                     'anchors': ['GB001-P09'],
@@ -190,6 +201,8 @@ class TestFoundationBugFixes(unittest.TestCase):
                 }, ensure_ascii=False),
                 encoding='utf-8',
             )
+            recorded = project_decisions.record_reference_review(str(deck), str(inp))
+            self.assertEqual(recorded['mode'], 'style-anchor')
             ok_issues = workflow_state.reference_review_issues(deck)
             self.assertEqual(ok_issues, [])
 

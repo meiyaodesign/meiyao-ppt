@@ -39,14 +39,7 @@ python3 "$SKILL/scripts/project_decisions.py" design-entry --deck decks/<slug> \
 
 ## 自动参考辅助与已有 PPT 盘点
 
-大纲确认后、正式设计前运行自动短名单。自定义/参考借鉴模式默认合并随包库，额外 `--index` 只做补充；`--no-builtin` 仅供底层调用，受管项目会拒绝。**`reference_policy=template` 时跳过本节；只有显式补充参考才运行。**
-
-```bash
-python3 "$SKILL/scripts/reference_map.py" decks/<slug>/plan/plan.json \
-  --out decks/<slug>/reference-map.md
-```
-
-逐页打开候选原图，把审阅结果写成 JSON 并用 `reference-review` 记录。每页 `status` 为 `used` 或 `gap`：`used` 必须有 `source/opened/borrow/adapt/implementation`；`gap` 必须有 `reason/original_approach`。来源必须来自该页短名单，脚本会绑定计划签名、短名单哈希和原图哈希。
+大纲确认后、正式设计前完成风格锚点审阅。**`reference_policy=template` 或 `lite` 稳定生产路线直接跳过本节。** 创意设计优先走「单张选型墙风格锚点模式」（不再逐页跑 `reference_map.py` 凑 30% 散图配额）：用 `reference_sheets.py search --tone <dark|light> --color <主色> --out decks/<slug>/build/style-wall.jpg` 查看 1 张 Top-12 选型墙，选定 1–2 个风格锚点锁死 Design Tokens，写入 JSON（`{"mode":"style-anchor","sheet_reviewed":true,"sheet_path":"build/style-wall.jpg","anchors":[...],"design_tokens":{...}}`）并调用 `project_decisions.py reference-review` 记录；单页结构按 [layout-recipes.md](layout-recipes.md) 决策。仅需历史逐页短名单排查时才按需运行 `reference_map.py`。
 
 ```bash
 python3 "$SKILL/scripts/project_decisions.py" reference-review --deck decks/<slug> \

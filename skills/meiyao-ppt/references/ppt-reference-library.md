@@ -46,4 +46,4 @@ python3 "$SKILL/scripts/reference_map.py" plan.json --out reference-map.md --ful
 
 逐页映射默认使用这份索引，整套长图通过 `--layout deck` 单独查询。需要匹配特定段数时用目录名查询。任务另有参考目录时，可以对该目录运行 `reference_index.py`，把产出的索引传给 `reference_map.py --index`；额外索引与随包库合并，不替换默认库。`--no-builtin` 仅用于底层调试，受管任务不能借此跳过自动参考辅助。
 
-短名单生成后必须实际打开原图，并通过 `project_decisions.py reference-review` 记录每页借用或缺口；只有用户明确完全原创时才用 `reference_policy: none` 跳过。
+默认优先用 `reference_sheets.py search --tone <dark|light> --color <主色> --out decks/<slug>/build/style-wall.jpg` 查看 **1 张** Top-12 选型墙大图，选定 1–2 个风格锚点并通过 `project_decisions.py reference-review` 以 `mode: "style-anchor"` 落盘（单页结构按 `layout-recipes.md` 决策，不再逐页开散图凑 30% 配额）；仅用户明确完全原创时用 `reference_policy: none` 跳过。

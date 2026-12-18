@@ -198,10 +198,41 @@ def record_reference_review(deck, review, map_path='', note=''):
         raise SystemExit('当前入口不需要额外内置参考审阅；模板模式以所选模板为主参考')
     mapping_path = Path(map_path) if map_path else root / 'reference-map.json'
     review_path = Path(review)
-    if not mapping_path.is_file() or not review_path.is_file():
+    if not review_path.is_file():
+        raise SystemExit('缺少待记录的参考审阅 JSON：' + str(review_path))
+    decisions = load(review_path)
+    # Fast-path: single contact-sheet wall global style-anchor review (no per-page map or 30% quota required)
+    if isinstance(decisions, dict) and decisions.get('mode') == 'style-anchor':
+        if decisions.get('sheet_reviewed') is not True:
+            raise SystemExit('风格锚点审阅需确认已查看选型墙大图（sheet_reviewed: true）')
+        anchors = decisions.get('anchors')
+        if not isinstance(anchors, list) or not anchors:
+            raise SystemExit('风格锚点审阅至少需选定 1 个全局风格锚点（anchors）')
+        tokens = decisions.get('design_tokens')
+        summary = str(decisions.get('style_summary') or '').strip()
+        if not tokens and not summary:
+            raise SystemExit('风格锚点审阅需提供锁定后的 design_tokens 或 style_summary')
+        payload = {
+            'schema_version': 2,
+            'mode': 'style-anchor',
+            'status': 'reviewed',
+            'sheet_reviewed': True,
+            'sheet_path': str(decisions.get('sheet_path') or '').strip(),
+            'anchors': anchors,
+            'design_tokens': tokens if isinstance(tokens, dict) else {},
+            'style_summary': summary,
+            'confirmed_at': today(),
+            'user_note': note.strip(),
+            'note': '通过单张选型墙大图锁定全局风格锚点与 Design Tokens；单页结构按 layout-recipes.md 配方决策。',
+        }
+        target = root / 'reference-review.json'
+        write_json(target, payload)
+        print('风格锚点审阅完成：锚点 %d 个（已跳过逐页散图配额）。' % len(anchors))
+        print(target)
+        return payload
+    if not mapping_path.is_file():
         raise SystemExit('缺少 reference-map.json 或待记录的参考审阅 JSON')
     mapping = load(mapping_path)
-    decisions = load(review_path)
     plan = load(root / 'plan/plan.json')
     signature = reference_signature(plan)
     if (mapping.get('schema_version') != 2 or mapping.get('builtin_index') is not True

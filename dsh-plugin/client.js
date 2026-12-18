@@ -433,8 +433,8 @@ window.__ModuleLoader__.load({
           ? '制作模式：创意设计（保留模板视觉语言与阴影层级，允许按需突破固定槽位进行模型自主构图与自由 HTML 创作；如需换色直接用 recolor_template.py 一键完成）。'
           : '制作模式：稳定生产（已有 PPT 美化统一走 ds_run.py --mode beautify，优先原生 OOXML 真克隆保留模板阴影与版式；如需换色直接用 recolor_template.py 一键完成，稳快交付）。')
         : (creative
-          ? '制作模式：创意设计（走 full 路线，放开模型自主构图与自由编写 HTML，充分参考金标与参考库自由迁移视觉语言）。'
-          : '制作模式：稳定生产（默认走 lite 路线 ds_run.py，优先使用已验证组件与程序排版，仅封面/核心架构页按需使用 mode: hero）。')
+          ? '制作模式：创意设计（走 full 路线，用 reference_sheets.py search 只看 1 张 Top-12 选型墙锁定全局风格锚点与 Design Tokens，以 mode: style-anchor 记录审阅，单页结构严格按 layout-recipes.md 文字配方自主构图，不再逐页翻散图库凑 30% 配额）。'
+          : '制作模式：稳定生产（默认优先从内置 36 套商用模板中按行业/色系智能匹配 1 套 + recolor_template.py 一键换色 + template_clone_fill.py 原页克隆；仅用户明确不套模板时走 ds_run.py 与已验证 gb-* 组件，严禁对架构/卡片页手写 mode: hero）。')
       const extra = (choice.note || '').trim()
       const optSet = new Set(choice.opts || [])
       const optTexts = ENHANCE_OPTS.filter(o => optSet.has(o.id)).map(o => o.text)
