@@ -290,7 +290,7 @@ function auditVisuals(stage,issues,warnings){
     }
     var radius=px(cs.borderTopLeftRadius), kind='rect';
     if(r.height<=3.5||r.width<=3.5) kind='line';
-    else if(radius>=Math.min(r.width,r.height)/2-0.5&&Math.min(r.width,r.height)>8) kind='oval';
+    else if(radius>=Math.min(r.width,r.height)/2-0.5&&Math.min(r.width,r.height)>8&&Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height))<=1.08) kind='oval';
     var sjEl=el.closest?el.closest('[data-jump]'):null;
     out.push({x:r.left,y:r.top,w:r.width,h:r.height,kind:kind,
       fill:fill,line:lc,bw:bw,radius:radius,opacity:px(cs.opacity),
@@ -1812,26 +1812,53 @@ def _svg_size(path):
 
 
 def svg_to_png(path, cache_dir):
-    """Rasterize an SVG asset via Chrome (python-pptx cannot embed SVG)."""
-    key = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:12]
+    """Rasterize an SVG asset via Chrome with inline SVG (avoids async file:// blank frames)."""
+    raw_bytes = open(path, 'rb').read()
+    key = hashlib.sha1(b'v2-inline|' + raw_bytes).hexdigest()[:12]
     out = os.path.join(cache_dir, 'svg-%s.png' % key)
     if os.path.isfile(out):
-        return out
+        try:
+            with Image.open(out) as im:
+                if im.getbbox() is not None:
+                    return out
+        except Exception:  # noqa: BLE001
+            pass
     os.makedirs(cache_dir, exist_ok=True)
     w, h = _svg_size(path)
-    scale = min(4.0, 2048.0 / max(w, h))
-    w, h = int(w * scale), int(h * scale)
-    html = os.path.join(cache_dir, 'svg-%s.html' % key)
-    open(html, 'w', encoding='utf-8').write(
-        '<!doctype html><html><body style="margin:0;background:transparent">'
-        '<img src="%s" style="width:%dpx;height:%dpx"></body></html>'
-        % (file_url(path), w, h))
+    min_dim = 256.0
+    scale = max(min_dim / max(1.0, min(w, h)), 4.0)
+    scale = min(scale, 2048.0 / max(1.0, max(w, h)))
+    w, h = max(32, int(round(w * scale))), max(32, int(round(h * scale)))
+    svg_txt = raw_bytes.decode('utf-8', errors='ignore')
+    svg_txt = re.sub(r'<\?xml[^>]*\?>', '', svg_txt).strip()
+    svg_txt = re.sub(r'<!DOCTYPE[^>]*>', '', svg_txt, flags=re.I).strip()
+    html_path = os.path.join(cache_dir, 'svg-%s.html' % key)
+    open(html_path, 'w', encoding='utf-8').write(
+        '<!doctype html><html><head><meta charset="utf-8"><style>'
+        'html,body{margin:0;padding:0;width:%dpx;height:%dpx;overflow:hidden;background:transparent}'
+        'svg{display:block;width:%dpx;height:%dpx}'
+        '</style></head><body>%s</body></html>'
+        % (w, h, w, h, svg_txt))
     subprocess.run([_chrome_or_die(), '--headless=new', '--disable-gpu',
                     '--hide-scrollbars', '--allow-file-access-from-files',
                     '--default-background-color=00000000',
                     '--window-size=%d,%d' % (w, h), '--screenshot=' + out,
-                    file_url(html)],
+                    file_url(html_path)],
                    check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return out
+
+
+def _ensure_pptx_raster(path, cache_dir):
+    """Convert formats unsupported by python-pptx (e.g. .webp/.bmp/.tif) to cached PNG."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in ('.webp', '.bmp', '.tif', '.tiff', '.avif'):
+        return path
+    os.makedirs(cache_dir, exist_ok=True)
+    key = hashlib.sha1(open(path, 'rb').read()).hexdigest()[:12]
+    out = os.path.join(cache_dir, 'conv-%s.png' % key)
+    if not os.path.isfile(out):
+        with Image.open(path) as im:
+            im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'PA', 'P') else 'RGB').save(out, 'PNG')
     return out
 
 
@@ -1912,6 +1939,8 @@ def add_picture_item(slide, item, px_per_in, page_dir, cache_dir, issues):
         return
     if path.lower().endswith('.svg'):
         path = svg_to_png(path, cache_dir)
+    else:
+        path = _ensure_pptx_raster(path, cache_dir)
     s = 1.0 / px_per_in
     x, y, w, h = item.get('x', 0), item.get('y', 0), item.get('w', 0), item.get('h', 0)
     if w < 1 or h < 1:

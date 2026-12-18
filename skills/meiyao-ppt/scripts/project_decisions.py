@@ -316,7 +316,17 @@ def record_design_entry(deck, mode, target, authority, evidence, workflow='one-v
     if mode not in ('template', 'reference', 'custom'):
         raise SystemExit('设计入口只能是 template / reference / custom')
     if reference_policy is None:
-        reference_policy = 'template' if mode == 'template' else 'auto'
+        if mode == 'template':
+            reference_policy = 'template'
+        else:
+            wf_path = root / 'plan' / 'workflow-profile.json'
+            is_lite = False
+            if wf_path.is_file():
+                try:
+                    is_lite = str(load(wf_path).get('lane') or '').strip().lower() == 'lite'
+                except Exception:  # noqa: BLE001
+                    is_lite = False
+            reference_policy = 'none' if is_lite else 'auto'
     if reference_policy not in ('auto', 'none', 'template'):
         raise SystemExit('参考策略只能是 auto（额外检索内置库）、none（用户明确完全原创）或 template（所选模板即主参考）')
     if task_type not in ('beautify', 'generate'):

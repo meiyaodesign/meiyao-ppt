@@ -104,15 +104,15 @@ STYLE_TONE = {
 }
 
 SKIN_TO_THEME = {
-    'l1': 'tech-slate',
+    'l1': 'energy-blue',
     'l2': 'eco-green',
-    'l3': 'energy-blue',
+    'l3': 'tech-slate',
     'l4': 'gov-red',
-    'l5': 'energy-blue',
-    'l6': 'tech-slate',
-    'd1': 'energy-blue',
-    'd2': 'eco-green',
-    'd3': 'tech-slate',
+    'l5': 'eco-green',
+    'l6': 'energy-blue',
+    'd1': 'tech-slate',
+    'd2': 'tech-slate',
+    'd3': 'energy-blue',
     'd4': 'gov-red',
 }
 

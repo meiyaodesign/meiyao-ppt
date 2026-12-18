@@ -43,7 +43,7 @@ python3 $SKILL/scripts/render_plan.py decks/<slug>/composition/plan.composed.jso
   --out decks/<slug>/representative --only <页号> --style <preset>
 ```
 
-自定义HTML不必经过registry。`render_plan.py` 只实现代码里存在的版式，不能替代理由中的所有设计动作。受管项目在自定义/参考借鉴模式下必须先通过 `reference-review.json` 门禁；明确原创跳过也要来自用户授权。
+自定义HTML不必经过registry。`render_plan.py` 只实现代码里存在的版式，不能替代理由中的所有设计动作。`full` 路线受管项目在自定义/参考借鉴模式下必须先通过 `reference-review.json` 门禁（`lite` 稳定生产路线直接复用已验证组件，默认豁免）；明确原创跳过也要来自用户授权。
 
 ## 代表页可编辑PPTX与丢字校验
 

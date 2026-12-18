@@ -2,12 +2,12 @@
    Same class vocabulary as starters/light/style.css, so pages can be moved
    between tones by swapping this one file. Edit tokens first, then markup. */
 
-@font-face{font-family:'APHT Black';src:url('../../fonts/AlibabaPuHuiTi-3-115-Black.otf')}
-@font-face{font-family:'APHT Heavy';src:url('../../fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
-@font-face{font-family:'APHT Reg';src:url('../../fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
-@font-face{font-family:'Mont Black';src:url('../../fonts/Montserrat-Black.otf')}
-@font-face{font-family:'DDIN';src:url('../../fonts/D-DIN-PRO-900-Heavy.otf')}
-@font-face{font-family:'DDIN Mid';src:url('../../fonts/D-DIN-PRO-500-Medium.otf')}
+@font-face{font-family:'APHT Black';src:url('file:///fonts/AlibabaPuHuiTi-3-115-Black.otf')}
+@font-face{font-family:'APHT Heavy';src:url('file:///fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
+@font-face{font-family:'APHT Reg';src:url('file:///fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
+@font-face{font-family:'Mont Black';src:url('file:///fonts/Montserrat-Black.otf')}
+@font-face{font-family:'DDIN';src:url('file:///fonts/D-DIN-PRO-900-Heavy.otf')}
+@font-face{font-family:'DDIN Mid';src:url('file:///fonts/D-DIN-PRO-500-Medium.otf')}
 
 :root{
   --ink:#F2F8FF;          /* headline */
@@ -74,7 +74,7 @@ html,body{margin:0;background:#05090F}
 /* components */
 .hair{position:absolute;height:1px;background:var(--line)}
 .card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:18px;
-  box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+  box-shadow:var(--shadow)}
 .card .idx{position:absolute;right:22px;top:16px;font-family:'DDIN';font-size:34px;color:rgba(63,224,255,.16)}
 .cname{font-family:'APHT Heavy';font-size:27px;color:var(--ink);letter-spacing:.02em}
 .cdesc{font-size:13.5px;line-height:1.7;color:var(--body)}

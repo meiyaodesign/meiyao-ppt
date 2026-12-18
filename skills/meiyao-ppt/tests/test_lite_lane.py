@@ -216,7 +216,7 @@ layout: cards
             deck.mkdir()
             (deck / 'outline.md').write_text(md, encoding='utf-8')
             plan = plan_lite.normalize_deck(deck, deck / 'outline.md')
-            self.assertEqual(plan['theme'], 'energy-blue')
+            self.assertEqual(plan['theme'], 'tech-slate')
             self.assertEqual(plan['stage'], 'dark')
 
             p1, p2, p3, p4 = plan['pages']

@@ -59,13 +59,16 @@ def _preserve_hero_slides(deck: Path, plan: dict, slides_dir: Path) -> list[int]
     copied = []
     if not hero_dir.is_dir():
         return copied
+    from font_paths import rewrite_file
     for pg in plan.get('pages') or []:
         if (pg.get('mode') or '').lower() != 'hero':
             continue
         no = pg['no']
         for cand in (hero_dir / f'{no:02d}.html', hero_dir / f'{no:02d}-hero.html'):
             if cand.is_file():
-                shutil.copy2(cand, slides_dir / f'{no:02d}.html')
+                dst = slides_dir / f'{no:02d}.html'
+                shutil.copy2(cand, dst)
+                rewrite_file(dst)
                 copied.append(no)
                 break
     return copied

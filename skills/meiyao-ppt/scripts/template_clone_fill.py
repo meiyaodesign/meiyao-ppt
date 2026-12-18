@@ -1115,6 +1115,13 @@ def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
             else:
                 with Image.open(img_resolved) as im:
                     iw, ih = im.size
+                    needs_png = img_resolved.suffix.lower() in ('.webp', '.bmp', '.tif', '.tiff', '.avif')
+                    if needs_png:
+                        png_buf = io.BytesIO()
+                        im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'PA', 'P') else 'RGB').save(png_buf, format='PNG')
+                        png_buf.seek(0)
+                    else:
+                        png_buf = None
                 src_r = iw / float(max(1, ih))
                 box_r = width_in / float(max(1e-4, height_in))
                 if src_r > box_r:
@@ -1127,7 +1134,7 @@ def _build(template_pptx, spec_path, out_pptx, animate, safe_font, deck_dir,
                     rw = height_in * src_r
                     rl = left_in + (width_in - rw) / 2.0
                     rt = top_in
-                dst.shapes.add_picture(str(img_resolved), Inches(rl), Inches(rt), Inches(rw), Inches(rh))
+                dst.shapes.add_picture(png_buf if png_buf is not None else str(img_resolved), Inches(rl), Inches(rt), Inches(rw), Inches(rh))
 
         # Speaker notes
         if entry.get('notes'):

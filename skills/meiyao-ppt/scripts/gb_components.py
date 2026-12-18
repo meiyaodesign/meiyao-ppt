@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GB001-derived enterprise component engine (CANDIDATE status — NOT yet in default library).
+"""GB001-derived enterprise component engine (VERIFIED status — default verified components in lite lane).
 
 Implements 3 reverse-engineered enterprise inner-slide components:
   1. gb-system-architecture  (from GB001-P08: 2-5 layers; 2-screen / 1-screen / 0-screen pillars / 0-screen full-width)

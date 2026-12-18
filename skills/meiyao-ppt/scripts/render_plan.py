@@ -149,7 +149,7 @@ EXTRA_CSS = """
 .funnel-row:nth-of-type(even){background:linear-gradient(90deg,rgba(11,42,91,.90),rgba(30,98,255,.62))}
 .kpi-card{position:absolute;display:flex;flex-direction:column;justify-content:center;
   padding:0 30px;border-radius:18px;background:var(--card);border:1px solid var(--line);
-  box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+  box-shadow:var(--shadow)}
 .kpi-num{font-family:'DDIN';font-size:72px;line-height:1;color:var(--accent);letter-spacing:.01em}
 .kpi-label{margin-top:16px;font-size:16px;line-height:1.6;color:var(--body)}
 .theme-dark .hero-el img{filter:drop-shadow(0 24px 50px rgba(0,0,0,.45))}
@@ -344,7 +344,7 @@ class Renderer(object):
         self.year = year or plan.get('year') or (plan['source'].get('created') or '')[:4] or '2026'
         self.media_dir = Path(media_dir) if media_dir else None
         self.plan_dir = Path(plan_dir) if plan_dir else Path('.')
-        self.total = len(plan['pages'])
+        self.total = int(plan.get('_orig_total') or len(plan['pages']))
         self.charts = charts
         self.chart_type = chart_type
         self.palette = dict(PALETTE.get(tone, PALETTE['light']))
@@ -2673,11 +2673,12 @@ def main(argv=None):
     plan = json.loads(plan_path.read_text(encoding='utf-8'))
     only = [int(x) for x in args.only.split(',') if x.strip()]
     if only:
+        orig_total = len(plan['pages'])
         by_no = {pg['no']: pg for pg in plan['pages']}
         missing = [n for n in only if n not in by_no]
         if missing:
             raise SystemExit('--only 指定的页不存在：%s（plan 共 %d 页）'
-                             % (', '.join(map(str, missing)), len(plan['pages'])))
+                             % (', '.join(map(str, missing)), orig_total))
         pages = []
         for i, n in enumerate(only, 1):
             pg = dict(by_no[n])
@@ -2687,6 +2688,8 @@ def main(argv=None):
             pages.append(pg)
         plan = dict(plan)
         plan['pages'] = pages
+        if not args.renumber:
+            plan['_orig_total'] = orig_total
     media = Path(args.media) if args.media else plan_path.parent.parent / 'ingest' / 'media'
     if not media.exists():
         media = None

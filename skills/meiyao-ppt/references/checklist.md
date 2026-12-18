@@ -16,7 +16,7 @@ export D=decks/<slug>
 | 5 | `3-plan` | `plan_deck.py` → `project_decisions.py capacity --deck $D --status clear --note …` → `project_decisions.py outline --deck $D --visuals yes --pages all --visuals-evidence "用户原话"` | `plan/plan.json`、`capacity-check.json`、`outline-approval.json` |
 | 6 | `4-direction` | `design_directions.py --deck $D` + `project_decisions.py image-policy --deck $D --generate yes --pages …`（模板模式跳过方向比较，但不跳过图片策略） | `directions/{a,b,c}`、`image-policy.json` |
 | 7 | `4-style` | 手写 `style.md`、`tone.txt` | 风格与语气 |
-| 8 | `5-assets` | `index_assets.py` + 手写 `asset-map.md`；自定义/参考模式另需 `reference-map.md` 与 `reference-review.json` | 素材映射；模板模式默认不跑自动参考 |
+| 8 | `5-assets` | `index_assets.py` + 手写 `asset-map.md`；`full` 路线自定义/参考模式另需 `reference-map.md` 与 `reference-review.json` | 素材映射；模板模式与 `lite` 稳定生产路线默认豁免自动参考 |
 | 9 | `6-demos` | `render_plan.py --out $D/samples --only …`（一版/模板跳过） | `samples/{a,b,c}` |
 | 10 | `7-spec` | `workflow_profiles.py set` → `quality_loop.py init-contract` → `doctor.py --deck $D --probe --strict` → 代表页渲染/构建/验证 → `check_template.py` → `template_diff.py`（代表页报告）→ `quality_loop.py score` → `project_decisions.py representative` | `representative.pptx`、验证、模板遵循、模板差异、质量评分、批准 |
 | 11 | `8-build` | `build_deck.py --src $D/slides --out $D/全套_原生可编辑.pptx` | `slides/*.html` |

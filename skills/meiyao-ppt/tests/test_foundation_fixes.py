@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Targeted regression tests locking down v2026.12.18.1 foundation bug fixes (P0-1..P0-5, P1-1..P1-3)."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parent.parent
+SCRIPTS = SKILL / 'scripts'
+sys.path.insert(0, str(SCRIPTS))
+
+import build_deck
+import font_paths
+import plan_lite
+import project_decisions
+import workflow_state
+
+
+class TestFoundationBugFixes(unittest.TestCase):
+    def test_p0_1_svg_to_png_renders_non_empty_icon(self):
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#0E6B5E">'
+            '<rect x="3" y="3" width="18" height="18" rx="4" fill="#0E6B5E"/>'
+            '</svg>'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            svg_path = Path(td) / 'ic-test.svg'
+            svg_path.write_text(svg, encoding='utf-8')
+            png_path = Path(build_deck.svg_to_png(str(svg_path), str(Path(td) / 'cache')))
+            self.assertTrue(png_path.is_file())
+            from PIL import Image
+            with Image.open(png_path) as im:
+                self.assertGreaterEqual(min(im.size), 256)
+                self.assertIsNotNone(im.getbbox(), 'svg_to_png produced a blank transparent PNG')
+
+    def test_p0_2_no_backdrop_filter_in_starter_css_or_render_plan(self):
+        for rel in (
+            'assets/starters/light/style.css',
+            'assets/starters/dark/style.css',
+            'assets/layouts/style.css',
+        ):
+            txt = (SKILL / rel).read_text(encoding='utf-8')
+            self.assertNotIn('backdrop-filter', txt, f'Unexpected backdrop-filter in {rel}')
+        rp_txt = (SCRIPTS / 'render_plan.py').read_text(encoding='utf-8')
+        self.assertNotIn('backdrop-filter:blur', rp_txt)
+
+    def test_p0_3_lite_lane_exempt_from_reference_review_and_defaults_none(self):
+        with tempfile.TemporaryDirectory() as td:
+            deck = Path(td) / 'lite_deck'
+            (deck / 'plan').mkdir(parents=True)
+            (deck / 'plan' / 'workflow-profile.json').write_text(
+                json.dumps({'profile': 'standard', 'lane': 'lite'}), encoding='utf-8'
+            )
+            entry = project_decisions.record_design_entry(
+                deck=str(deck),
+                mode='custom',
+                target='eco green',
+                authority='user-choice',
+                evidence='user selected stable lite lane',
+                workflow='one-version',
+                reference_policy=None,
+                task_type='generate',
+            )
+            self.assertEqual(entry['reference_policy'], 'none')
+            # Even if design-entry had reference_policy='auto', lite lane must not block rendering
+            entry['reference_policy'] = 'auto'
+            (deck / 'design-entry.json').write_text(json.dumps(entry), encoding='utf-8')
+            res = workflow_state.require_reference_review(deck, optional=True)
+            self.assertEqual(res['status'], 'not-required-in-lite')
+
+    def test_p0_4_webp_auto_converts_to_png_for_pptx(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            webp = Path(td) / 'sample.webp'
+            Image.new('RGB', (120, 80), '#1E7A45').save(webp, 'WEBP')
+            conv = Path(build_deck._ensure_pptx_raster(str(webp), str(Path(td) / 'cache')))
+            self.assertEqual(conv.suffix.lower(), '.png')
+            self.assertTrue(conv.is_file())
+            with Image.open(conv) as im:
+                self.assertEqual(im.size, (120, 80))
+
+    def test_p0_5_starter_css_font_urls_are_portable_and_rewritable(self):
+        for rel in (
+            'assets/starters/light/style.css',
+            'assets/starters/dark/style.css',
+            'assets/layouts/style.css',
+        ):
+            txt = (SKILL / rel).read_text(encoding='utf-8')
+            self.assertNotIn('fil/Users/', txt, f'Broken fil/Users/ URL in {rel}')
+            self.assertNotIn('/Users/mac/', txt, f'Hardcoded /Users/mac/ in {rel}')
+            rewritten = font_paths.rewrite(txt)
+            self.assertNotIn('file:///fonts/', rewritten, f'font_paths.rewrite did not resolve fonts in {rel}')
+
+    def test_p1_1_pill_stays_rounded_rect_while_circle_is_oval(self):
+        from pptx import Presentation
+        from pptx.enum.shapes import MSO_SHAPE
+        with tempfile.TemporaryDirectory() as td:
+            slides = Path(td) / 'slides'
+            slides.mkdir()
+            (slides / '01.html').write_text(
+                '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'
+                'body{margin:0}.stage{position:relative;width:1600px;height:900px;background:#fff}'
+                '.pill{position:absolute;left:100px;top:100px;width:180px;height:42px;border-radius:999px;background:#1E7A45}'
+                '.dot{position:absolute;left:100px;top:200px;width:44px;height:44px;border-radius:999px;background:#1E7A45}'
+                '</style></head><body><div class="stage">'
+                '<div class="pill"></div><div class="dot"></div>'
+                '</div></body></html>',
+                encoding='utf-8',
+            )
+            out_pptx = Path(td) / 'out.pptx'
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / 'build_deck.py'), '--src', str(slides), '--out', str(out_pptx), '--no-cache'],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            prs = Presentation(str(out_pptx))
+            auto_shapes = [sh for sh in prs.slides[0].shapes if sh.shape_type == 1]
+            types_by_ratio = sorted(
+                (round(sh.width / float(max(1, sh.height)), 2), sh.auto_shape_type)
+                for sh in auto_shapes
+            )
+            # Square dot (~1.0 ratio) -> OVAL; wide pill (~4.29 ratio) -> ROUNDED_RECTANGLE
+            self.assertTrue(any(r < 1.2 and t == MSO_SHAPE.OVAL for r, t in types_by_ratio), types_by_ratio)
+            self.assertTrue(any(r > 3.0 and t == MSO_SHAPE.ROUNDED_RECTANGLE for r, t in types_by_ratio), types_by_ratio)
+
+    def test_p1_2_only_without_renumber_preserves_original_total(self):
+        with tempfile.TemporaryDirectory() as td:
+            deck = Path(td) / 'deck'
+            (deck / 'plan').mkdir(parents=True)
+            plan = {
+                'schema_version': 1, 'title': 'Demo', 'skin': 'l5', 'tone': 'light',
+                'theme': 'eco-green', 'stage': 'light', 'source': {'file': 'outline.md'},
+                'pages': [
+                    {'no': i, 'title': f'第 {i} 页', 'layout': 'bullets', 'items': [{'text': f'要点 {i}'}]}
+                    for i in range(1, 6)
+                ],
+            }
+            p_json = deck / 'plan' / 'plan.json'
+            p_json.write_text(json.dumps(plan, ensure_ascii=False), encoding='utf-8')
+            out_dir = deck / 'rep'
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / 'render_plan.py'), str(p_json), '--out', str(out_dir), '--only', '1,3'],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            html03 = (out_dir / '03.html').read_text(encoding='utf-8')
+            self.assertIn('/ 5', html03)
+            self.assertNotIn('/ 2', html03)
+
+    def test_p1_3_skin_to_theme_alignment(self):
+        self.assertEqual(plan_lite.SKIN_TO_THEME['l5'], 'eco-green')
+        self.assertEqual(plan_lite.SKIN_TO_THEME['l1'], 'energy-blue')
+        self.assertEqual(plan_lite.SKIN_TO_THEME['l6'], 'energy-blue')
+        self.assertEqual(plan_lite.SKIN_TO_THEME['d1'], 'tech-slate')
+        self.assertEqual(plan_lite.SKIN_TO_THEME['d3'], 'energy-blue')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

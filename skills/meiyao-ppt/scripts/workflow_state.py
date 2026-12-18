@@ -407,6 +407,14 @@ def reference_review_content_issues(mapping, review, plan):
 
 def require_reference_review(deck, optional=False):
     root = managed_root(deck)
+    wf_path = root / 'plan' / 'workflow-profile.json'
+    if wf_path.is_file():
+        try:
+            wf = json.loads(wf_path.read_text(encoding='utf-8'))
+            if str(wf.get('lane') or '').strip().lower() == 'lite':
+                return {'status': 'not-required-in-lite'}
+        except Exception:  # noqa: BLE001
+            pass
     if optional and not any((root / name).exists() for name in
                             ('design-entry.json', 'intake-choices.json', 'outline-approval.json')):
         return None

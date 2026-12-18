@@ -3,12 +3,12 @@
    Readability floor: body >= 15px, muted never lighter than #5A718F,
    card opacity >= .85 — a 900px-tall slide is 10pt+ at projector size. */
 
-@font-face{font-family:'APHT Black';src:url('../../fonts/AlibabaPuHuiTi-3-115-Black.otf')}
-@font-face{font-family:'APHT Heavy';src:url('../../fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
-@font-face{font-family:'APHT Reg';src:url('../../fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
-@font-face{font-family:'Mont Black';src:url('../../fonts/Montserrat-Black.otf')}
-@font-face{font-family:'DDIN';src:url('../../fonts/D-DIN-PRO-900-Heavy.otf')}
-@font-face{font-family:'DDIN Mid';src:url('../../fonts/D-DIN-PRO-500-Medium.otf')}
+@font-face{font-family:'APHT Black';src:url('file:///fonts/AlibabaPuHuiTi-3-115-Black.otf')}
+@font-face{font-family:'APHT Heavy';src:url('file:///fonts/AlibabaPuHuiTi-3-105-Heavy.otf')}
+@font-face{font-family:'APHT Reg';src:url('file:///fonts/AlibabaPuHuiTi-3-55-Regular.otf')}
+@font-face{font-family:'Mont Black';src:url('file:///fonts/Montserrat-Black.otf')}
+@font-face{font-family:'DDIN';src:url('file:///fonts/D-DIN-PRO-900-Heavy.otf')}
+@font-face{font-family:'DDIN Mid';src:url('file:///fonts/D-DIN-PRO-500-Medium.otf')}
 
 :root{
   --ink:#0B2A5B;          /* headline */
@@ -87,7 +87,7 @@ html,body{margin:0;background:#fff}
 /* components */
 .hair{position:absolute;height:1px;background:var(--line)}
 .card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:18px;
-  box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+  box-shadow:var(--shadow)}
 .card .idx{position:absolute;right:22px;top:16px;font-family:'DDIN';font-size:34px;color:rgba(30,98,255,.12)}
 .cname{font-family:'APHT Heavy';font-size:27px;color:var(--ink);letter-spacing:.02em}
 .cdesc{font-size:15px;line-height:1.68;color:var(--body)}
