@@ -11,7 +11,7 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 
 执行路线（`稳定生产 lite` / `创意设计 full`）与制作深度（`quick / standard / deep`）独立，不按模型名称硬分流：
 
-- **稳定生产（默认推荐）**：适用于常规汇报、产品介绍与方案，追求 3–5 分钟稳出商用级统一画册。**默认优先走商用母版路线**（用户自选或按行业/色系从内置 36 套商用模板中智能匹配 1 套 → `recolor_template.py` 一键换色 → `template_clone_fill.py` 原页克隆，全套风格/封面/目录/对比/封底天生统一）；仅当用户明确要求“不套任何模板、纯程序速出”时，才走 `ds_run.py`（见 [lite-lane.md](references/lite-lane.md)，自动命中已验证 `gb-*` 黄金组件并按 [layout-recipes.md](references/layout-recipes.md) 防空壳/防撞脸）。用户只需 **2 次确认**（大纲+图片策略 → 代表页实机图）。
+- **稳定生产（默认推荐）**：适用于常规汇报、产品介绍与方案，追求高稳定、统一画册水准（程序构建约 1 分钟，整体耗时视两轮确认节奏）。**默认优先走商用母版路线**（用户自选或按行业/色系从内置 36 套商用模板中智能匹配 1 套 → `recolor_template.py` 一键换色 → `template_clone_fill.py` 原页克隆，全套风格/封面/目录/对比/封底天生统一）；仅当用户明确要求“不套任何模板、纯程序速出”时，才走 `ds_run.py`（见 [lite-lane.md](references/lite-lane.md)，自动命中已验证 `gb-*` 黄金组件并按 [layout-recipes.md](references/layout-recipes.md) 防空壳/防撞脸）。用户只需 **2 次确认**（大纲+图片策略 → 代表页实机图）。
 - **创意设计（走 `full` 路线）**：适用于不套固定模板、定制原创、复杂概念/视觉表达或已有 PPT 保真美化。采用 **「1 张选型墙大图定全局风格锚点 + [layout-recipes.md](references/layout-recipes.md) 文字布局配方控单页结构」**——用 `reference_sheets.py search` 只看 1 张 Top-12 选型墙锁死全套 Design Tokens，不再逐页翻散图库凑 30% 配额，细则见 [full-lane-details.md](references/full-lane-details.md)。
 - **制作深度**：按 [workflow-profiles.md](references/workflow-profiles.md) 自动匹配 `quick / standard / deep`（默认 `standard`），只调整方向数与参考复用，不跳过确认与验证；方向比较按未解决的问题决定（一版或三版，不机械做三版）。
 
@@ -37,7 +37,7 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 - **原生真克隆第一**：套用内置或用户商用模板时，模板原生的悬浮阴影卡片、黑白对比块、数字水印、图标与弥散光晕底图是最高视觉权威——优先用 `template_clone_fill.py` 原页克隆（含卡片克隆扩展、中文重字重 `a:ea` 映射、照片 `cover` 裁剪）；严禁把模板卡片拆成裸文字，严禁给无描边阴影卡片强加 `1px` 灰边框。
 - **确定性一键换色，禁止私建试错目录**：需要换模板主色/底图光晕色时，直接运行 `recolor_template.py <模板.pptx> --target-color "#XXXXXX" --out <换色模板.pptx>` 一次完成，严禁在项目内自建 `assets/bg-tests/` 或 `build/test-*.pptx` 反复试验。
 
-## 公开主入口（常规任务只用以下 4 个入口，禁止自行拼装或 `--help` 探索底层脚本）
+## 公开主入口（常规任务只用以下 5 个入口，禁止自行拼装或 `--help` 探索底层脚本）
 
 | 场景 | 公开主入口 | 详细文档 |
 | --- | --- | --- |
@@ -49,6 +49,6 @@ description: "用文档、素材、主题或既有 PPT 制作和修改可编辑�
 
 > 排查附录（仅在主入口报错指向具体底层模块时按需调用）：`template_clone_fill.py` · `redesign_audit.py` · `doctor.py` · `validate_representative.py` · `quality_loop.py` · `check_template.py` · `shell_compose.py` · `real_render.py` · `contact_sheet.py`（详见 [pipeline-operations.md](references/pipeline-operations.md)）。
 
-按需参考：[layout-recipes.md](references/layout-recipes.md)（文字布局风格配方）· [checklist.md](references/checklist.md)（13 阶段速查）· [intake.md](references/intake.md)（文档/PDF/PPT 摄取）· [design-methods.md](references/design-methods.md)（设计方法迁移）· [template-module-adaptation.md](references/template-module-adaptation.md)（模块增减适配）· [full-lane-details.md](references/full-lane-details.md)（完整路线细则）。
+按需参考：[layout-recipes.md](references/layout-recipes.md)（文字布局风格配方）· [checklist.md](references/checklist.md)（13 阶段速查）· [intake.md](references/intake.md)（文档/PDF/PPT 摄取）· [content-composition.md](references/content-composition.md)（内容推导构图）· [asset-taxonomy.md](references/asset-taxonomy.md) & [material-review.md](references/material-review.md)（素材编目与视觉复核）· [design-methods.md](references/design-methods.md)（设计方法迁移）· [template-module-adaptation.md](references/template-module-adaptation.md)（模块增减适配）· [full-lane-details.md](references/full-lane-details.md)（完整路线细则）。
 
 `gate.py` 不替代审美判断和用户同意。唯一维护基线是反重力已安装插件，按 [platform-adapters.md](references/platform-adapters.md#版本维护) 单向同步。

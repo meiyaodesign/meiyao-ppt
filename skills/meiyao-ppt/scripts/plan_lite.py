@@ -477,10 +477,48 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
         norm_items = []
         for it in (p.get('items') or []):
             if isinstance(it, str):
-                norm_items.append({'text': it.strip()})
+                if it.strip():
+                    norm_items.append({'text': it.strip()})
             elif isinstance(it, dict) and str(it.get('text') or '').strip():
                 norm_items.append(it)
         p['items'] = norm_items
+        # Normalize lead (str/list/None -> str)
+        raw_lead = p.get('lead')
+        if isinstance(raw_lead, list):
+            p['lead'] = '；'.join(str(x).strip() for x in raw_lead if str(x or '').strip())
+        elif raw_lead is None:
+            p['lead'] = ''
+        else:
+            p['lead'] = str(raw_lead).strip()
+        # Normalize images (list[str|dict] -> list[dict(path=...)])
+        norm_imgs = []
+        raw_imgs = p.get('images')
+        if isinstance(raw_imgs, str) and raw_imgs.strip():
+            raw_imgs = [raw_imgs.strip()]
+        for im in (raw_imgs or []):
+            if isinstance(im, str) and im.strip():
+                norm_imgs.append({'path': im.strip()})
+            elif isinstance(im, dict):
+                path_val = str(im.get('path') or im.get('file') or '').strip()
+                if path_val:
+                    im2 = dict(im)
+                    im2['path'] = path_val
+                    norm_imgs.append(im2)
+        p['images'] = norm_imgs
+        # Normalize icons (str/list -> list[str])
+        raw_icons = p.get('icons')
+        if isinstance(raw_icons, str):
+            p['icons'] = [x.strip() for x in re.split(r'[,，、\s]+', raw_icons) if x.strip()]
+        elif isinstance(raw_icons, list):
+            p['icons'] = [str(x).strip() for x in raw_icons if str(x or '').strip()]
+        else:
+            p['icons'] = []
+        # Normalize notes (list -> str, None -> '', preserve dict/str)
+        raw_notes = p.get('notes')
+        if isinstance(raw_notes, list):
+            p['notes'] = '；'.join(str(x).strip() for x in raw_notes if str(x or '').strip())
+        elif raw_notes is None:
+            p['notes'] = ''
         # Resolve external table json if referenced
         if p.get('table_ref') and not p.get('table'):
             tp = Path(p['table_ref'])
@@ -603,7 +641,7 @@ def normalize_deck(deck: Path, input_path: Path | None = None, skin_override: st
     if not (deck / 'asset-map.md').exists():
         alines = ['# 素材映射（自动派生）', '']
         for p in pages:
-            imgs = [im.get('path') for im in (p.get('images') or []) if im.get('path')]
+            imgs = [im.get('path') for im in (p.get('images') or []) if isinstance(im, dict) and im.get('path')]
             if imgs:
                 alines.append(f"- P{p['no']:02d} {p['title']}：{', '.join(imgs)}")
         if len(alines) == 2:

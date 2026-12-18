@@ -7,9 +7,9 @@ argument-hint: "<资料路径或主题> [受众与用途]"
 
 调用 `meiyao-ppt` 技能作为唯一执行核心，并明确设置 `task_type=generate`。不要另起一套内容摄取、设计或构建流程。
 
-- 先确认资料范围、重点、受众、用途、讲解深度、页数目标和改写权限。
-- 用户选定模板时，先运行 `template_selector.py choose <模板ID> --deck decks/<slug> --task-type generate`；高保真复刻优先使用 `template_clone_fill.py inspect/build --deck decks/<slug>`（OOXML 无损深拷贝原页并原地回填文字/图片），仅在模板缺少对应页型时再走 `pptx_template.py` + `check_template.py`；不得把模板降级成风格参考。
-- 沿用核心的视觉入口选择、逐页大纲、代表页确认和质量门禁；模板模式不默认运行 `reference_map.py`。
+- 严格遵循核心红线 1（先选入口、无料不设问）：未收到资料或主题前不提前追问受众、页数或生图；拿到材料后在大纲草案中给出合理的默认设定（受众/深度/页数/改写权限）与图片策略 A/B/C，打包完成第 1 次确认。
+- 稳定生产默认优先从内置 36 套商用模板中按行业/色系智能匹配或沿用用户所选模板，运行 `template_selector.py choose <模板ID> --deck decks/<slug> --task-type generate`，并优先使用 `recolor_template.py`（按需一键换色）+ `template_clone_fill.py` 原页克隆；仅用户明确不套模板时走 `ds_run.py`（`lite` 路线）或单张选型墙风格锚点 + `layout-recipes.md`（`full` 创意路线）。
+- 沿用核心的 2 次用户确认（大纲+生图策略 → 代表页实机图）与质量门禁；模板模式与 `lite` 路线不跑 `reference_map.py`。
 - 大纲确认后必须询问是否生图及页面范围，用 `project_decisions.py image-policy` 记录；代表页与图片样张确认前不批量出稿。
 - 交付原生可编辑 PPTX；文字、卡片、表格、图表和页面底色保持可编辑。
 - 若 `meiyao-ppt` 核心不可用，停止并说明需要先安装或启用该技能。
