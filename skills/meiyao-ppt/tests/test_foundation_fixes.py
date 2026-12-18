@@ -156,6 +156,43 @@ class TestFoundationBugFixes(unittest.TestCase):
         self.assertEqual(plan_lite.SKIN_TO_THEME['d1'], 'tech-slate')
         self.assertEqual(plan_lite.SKIN_TO_THEME['d3'], 'energy-blue')
 
+    def test_style_anchor_review_passes_without_per_page_map(self):
+        with tempfile.TemporaryDirectory() as td:
+            deck = Path(td) / 'creative_deck'
+            deck.mkdir(parents=True)
+            project_decisions.record_design_entry(
+                deck=str(deck),
+                mode='custom',
+                target='eco green editorial',
+                authority='user-choice',
+                evidence='user selected creative custom design',
+                workflow='one-version',
+                reference_policy='auto',
+                task_type='generate',
+            )
+            # Incomplete style-anchor (missing anchors & tokens) must fail
+            (deck / 'reference-review.json').write_text(
+                json.dumps({'mode': 'style-anchor', 'status': 'reviewed', 'sheet_reviewed': True}),
+                encoding='utf-8',
+            )
+            bad_issues = workflow_state.reference_review_issues(deck)
+            self.assertTrue(len(bad_issues) >= 2, bad_issues)
+
+            # Complete style-anchor (1 contact-sheet wall + anchors + design_tokens) must pass without reference-map.json
+            (deck / 'reference-review.json').write_text(
+                json.dumps({
+                    'mode': 'style-anchor',
+                    'status': 'reviewed',
+                    'sheet_reviewed': True,
+                    'sheet_path': 'build/style-wall.jpg',
+                    'anchors': ['GB001-P09'],
+                    'design_tokens': {'stage': 'light', 'primary': '#0E6B5E'},
+                }, ensure_ascii=False),
+                encoding='utf-8',
+            )
+            ok_issues = workflow_state.reference_review_issues(deck)
+            self.assertEqual(ok_issues, [])
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -42,10 +42,11 @@
 ## 4. 环境字体、参考审阅与代表页细则
 
 - **字体替换策略**：模板缺失字体按已确认策略统一替换——衬线体用思源宋体，非衬线体用 MiSans，保留可识别字重、斜体及原有字号；已有原字体继续保留。`doctor.py --deck ... --probe --strict` 核对替换后的实际渲染字体，缺字或意外替换不能作为合格预览。无 LibreOffice 时可用 PowerPoint/Keynote 实际验证并记录。
-- **参考审阅策略**：
-  - 自定义/参考借鉴模式默认 `reference_policy: auto`，先跑 `reference_map.py`；用 `reference_sheets.py search --category <页型> --tone <深/浅> --color <主色> --query <关键词> --out <path.jpg>` 查看双库 Top-12 选型墙（可 `--page 2`），用 `lookup` 打开原图，逐页记录 `used` 或具体 `gap`（6 页以上须 ≥30% 使用），经 `project_decisions.py reference-review` 写入 `reference-review.json`。
+- **参考审阅策略（1 锚点定风格 + 文字配方控布局）**：
+  - 自定义/参考借鉴模式默认 `reference_policy: auto`：**优先使用「风格锚点模式」**——运行 `reference_sheets.py search --tone <dark|light> --color <主色> --query <行业关键词> --out decks/<slug>/build/style-wall.jpg` **只看 1 张 Top-12 选型墙大图**，从中选定 1–2 个风格锚点锁死全套 Design Tokens（背景、配色、圆角、字号、统一页眉页脚），写入 `reference-review.json`（含 `"mode": "style-anchor", "status": "reviewed", "sheet_reviewed": true, "anchors": [...], "design_tokens": {...}`）；**不再为凑 30% 配额逐页打开无关散图**。
+  - 单页结构严格按 [layout-recipes.md](layout-recipes.md) 文字布局配方随业务与字数决策（短文案禁用大白卡、双板块禁用四格、不连续 3 页撞脸）。
   - 选定模板后默认 `reference_policy: template`，不自动检索内置参考库；只有模板缺少页型或用户要求补充时才显式改为 `auto`。
-  - 企业方案优先检查 [金标案例](quality-loop.md#整套金标案例) 对应页型（如 `GB001-Pxx`），只迁移信息结构，不默认套用红橙配色或原项目素材。
+  - 企业方案可参考 [金标案例](quality-loop.md#整套金标案例) 对应页型（如 `GB001-Pxx`），只迁移信息结构，不默认套用红橙配色或原项目素材。
   - 仅用户明确“完全原创、不查参考库”时记录 `reference_policy: none`。
 - **代表页验收与反馈**：
   - 运行 `validate_representative.py`、`quality_loop.py score`（套模板加跑 `check_template.py`）。机器评分仅用于排错排序，`ready-for-review` 不等于审美通过；只有用户明确认可的页面才用 `positive-add --user-approved` 入正例库。

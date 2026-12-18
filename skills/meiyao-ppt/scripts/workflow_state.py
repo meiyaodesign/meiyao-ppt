@@ -321,6 +321,22 @@ def reference_review_issues(deck, invalidate=True):
         return issues
     map_path = root / 'reference-map.json'
     review_path = root / 'reference-review.json'
+    if review_path.exists():
+        try:
+            review_peek = load(review_path)
+        except (OSError, ValueError):
+            review_peek = {}
+        if review_peek.get('mode') == 'style-anchor':
+            if review_peek.get('status') != 'reviewed':
+                issues.append('风格锚点审阅状态无效（需 status=reviewed）')
+            if review_peek.get('sheet_reviewed') is not True:
+                issues.append('风格锚点审阅需确认已查看选型墙大图（sheet_reviewed=true）')
+            anchors = review_peek.get('anchors')
+            if not isinstance(anchors, list) or not anchors:
+                issues.append('风格锚点审阅至少需选定 1 个全局风格锚点（anchors）')
+            if not (review_peek.get('design_tokens') or review_peek.get('style_summary')):
+                issues.append('风格锚点审阅需记录锁定后的全局 design_tokens 或 style_summary')
+            return issues
     if not map_path.exists() or not review_path.exists():
         issues.append('缺少自动参考短名单或参考迁移记录；先运行 reference_map.py 并完成 reference-review')
         return issues

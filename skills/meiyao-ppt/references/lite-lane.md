@@ -1,5 +1,7 @@
 # 结构化轻量路线（lite lane）
 
+> **稳定生产优先级**：追求 3–5 分钟稳出商用级统一画册时，**首选「智能匹配/自选内置 36 套商用模板 + `recolor_template.py` 一键换色 + `template_clone_fill.py` 原页克隆」**。本文件所述 `ds_run.py` 轻量程序路线适用于用户明确要求“不套模板、纯程序快速出稿”的场景；选型时请配合 [layout-recipes.md](layout-recipes.md)（短文案 ≤20 字不塞大白卡、双板块不拆四格、避免连续 3 页重复卡片矩阵）。
+
 与 `full` 路线共享同一套设计标准、原生可编辑引擎、图标库、模板库与 3 个用户确认节点（大纲、生图策略、代表页），**不按模型名称硬分流，也不与 `quick / standard / deep` 制作深度绑定**。模型只需专注业务理解与结构决策，把排版计算、8 类内部记账、渲染、质检和实机验证交给程序一次执行。
 
 > **免跑参考审阅（防空转提速）**：`lite` 路线（稳定生产）直接复用已验收 `gb-*` 黄金组件与 `taste.json`，**无需也禁止执行 `full` 路线的 `reference_map.py` / `reference-review.json` / 逐页打开参考原图凑 30% 配额**；记录 `design-entry` 时直接传 `--reference-policy none`。

@@ -262,7 +262,15 @@ def main(argv=None):
             checked.append((stage, 'checked (automatic built-in references)' if auto_reference
                             else 'checked (selected template or explicit original is primary reference)'))
             if auto_reference:
-                for rel in ('reference-map.md', 'reference-map.json', 'reference-review.json'):
+                rev_path = root / 'reference-review.json'
+                style_anchor_ok = False
+                if rev_path.exists():
+                    try:
+                        style_anchor_ok = json.loads(rev_path.read_text(encoding='utf-8')).get('mode') == 'style-anchor'
+                    except Exception:  # noqa: BLE001
+                        style_anchor_ok = False
+                req_rels = ('reference-review.json',) if style_anchor_ok else ('reference-map.md', 'reference-map.json', 'reference-review.json')
+                for rel in req_rels:
                     if not (root / rel).exists():
                         missing.append((stage, (rel, [])))
             continue
