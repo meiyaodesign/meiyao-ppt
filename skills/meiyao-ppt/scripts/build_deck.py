@@ -288,7 +288,12 @@ function auditVisuals(stage,issues,warnings){
        (cs.mixBlendMode&&cs.mixBlendMode!=='normal')){
       pushIssue(issues,'effect-dropped','warn',el,'遮罩/滤镜/混合模式无法原生还原');
     }
-    var radius=px(cs.borderTopLeftRadius), kind='rect';
+    function radiusPx(val, rw, rh){
+      var s=String(val||'').trim().split(/\s+/)[0]||'';
+      if(s.slice(-1)==='%') return (parseFloat(s)||0)/100.0*Math.min(rw,rh);
+      return parseFloat(s)||0;
+    }
+    var radius=radiusPx(cs.borderTopLeftRadius, r.width, r.height), kind='rect';
     if(r.height<=3.5||r.width<=3.5) kind='line';
     else if(radius>=Math.min(r.width,r.height)/2-0.5&&Math.min(r.width,r.height)>8&&Math.max(r.width,r.height)/Math.max(1,Math.min(r.width,r.height))<=1.08) kind='oval';
     var sjEl=el.closest?el.closest('[data-jump]'):null;
@@ -566,7 +571,29 @@ def add_native_shape(slide, item, px_per_in):
             conn = slide.shapes.add_connector(
                 MSO_CONNECTOR.STRAIGHT, Inches(x * s), Inches((y + h / 2.0) * s),
                 Inches((x + w) * s), Inches((y + h / 2.0) * s))
-        conn.line.color.rgb = RGBColor(*line_c.get('rgb', [11, 42, 91]))
+        fill_c = item.get('fill') or {}
+        opacity = item.get('opacity', 1) or 1
+        grad_info = parse_gradient(item.get('grad'))
+        if bw > 0 and line_c.get('a', 0) > 0.01:
+            use_c = line_c
+        elif fill_c.get('a', 0) > 0.01:
+            use_c = fill_c
+        elif grad_info and grad_info.get('stops'):
+            st0 = grad_info['stops'][0]
+            use_c = {'rgb': st0[1], 'a': st0[2]}
+        else:
+            use_c = line_c
+        conn.line.color.rgb = RGBColor(*use_c.get('rgb', [11, 42, 91]))
+        line_alpha = (use_c.get('a', 1) or 1) * opacity
+        if line_alpha < 0.999:
+            try:
+                ln_el = conn.line._get_or_add_ln()
+                srgb = ln_el.find(qn('a:solidFill')).find(qn('a:srgbClr'))
+                if srgb is not None:
+                    a_el = etree.SubElement(srgb, qn('a:alpha'))
+                    a_el.set('val', str(int(max(0.0, min(1.0, line_alpha)) * 100000)))
+            except Exception:  # noqa: BLE001
+                pass
         thick = bw if bw > 0 else (w if w <= 3 else h)
         conn.line.width = Pt(max(0.5, thick * 72.0 / px_per_in))
         _apply_line_dash(conn.line, item.get('dash'))

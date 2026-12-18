@@ -232,6 +232,35 @@ class TestFoundationBugFixes(unittest.TestCase):
             self.assertEqual(p_dup['notes']['script'], '口播备注字符串')
             self.assertTrue(p_dup['notes']['dropped'])
 
+    def test_divider_background_color_and_50pct_large_circle(self):
+        from pptx import Presentation
+        from pptx.enum.shapes import MSO_SHAPE
+        with tempfile.TemporaryDirectory() as td:
+            slides = Path(td) / 'slides'
+            slides.mkdir()
+            (slides / '01.html').write_text(
+                '<!DOCTYPE html><html><head><meta charset="utf-8"><style>'
+                'body{margin:0}.stage{position:relative;width:1600px;height:900px;background:#081426}'
+                '.rule{position:absolute;left:96px;top:200px;width:400px;height:2px;background:#3FE0FF}'
+                '.halo{position:absolute;left:900px;top:200px;width:240px;height:240px;border-radius:50%;background:#0E6B5E}'
+                '</style></head><body><div class="stage">'
+                '<div class="rule"></div><div class="halo"></div>'
+                '</div></body></html>',
+                encoding='utf-8',
+            )
+            out_pptx = Path(td) / 'out.pptx'
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / 'build_deck.py'), '--src', str(slides), '--out', str(out_pptx), '--no-cache'],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            prs = Presentation(str(out_pptx))
+            conns = [sh for sh in prs.slides[0].shapes if sh.shape_type == 9]  # LINE / CONNECTOR
+            self.assertTrue(conns, 'Expected connector line for 2px divider')
+            self.assertEqual(str(conns[0].line.color.rgb), '3FE0FF')
+            ovals = [sh for sh in prs.slides[0].shapes if sh.shape_type == 1 and sh.auto_shape_type == MSO_SHAPE.OVAL]
+            self.assertTrue(ovals, 'Expected 240x240 border-radius:50% circle to map to MSO_SHAPE.OVAL')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

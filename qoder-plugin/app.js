@@ -190,9 +190,11 @@ function buildRequest(templateOverride = null, ignoreDraft = false) {
 
   if (visualSource === 'auto') {
     const note = noteFor('auto')
-    text += '视觉依据：AI 自行参考。\n'
+    text += '视觉依据：AI 自行决策。\n'
     if (note) text += `补充方向：${note}\n`
-    text += '请自动检索当前工作区/用户提供的参考图与内置参考库，实际查看原图并完成逐页参考审阅，再确定视觉方向；不要直接套用固定模板。\n'
+    text += creative
+      ? '创意设计下请用 reference_sheets.py search 只看 1 张 Top-12 选型墙锁定全局风格锚点（mode: style-anchor），单页结构按 layout-recipes.md 配方自主构图，不再逐页开散图凑 30% 配额。\n'
+      : '稳定生产下优先按行业与色系从内置 36 套商用模板中智能匹配 1 套 + recolor_template.py 一键换色 + template_clone_fill.py 原页克隆；仅用户明确不套模板时走 ds_run.py 黄金组件。\n'
   } else if (visualSource === 'template') {
     const note = noteFor('template')
     text += '视觉依据：严格套用指定模板（不是借鉴风格）。\n'
@@ -218,7 +220,7 @@ function buildRequest(templateOverride = null, ignoreDraft = false) {
       : '按核心流程完成现状盘点、自动参考、代表页确认和真实 PPTX 验证。'
     text += '完成现状盘点后必须询问是否需要新增生成图片，并给出封面、目录、章节页、结束页等范围建议；用 project_decisions.py image-policy 记录。美化时新增图片只用于用户授权页面，不替换或修改原图像素。'
   } else {
-    text += '请先确认内容范围、重点、受众、用途、讲解深度与页数目标，再出逐页大纲。大纲确认后必须询问是否生图及页面范围，用 project_decisions.py image-policy 记录；大纲和代表页确认前不要批量出稿。'
+    text += '请按核心流程读取资料并起草逐页大纲（附默认受众/页数设定与图片策略 A/B/C），打包完成第 1 次确认；大纲与代表页实机图确认前不要批量出稿。'
   }
   return text
 }
